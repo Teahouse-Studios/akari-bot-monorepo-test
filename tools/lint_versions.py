@@ -6,6 +6,7 @@
     V2 error  各包对 akari-bot-core 的约束字符串必须一致
     V3 warn   指向其它成员的约束钉到了具体版本（== 或 ~=）
     V4 warn   条目无法解析或目标成员无静态版本，跳过该条校验
+    V5 error  包内模块级 __version__ 常量与 [project].version 不一致
 
 uv lock 无法发现这类问题。workspace 内部的 [tool.uv.sources] 仅在开发阶段生效，
 uv.lock 记录的是 editable 路径，成员声明的版本约束被丢弃，uv lock 与 uv sync 都不会失败。
@@ -15,6 +16,9 @@ uv build 出的 wheel METADATA 仍原样带着这些约束，用户的解析器�
 
 成员清单由根 pyproject.toml 的 [tool.uv.workspace].members 推导，不硬编码包名。
 第 3 条是关键。core 升大版本时仅需一次全局替换加一次 lint 复核，不会遗漏包。
+
+第 5 条针对冻结产物。Nuitka onefile 不带 .dist-info，版本查询会回退至包内常量，
+常量若不随 [project].version 同步，二进制自报的版本就与实际发布版本不符。
 
 用法：
     uv run python tools/lint_versions.py                  # 全量检查
@@ -26,6 +30,7 @@ uv build 出的 wheel METADATA 仍原样带着这些约束，用户的解析器�
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
 import re
 import subprocess
@@ -54,12 +59,14 @@ RULE_DESCRIPTIONS = {
     "V2": f"对 {CORE_DISTRIBUTION} 的约束字符串不一致",
     "V3": "内部依赖约束钉到了具体版本",
     "V4": "条目无法解析或目标成员无静态版本，校验跳过",
+    "V5": "包内 __version__ 常量与 [project].version 不一致",
 }
 RULE_LEVELS = {
     "V1": LEVEL_ERROR,
     "V2": LEVEL_ERROR,
     "V3": LEVEL_WARN,
     "V4": LEVEL_WARN,
+    "V5": LEVEL_ERROR,
 }
 
 # 依赖字符串在 pyproject 中以字面量形式出现，用于反向查找行号。跨行书写时定位至 dependencies 数组所在行。
@@ -67,6 +74,8 @@ QUOTED_PATTERN = re.compile(r'"([^"]*)"|\'([^\']*)\'')
 DEPENDENCIES_ARRAY_PATTERN = re.compile(r"^dependencies\s*=\s*\[")
 # 报告保留原始书写形式，因为 SpecifierSet 的 str 会按照字典序重新排列（如 >=0.1.0,<1.0 变成 <1.0,>=0.1.0）。
 NAME_EXTRAS_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\s*(?:\[[^\]]*\])?\s*")
+# 包内 tests/ 与缓存目录不进入 wheel，其中的常量不参与 V5。
+NON_SHIPPED_SEGMENTS = {"tests", "__pycache__", ".pytest_cache"}
 
 
 class ConfigError(RuntimeError):
@@ -216,6 +225,54 @@ def member_dependencies(member: Member) -> list[Dependency]:
         written = written_specifier(raw) if isinstance(raw, str) else ""
         dependencies.append(Dependency(raw=str(raw), line=line, requirement=requirement, written=written))
     return dependencies
+
+
+def version_constants(member: Member) -> list[tuple[str, int, str]]:
+    """找出成员包内声明的模块级 __version__ 常量。
+
+    仅识别模块顶层的赋值，函数内的同名变量与 getattr 取值不在检查范围内。
+
+    :return: 三元组列表——相对仓库根目录的 POSIX 路径、行号与常量值。
+    """
+    root = (PROJECT_ROOT / member.path).parent
+    found: list[tuple[str, int, str]] = []
+    for path in sorted(root.rglob("*.py")):
+        if NON_SHIPPED_SEGMENTS & set(path.relative_to(root).parts):
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            if not isinstance(node.value.value, str):
+                continue
+            if any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets):
+                found.append((path.relative_to(PROJECT_ROOT).as_posix(), node.lineno, node.value.value))
+    return found
+
+
+def check_version_constants(members: dict[str, Member]) -> list[Violation]:
+    """执行 V5，收集包内版本常量与 [project].version 不一致的条目。"""
+    violations: list[Violation] = []
+    for member in sorted(members.values(), key=lambda item: item.path):
+        if member.version is None:
+            continue
+        for path, line, value in version_constants(member):
+            if value == str(member.version):
+                continue
+            violations.append(
+                Violation(
+                    path,
+                    line,
+                    "V5",
+                    f"__version__ 为 {value}，{member.path} 的版本是 {member.version}。"
+                    "冻结产物没有 .dist-info，版本查询会回退到这个常量，两者必须一致。",
+                    frozenset({member.path}),
+                )
+            )
+    return violations
 
 
 def suggest_constraint(version: Version) -> str:
@@ -394,6 +451,7 @@ def main() -> int:
 
     violations, core_specs, internal_edges = collect_dependencies(members)
     violations.extend(check_core_consistency(core_specs))
+    violations.extend(check_version_constants(members))
     violations.sort()
 
     scope = changed_pyprojects(args.diff) if args.diff else None

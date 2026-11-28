@@ -19,6 +19,8 @@
   元数据，tester 的结论仅取决于代码与测试。重复版本由 PyPI 在发布时拒绝。发布前按输出的违规清单
   逐包升级 `version` 或添加提交尾注。
 - 内部依赖约束必须与各包 `pyproject.toml` 中的声明完全一致。官方模块包之间不得互相依赖。
+- 包内模块级 `__version__` 常量必须与 `pyproject.toml` 的 `version` 一致（`tools/lint_versions.py` 的 V5）。
+  冻结产物不带 `.dist-info`，版本查询会回退至这个常量。
 
 ## 移动与重命名
 

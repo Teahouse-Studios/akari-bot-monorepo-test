@@ -41,7 +41,8 @@ def version_string() -> str:
     版本号以分发 metadata 为真源，``pyproject.toml`` 只需维护一处。Nuitka onefile 冻结后
     ``.dist-info`` 可能未随产物保留，查询会抛 PackageNotFoundError，此时回退到包内常量，
     再取不到则返回 ``unknown``——版本查询是只读旁路，不应成为 CLI 的失败点，故冻结环境下
-    metadata 的其它失败形态（文件缺失、路径扫描异常）同样按回退处理。
+    metadata 的其它失败形态（文件缺失、路径扫描异常）同样按回退处理。包内常量与
+    ``pyproject.toml`` 的一致性由 ``tools/lint_versions.py`` 的 V5 校验。
 
     :return: 版本号字符串。
     """

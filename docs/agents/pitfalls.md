@@ -22,6 +22,8 @@
 
 - Nuitka 打包后 `sys.executable` 指向二进制文件自身，CLI 包内禁止使用它启动实例进程（B11 检查），
   解释器一律通过 `akaribot.cli.instance.system_python()` 获取。
+- `--include-data-dir` 扫描目录时跳过 `.exe`、`.dll` 等后缀，打包内置的可执行文件必须改用
+  `--include-data-files` 显式声明。构建不会因此失败，仅在日志中记录一行告警。
 
 ## TUI
 

@@ -84,7 +84,6 @@ jobs:
           # 缺少包内资源会让 TUI 在用户机器上崩溃（textual 的 .tcss、rich 的内置主题）。手动列举必然
           # 会遗漏，唯一可靠的方案是在不包含 Python 的环境中运行基本检查。本仓库尚无该环境，属于已知限制。
           include-data-dir: |
-            bundle=.
             packages/akari-bot-cli/akaribot/cli/locales=akaribot/cli/locales
             packages/akari-bot-cli/akaribot/cli/templates=akaribot/cli/templates
             packages/akari-bot-cli/akaribot/cli/docs=akaribot/cli/docs
@@ -93,11 +92,14 @@ jobs:
             packages/akari-bot-cli/akaribot/cli/docs_engine/footer=akaribot/cli/docs_engine/footer
             packages/akari-bot-cli/akaribot/cli/docs_engine/snippets=akaribot/cli/docs_engine/snippets
             packages/akari-bot-cli/akaribot/cli/docs_engine/assets=akaribot/cli/docs_engine/assets
+          # 目录扫描会跳过 .exe 这类后缀，内置的 uv 因此改用显式文件声明，名称以平台实际存在的为准。
           include-data-files: |
             packages/akari-bot-cli/akaribot/cli/docs_engine/defaults.toml=akaribot/cli/docs_engine/defaults.toml
-          # CLI 包自身的资源已在上方按目录明确声明，此处重复声明仅会触发 "Duplicate data file" 告警。
-          # i18n 包的 locales 与其他第三方包的数据文件由 package-data 收集。
+            bundle/uv*=./
+          # tui 包仅包含说明文件，由 package-data 收集。自检据此在打包产物中通过 importlib.resources
+          # 枚举包内资源。其余 CLI 资源已在上方按目录声明，重复声明仅会触发 "Duplicate data file" 告警。
           include-package-data: |
+            akaribot.cli.tui
             akari_bot_i18n
             textual
             rich
