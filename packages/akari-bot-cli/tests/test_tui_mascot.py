@@ -77,6 +77,15 @@ def _advance_slot(provider: Any, steps: int = 26, step_ms: int = 250) -> None:
         provider.advance(step_ms)
 
 
+def _matches_primary_pixel_bg(bgcolor: Any, use_256: bool) -> bool:
+    # 256 色或标准色终端下，背景色会回退至 ANSI 索引 176，而非真彩色 RGB 三元组。
+    if bgcolor is None:
+        return False
+    if use_256:
+        return bgcolor.number == 176
+    return bgcolor.triplet == (214, 156, 221)
+
+
 @dataclass(frozen=True)
 class _CustomDescriptor:
     slot: str = "mascot"
@@ -229,11 +238,11 @@ async def _test_custom_third_party_slot_provider() -> bool:
             no_tooltips = all(widget.tooltip is None for widget in app.query("#shell *"))
             rendered_lines = [canvas.render_line(y) for y in range(int(canvas.content_size.height))]
             rendered = "".join(line.text for line in rendered_lines)
+            use_256 = canvas._detect_use_256()
             solid_space_ok = any(
                 seg.text.strip() == ""
                 and seg.style is not None
-                and seg.style.bgcolor is not None
-                and seg.style.bgcolor.triplet == (214, 156, 221)
+                and _matches_primary_pixel_bg(seg.style.bgcolor, use_256)
                 for line in rendered_lines
                 for seg in line
             )
@@ -827,6 +836,7 @@ async def _test_render_mode_block_half_auto_and_prefs() -> bool:
             canvas = dock.query_one("#mascot-canvas", compat.PixelCanvas)
             lines_block = [canvas.render_line(y) for y in range(int(canvas.content_size.height))]
             text_block = "".join(line.text for line in lines_block)
+            use_256 = canvas._detect_use_256()
             block_active_ok = (
                 dock.render_mode == "block"
                 and dock.effective_render_mode == "block"
@@ -836,8 +846,7 @@ async def _test_render_mode_block_half_auto_and_prefs() -> bool:
                 and any(
                     seg.text.strip() == ""
                     and seg.style is not None
-                    and seg.style.bgcolor is not None
-                    and seg.style.bgcolor.triplet == (214, 156, 221)
+                    and _matches_primary_pixel_bg(seg.style.bgcolor, use_256)
                     for line in lines_block
                     for seg in line
                 )

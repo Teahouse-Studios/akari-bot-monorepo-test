@@ -262,7 +262,8 @@ async def _test_legacy_fixtures_reach_latest_schema():
         results = []
         for version in range(1, LATEST_LEGACY_VERSION + 1):
             path = root / f"upgrade_v{version}.db"
-            shutil.copy(FIXTURES / f"legacy_v{version}.db", path)
+            # 仅复制文件内容，避免包目录为只读时继承源样本数据库的只读权限。
+            shutil.copyfile(FIXTURES / f"legacy_v{version}.db", path)
             async with _isolated_db(path):
                 conn = Tortoise.get_connection("default")
                 await Tortoise.generate_schemas(safe=True)
@@ -319,7 +320,8 @@ async def _test_missing_module_package_is_skipped():
         outcomes = []
         for absent in (True, False):
             path = root / f"skip_{absent}.db"
-            shutil.copy(FIXTURES / f"legacy_v{LATEST_LEGACY_VERSION}.db", path)
+            # 仅复制文件内容，避免包目录为只读时继承源样本数据库的只读权限。
+            shutil.copyfile(FIXTURES / f"legacy_v{LATEST_LEGACY_VERSION}.db", path)
             patcher = patch.object(PackageRegistry, "migration_dirs", new=classmethod(lambda cls: without_maimai()))
             if absent:
                 patcher.start()

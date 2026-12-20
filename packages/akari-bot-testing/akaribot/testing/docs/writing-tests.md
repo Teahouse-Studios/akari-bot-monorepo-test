@@ -19,7 +19,7 @@
 
 ## `@func_case`
 
-由 `@func_case` 标记的异步函数为一个测试用例，其参数为 `Tester`。用例通常在末尾返回 `tester`，框架也会从传入对象中收集测试结果。在 pytest 前端下，任一子测试失败时，该 pytest 用例直接判定为失败。
+由 `@func_case` 标记的异步函数为一个测试用例，接收 `Tester` 参数并在末尾返回 `tester`。在 pytest 前端下，任一子测试失败时，该 pytest 用例直接判定为失败。
 
 示例：
 
@@ -37,14 +37,11 @@ async def test_version(tester: Tester):
     return tester
 ```
 
-`Tester` 提供 2 个检查方法：
+`Tester` 提供以下常用方法：
 
-- `await tester.integrate(input_, expected=None, note=None, timeout=None, *, platform=None, require_enable=False, superuser=True, admin=True)`：发送一条命令并校验输出。`input_` 为字符串列表时表示连续多条消息，用于交互式命令。关键字参数用于覆盖会话平台、模块启用检查与权限身份。
-- `await tester.test(func, note=None)`：调用纯函数或布尔判断函数，返回 `True` 即通过，支持同步与异步函数。
-
-`Tester` 还提供 `mock_config(ConfigCls, 字段=值)`，返回上下文管理器，用于在进程内覆盖配置项。
-
-`expected` 参数接收 `Expectation` 实例。 <DocHint label="省略期望值" kind="detail" text="传入 `None` 在自研运行器中标记为 SKIP（CI 下），pytest 下直接通过。" />
+- **`await tester.integrate(input_, expected=None, note=None, timeout=None, *, platform=None, require_enable=False, superuser=True, admin=True)`**：发送一条命令并校验输出。`input_` 传入字符串列表时表示连续多条消息，关键字参数用于覆盖会话平台、模块启用检查与权限身份。`expected` 接收 `Expectation` 实例。 <DocHint label="省略期望值" kind="detail" text="传入 `None` 在自研运行器中标记为 SKIP（CI 下），pytest 下直接通过。" />
+- **`await tester.test(func, note=None)`**：调用纯函数或布尔判断函数，返回 `True` 即通过，支持同步与异步函数。
+- **`tester.mock_config(ConfigCls, 字段=值)`**：返回上下文管理器，用于在进程内覆盖配置项。
 
 ## `@case`
 
@@ -64,8 +61,8 @@ async def _(msg: Bot.MessageSession, word: str):
 
 说明：
 
-- 第一个参数为输入内容，第二个参数为期望值，此外可指定 `note`、`timeout` 以及与 `tester.integrate()` 同名的环境关键字参数（`platform`、`require_enable`、`superuser`、`admin`）。
-- 由 `@case` 注册的用例按注册顺序串行执行。
+- **参数说明**：前 2 个参数分别为输入内容与期望值，可选指定 `note`、`timeout` 以及与 `tester.integrate()` 同名的环境关键字参数（`platform`、`require_enable`、`superuser`、`admin`）。
+- **执行顺序**：由 `@case` 注册的用例按注册顺序串行执行。
 
 ## 匹配器
 
@@ -86,9 +83,10 @@ async def _(msg: Bot.MessageSession, word: str):
 | `HasI18N(key, **params)` | 包含指定本地化键名及对应插值参数 |
 | `Predicate(func)` | 自定义判定函数 |
 
-`Contains` 同时检查纯文本与带媒体描述的完整文本。`ActionContains` 用于撤回、禁止发言等平台操作。
+说明：
 
-`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数。 <DocHint label="匹配规则" kind="detail" text="按 `params` 子集匹配 `I18NContext` 与 `{I18N:...}`，值支持 `Expectation` 或布尔函数。" /> <DocHint label="键名校验" kind="limit" text="键名缺失抛出 `KeyError`。残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 判为失败。" />
+- **文本与操作匹配**：`Contains` 同时检查纯文本与带媒体描述的完整文本。`ActionContains` 用于撤回、禁止发言等平台操作。
+- **本地化文案校验**：`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数。 <DocHint label="匹配规则" kind="detail" text="按 `params` 子集匹配 `I18NContext` 与 `{I18N:...}`，值支持 `Expectation` 或布尔函数。" /> <DocHint label="键名校验" kind="limit" text="键名缺失抛出 `KeyError`。残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 判定为失败。" />
 
 ## 测试环境
 
@@ -124,17 +122,19 @@ await tester.integrate(
 
 每次调用 `tester.integrate()` 前，测试框架都会清除解析器的重复匹配指纹缓存。 <DocHint label="缓存清理目的" kind="detail" text="清除缓存确保连续发送相同格式的正则消息都能独立触发，用例本身应仅校验对外可观察行为。" />
 
-测试环境还提供以下模拟组件：
+测试环境提供以下模拟组件：
 
-- `mock/environment.py`：`MockEnvironment` 定义会话的场景前缀、启用检查与权限身份。
-- `mock/database.py`：内存 SQLite，运行用例前重新构建。
-- `mock/loader.py`：加载全部已发现模块，支持动态替换属性（monkey patch）。
-- `mock/config.py`：`mock_config()` 通过配置来源接口在进程内覆盖配置项。
-- `mock/random.py`：固定种子，随机输出可复现。
-- `mock/scheduler.py`：计划任务的列表查询与手动执行。
-- `mock/http.py` 与 `mock/fixtures.py`：按 URL、方法、请求体摘要回放 HTTP 响应。
-- `mock/webrender.py`：按 URL 回放 WebRender 源码与占位截图。
-- `mock/session.py`：记录 `sent`、`action` 与按钮数据，并按 `MockEnvironment` 判定原生管理权限。
+| 模块 | 职责 |
+| --- | --- |
+| `mock/environment.py` | `MockEnvironment` 定义会话的场景前缀、启用检查与权限身份 |
+| `mock/database.py` | 内存 SQLite，运行用例前重新构建 |
+| `mock/loader.py` | 加载全部已发现模块，支持动态替换属性（monkey patch） |
+| `mock/config.py` | `mock_config()` 通过配置来源接口在进程内覆盖配置项 |
+| `mock/random.py` | 固定种子，保证随机输出可复现 |
+| `mock/scheduler.py` | 计划任务的列表查询与手动执行 |
+| `mock/http.py`、`mock/fixtures.py` | 按 URL、方法、请求体摘要回放 HTTP 响应 |
+| `mock/webrender.py` | 按 URL 回放 WebRender 源码与占位截图 |
+| `mock/session.py` | 记录 `sent`、`action` 与按钮数据，并按 `MockEnvironment` 判定原生管理权限 |
 
 需要替换 `Config` 等全局对象时，请使用 `unittest.mock.patch`。
 
@@ -142,21 +142,22 @@ await tester.integrate(
 
 `load_modules()` 默认发现并加载各包 `tests/fixtures/{http,webrender}/` 下的录制数据，同时拦截未录制的网络请求。 <DocHint label="加载方式" kind="detail" text="调用 `load_http_fixtures()` 与 `load_webrender_fixtures()`，按请求摘要哈希命名。" /> <DocHint label="放行实网" kind="tip" text="设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 可放行未录制的请求。" />
 
-新增网络模块用例或合成数据时，请使用以下工具录制或构造数据：
+新增网络模块用例或合成数据时，按场景使用以下工具：
 
-- HTTP 响应使用 `tools/capture_http_fixtures.py` 录制，手动构造时可调用 `save_fixture()`。
-- WebRender 数据使用 `tools/capture_webrender_fixtures.py` 录制。
-- 定时任务的 HTTP 与 WebRender Fixture 使用 `tools/capture_schedule_fixtures.py` 捕获。
-- 无法录制的合成 Fixture 使用 `tools/build_synthetic_fixtures.py` 构造。
+| 场景 | 脚本与方式 |
+| --- | --- |
+| HTTP 响应 | 使用 `tools/capture_http_fixtures.py` 录制，手动构造时调用 `save_fixture()` |
+| WebRender 数据 | 使用 `tools/capture_webrender_fixtures.py` 录制 |
+| 定时任务 Fixture | 使用 `tools/capture_schedule_fixtures.py` 捕获 HTTP 与 WebRender 数据 |
+| 合成 Fixture | 无法录制时使用 `tools/build_synthetic_fixtures.py` 构造 |
 
 ## 常见陷阱
 
-- 自动化运行必须设置 `CI=1`，未设置时人工复核与交互输入会在非交互终端中阻塞。
-- 包内 `@func_case` 用例也可由 pytest 收集。子测试失败时，该 pytest 用例直接判定为失败。
-- pytest 前端的单个用例超时通过 `@pytest.mark.akari_timeout` 或 `AKARI_TEST_TIMEOUT` 调整。
-- `python -m akaribot.testing.run_one` 强制启用 CI 模式，仅适用于自动化验证用例。结束时调用的 `os._exit` 会跳过常规清理。
-- 仅检查对外行为，避免依赖私有属性、调用次数、日志条数或提示文案的完整措辞。校验固定提示、状态消息或错误分支时，优先使用 `HasI18N` 匹配本地化键名与关键参数。
-- 比较结构化返回值时优先声明必需字段，避免因新增字段导致既有用例失败。
-- 集成用例会启动队列轮询与后台任务。用例结束前确保会话正常关闭，避免残留未完成的后台任务。
-- 在 Windows 下运行中文测试时，请设置 `PYTHONIOENCODING=UTF-8`。
-- 请勿在本机运行全量测试。全量测试在 CI 中运行，本机开发仅需运行与改动相关的测试文件或测试函数。
+- **CI 模式**：自动化运行必须设置 `CI=1`，未设置时人工复核与交互输入会在非交互终端中阻塞。
+- **pytest 收集与超时**：包内 `@func_case` 用例可由 pytest 收集，任一子测试失败即判定该用例失败。单个用例超时通过 `@pytest.mark.akari_timeout` 或 `AKARI_TEST_TIMEOUT` 调整。
+- **单入口退出行为**：`python -m akaribot.testing.run_one` 强制启用 CI 模式，仅适用于自动化验证用例。结束时调用的 `os._exit` 会跳过常规清理。
+- **面向行为校验**：仅检查对外行为，避免依赖私有属性、调用次数、日志条数或提示文案的完整措辞。校验固定提示、状态消息或错误分支时，优先使用 `HasI18N` 匹配本地化键名与关键参数。
+- **结构化返回值**：比较结构化返回值时优先声明必需字段，避免因新增字段导致既有用例失败。
+- **后台任务清理**：集成用例会启动队列轮询与后台任务。用例结束前确保会话正常关闭，避免残留未完成的后台任务。
+- **Windows 编码**：在 Windows 下运行中文测试时，请设置 `PYTHONIOENCODING=UTF-8`。
+- **本机运行范围**：请勿在本机运行全量测试。全量测试在 CI 中运行，本机开发仅需运行与改动相关的测试文件或测试函数。
