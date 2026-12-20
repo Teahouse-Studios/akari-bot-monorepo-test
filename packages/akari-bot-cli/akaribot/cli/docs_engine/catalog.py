@@ -172,6 +172,8 @@ def _parse_pages(value: Any, labels: Mapping[str, str], tags: Sequence[str]) -> 
                 order=_int_value(entry.get("order")),
                 description=_text(entry, "description", "summary"),
                 submenu=_text(entry, "submenu"),
+                tab_group=_text(entry, "tab_group"),
+                tab_label=_text(entry, "tab_label"),
             )
         )
     return tuple(sorted(pages, key=_page_sort_key))
@@ -302,12 +304,17 @@ def _scan_pages(doc_path: Path, labels: Mapping[str, str], tags: Sequence[str]) 
         relative = path.relative_to(doc_path)
         if any(part.startswith(".") for part in relative.parts) or _locale_page(relative.as_posix(), tags):
             continue
+        front = _read_page_frontmatter(path)
+        raw_order = front.get("order")
+        default_order = 0 if relative.as_posix() == "index.md" else DEFAULT_ORDER
         pages.append(
             DocPage(
                 path=relative.as_posix(),
                 title=_read_title(path, relative.as_posix(), labels),
-                order=0 if relative.as_posix() == "index.md" else DEFAULT_ORDER,
-                submenu=_read_submenu(path),
+                order=_int_value(raw_order) if raw_order is not None else default_order,
+                submenu=front.get("submenu", ""),
+                tab_group=front.get("tab_group", ""),
+                tab_label=front.get("tab_label", ""),
             )
         )
     return tuple(sorted(pages, key=_page_sort_key))
@@ -329,24 +336,29 @@ def _read_title(path: Path, relative: str, labels: Mapping[str, str]) -> str:
     return _page_title_from_path(relative, labels)
 
 
-def _read_submenu(path: Path) -> str:
+_SCAN_FRONT_MATTER_KEYS = frozenset({"order", "submenu", "tab_group", "tab_label"})
+
+
+def _read_page_frontmatter(path: Path) -> dict[str, str]:
+    meta: dict[str, str] = {}
     try:
         with path.open(encoding="utf-8") as handle:
             if handle.readline().strip() != "---":
-                return ""
+                return meta
             for _ in range(40):
                 line = handle.readline()
                 if not line or line.strip() == "---":
                     break
                 name, separator, value = line.partition(":")
-                if separator and name.strip() == "submenu":
+                key = name.strip()
+                if separator and key in _SCAN_FRONT_MATTER_KEYS:
                     text = value.strip()
                     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
                         text = text[1:-1]
-                    return text
+                    meta[key] = text
     except (OSError, UnicodeDecodeError):
-        pass
-    return ""
+        return meta
+    return meta
 
 
 def _page_sort_key(page: DocPage) -> tuple[int, int, str]:

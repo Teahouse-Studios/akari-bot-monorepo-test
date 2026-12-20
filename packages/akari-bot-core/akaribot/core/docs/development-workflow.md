@@ -1,6 +1,13 @@
+---
+title: 开发流程
+order: 120
+tab_group: development-workflow
+tab_label: 基础
+---
+
 # 开发流程
 
-本文介绍 AkariBot 仓库的环境搭建、日常测试与质量检查、代码风格以及提交规范。阅读前建议先通过[核心运行时](index.md)了解整体包划分。
+本文介绍 AkariBot 仓库的环境准备、常用测试命令、代码风格与文档风格。阅读前建议先通过[核心运行时](index.md)了解整体包划分。
 
 ## 环境准备
 
@@ -18,7 +25,7 @@ uv sync --all-extras --dev
 - 依赖缓存与虚拟环境 `.venv` 均保留在工作区目录内。
 - 新增依赖必须通过 `--package` 指定具体成员包，例如 `uv add --package akari-bot-core <包名>`。 <DocHint label="锁文件校验" kind="rule" text="CI 使用 `--locked` 安装，`uv.lock` 不一致时会直接失败。" />
 
-## 运行测试
+## 常用测试命令
 
 日常测试常用命令如下：
 
@@ -26,43 +33,6 @@ uv sync --all-extras --dev
 | --- | --- |
 | 全量测试 | `CI=1 MPLCONFIGDIR=/tmp/mplconfig PYTHONIOENCODING=UTF-8 .venv/bin/python -m akaribot.testing` |
 | 单个测试文件 | `.venv/bin/python -m akaribot.testing.run_one packages/akari-bot-core/tests/test_registry.py` |
-
-### 并发测试
-
-`python -m akaribot.testing` 与 `akaribot test` 均支持 `-j` / `--workers <N|auto>` 参数，按 `@func_case` 入口为单位在多个独立工作进程间并行调度测试。具体规则如下：
-
-- **默认策略**：非交互终端或 `CI=1` 且任务数超过 1 时默认启用 `auto`。 <DocHint label="并发上限" kind="detail" text="进程数取 CPU 核数与任务数较小值，交互模式或单任务回退为 `1`。" />
-- **手动控制**：传入正整数可指定工作进程数，传入 `-j 1` 可强制单进程串行执行。
-- **环境隔离**：每个工作进程均独立隔离实例、配置、缓存与覆盖率目录。
-- **报告汇总**：全部进程结束后，主进程按原始收集顺序汇总标准 `junit.xml`。
-
-### 测试基准核对
-
-全量测试完成后，失败用例清单必须与 `.agents/scripts/test_baseline.txt` 按名称一一对应。可以使用以下命令校验：
-
-```sh
-.venv/bin/python .agents/scripts/check_test_baseline.py --junit junit.xml --baseline .agents/scripts/test_baseline.txt
-```
-
-只读测试使用 `.agents/scripts/test_baseline_readonly.txt`，需要更新基准时通过 `--update` 参数重新生成。
-
-## 质量检查
-
-### 提交前检查
-
-推送代码前必须对整个仓库运行以下 5 项检查：
-
-| 用途 | 命令 |
-| --- | --- |
-| 静态检查 | `.venv/bin/ruff check .` |
-| 格式检查 | `.venv/bin/ruff format --check .` |
-| 注释检查 | `.venv/bin/python .agents/scripts/lint_comments.py` |
-| 边界检查 | `.venv/bin/python .agents/scripts/lint_boundaries.py` |
-| 版本检查 | `.venv/bin/python .agents/scripts/lint_versions.py` |
-
-### Git 钩子
-
-通过 `pre-commit install` 安装的本机钩子包含 `uv-export`、`ruff-check --fix`、`ruff-format`，以及附带 `--diff HEAD` 参数的 `comment-lint` 和 `boundary-lint`。 <DocHint label="检查范围" kind="limit" text="本机钩子仅校验本次改动行，推送前仍需要对整个仓库执行上述 5 项完整检查。" />
 
 ## 代码风格
 
@@ -76,25 +46,6 @@ uv sync --all-extras --dev
 - **人称约定**：面向用户的文案称呼读者为“你”，机器人自称为“机器人”。
 - **以当前状态为准**：文档、注释与配置说明仅描述当前行为与约束，历史演进交由 git 记录。因迁移历史数据保留的兼容逻辑需要写明适用范围。
 
-## 分支规范
+## 下一步
 
-新功能分支以 `dev/` 为前缀，修复分支以 `fix/` 为前缀，分支名称使用英文。
-
-## 提交规范
-
-- 提交信息使用英文书面语，正文附带实际运行的测试结果、失败用例对比或检查输出。
-- 移动文件必须使用 `git mv`。 <DocHint label="兼容入口拆分" kind="tip" text="当根目录保留同名兼容入口导致 git 无法识别重命名时，请拆分为 2 次提交，先仅移动文件，再修改内容。" />
-- 修改成员包源码时，必须递增该包 `pyproject.toml` 中的 `version`。 <DocHint label="豁免尾注" kind="rule" text="无需升版时，在提交末尾加 `Skip-Version: true` 或 `Skip-Version: <包名>`。" />
-
-## 文档构建工具链
-
-各成员包在导入包目录下维护 `docs/` 目录，通过 `docs/config/global/docs.global.toml` 声明标题、简介与排序权重。入口路径注册在 `pyproject.toml` 的 `[project.entry-points."akaribot.docs"]` 节下。
-
-常用文档管理命令为 `akaribot docs list|build|sync-theme|install-deps|serve|dev|deploy|status|clean`。站点配置位于实例根目录 `docs.toml`，构建产物输出至 `cache/docs/`。
-
-## 相关文档
-
-- 功能模块编写方法，参见[模块开发](module-development.md)。
-- 核心公开接口清单，参见[公开 API](public-api.md)。
-- 测试框架运行方式，参见[测试框架运行入口](../../../../akari-bot-testing/akaribot/testing/docs/index.md)。
-- 包文档元数据字段规范，参见仓库根目录 `docs/package-docs.md`。
+并发测试、测试基准核对、质量检查、分支规范、提交规范与文档构建工具链参见[开发流程（进阶）](development-workflow-advanced.md)。

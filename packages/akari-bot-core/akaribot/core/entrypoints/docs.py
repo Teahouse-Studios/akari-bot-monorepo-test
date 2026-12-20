@@ -109,7 +109,7 @@ GROUP_ORDER = ("core", "builtin", "cli", "testing", "module", "adapter", "asset"
 _GROUP_RANK = {name: index for index, name in enumerate(GROUP_ORDER)}
 _KEY_GROUPS = {"core": "core", "builtin": "builtin", "cli": "cli", "testing": "testing"}
 _KEY_PREFIX_GROUPS = (("module-", "module"), ("adapter-", "adapter"), ("assets-", "asset"))
-_FRONT_MATTER_KEYS = frozenset({"title", "order", "description", "submenu"})
+_FRONT_MATTER_KEYS = frozenset({"title", "order", "description", "submenu", "tab_group", "tab_label"})
 _HEADING = re.compile(r"^#\s+(?P<title>.+?)\s*#*\s*$")
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
 _NAMESPACES = (("akaribot.modules", "module"), ("akaribot.adapters", "adapter"))
@@ -410,6 +410,8 @@ def _read_page(path: Path, relative: Path, label: str, warnings: list[str]) -> d
         "order": order,
         "summary": _as_text(front.get("description")),
         "submenu": _as_text(front.get("submenu")),
+        "tab_group": _as_text(front.get("tab_group")),
+        "tab_label": _as_text(front.get("tab_label")),
     }
 
 

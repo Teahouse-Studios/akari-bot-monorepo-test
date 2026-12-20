@@ -936,3 +936,71 @@
     transition: none;
   }
 }
+
+/* 内置主题页内分段标签栏，仅使用 VitePress 主题变量以适配亮暗双色。 */
+.akari-fallback-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  margin: 0 0 20px;
+  padding: 4px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.akari-fallback-tabs__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 8px;
+  color: var(--vp-c-text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.akari-fallback-tabs__item:hover {
+  color: var(--vp-c-text-1);
+}
+
+.akari-fallback-tabs__item.is-active {
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.dark .akari-fallback-tabs__item.is-active {
+  background: var(--vp-c-brand-soft);
+  box-shadow: none;
+}
+
+.akari-fallback-tabs__item:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .akari-fallback-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .akari-fallback-tabs__item {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akari-fallback-tabs__item {
+    transition: none;
+  }
+}

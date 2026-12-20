@@ -1600,6 +1600,113 @@ async def _test_doc_hint_links_are_rewritten_at_build_time():
     )
 
 
+async def _test_tab_group_sidebar_and_bundled_page_tabs():
+    with TemporaryDirectory(prefix="akari-docs-tab-group-") as raw:
+        root = Path(raw)
+        core = _package(
+            root,
+            {
+                "index.md": "# 核心\n",
+                "guide.md": "# 模块开发\n",
+                "guide-advanced.md": "# 模块开发（进阶）\n",
+                "solo.md": "# 单页\n",
+                "sub-a.md": "# 子菜单基础\n",
+                "sub-b.md": "# 子菜单进阶\n",
+            },
+            key="core",
+            group="core",
+            title="核心",
+            pages=(
+                DocPage("index.md", "概览", 0),
+                DocPage("guide-advanced.md", "模块开发（进阶）", 11, tab_group="guide", tab_label="进阶"),
+                DocPage("guide.md", "模块开发", 10, tab_group="guide", tab_label="基础"),
+                DocPage("solo.md", "单页", 20, tab_group="solo", tab_label="单独"),
+                DocPage("sub-a.md", "子菜单", 30, submenu="高级", tab_group="sub", tab_label="基础"),
+                DocPage("sub-b.md", "子菜单（进阶）", 31, submenu="高级", tab_group="sub", tab_label="进阶"),
+            ),
+        )
+        bundled_src = root / "cache" / "docs" / "bundled"
+        generate(DocCatalog(packages=(core,)), bundled_src, _docs(root))
+        bundled_cfg = _theme_config(bundled_src)
+        native_items = bundled_cfg["sidebar"]["/core/"][0]["items"]
+        page_tabs = bundled_cfg["akari"]["pageTabs"]
+        fallback_tabs_sfc = (bundled_src / ".vitepress" / "theme" / "components" / "DocTabs.vue").is_file()
+
+        theme_dir = root / "ext" / "docs" / ".vitepress" / "theme"
+        _write(
+            theme_dir,
+            {
+                "index.ts": "export default { enhanceApp() {} };\n",
+                "composables/useAkariConfig.ts": "export {};\n",
+            },
+        )
+        external = ThemeSpec(
+            name="external",
+            version="1.0.0",
+            source="file:ext",
+            root=root,
+            theme_dir=theme_dir,
+            package_dir=root,
+            vitepress_version="2.0.0-alpha.21",
+            node_major=22,
+            config={"theme_config_key": "akari"},
+        )
+        akari_src = root / "cache" / "docs" / "akari"
+        generate(DocCatalog(packages=(core,)), akari_src, _docs(root), theme=external)
+        akari_cfg = _theme_config(akari_src)
+        core_group = next(item for item in akari_cfg["akari"]["sidebar"]["items"] if item["text"] == "核心")
+        akari_core_items = core_group["items"]
+        catalog_pages = akari_cfg["akari"]["generated"]["catalog"]["packages"]["core"]["pages"]
+        doc_tabs_not_injected = not (akari_src / ".vitepress" / "theme" / "generated" / "DocTabs.vue").exists()
+
+    guide_akari = next(item for item in akari_core_items if item["text"] == "模块开发")
+    solo_akari = next(item for item in akari_core_items if item["text"] == "单页")
+    sub_akari = next(item for item in akari_core_items if item["text"] == "高级")["items"][0]
+    guide_native = next(item for item in native_items if item["text"] == "模块开发")
+    catalog_guide = next(item for item in catalog_pages if item["path"] == "guide.md")
+    return (
+        fallback_tabs_sfc
+        and doc_tabs_not_injected
+        and guide_akari["link"] == "/core/guide"
+        and guide_akari["tabs"]
+        == [
+            {"text": "基础", "link": "/core/guide"},
+            {"text": "进阶", "link": "/core/guide-advanced"},
+        ]
+        and "tabs" not in solo_akari
+        and sub_akari["tabs"]
+        == [
+            {"text": "基础", "link": "/core/sub-a"},
+            {"text": "进阶", "link": "/core/sub-b"},
+        ]
+        and guide_native["collapsed"] is False
+        and guide_native["items"]
+        == [
+            {"text": "基础", "link": "/core/guide"},
+            {"text": "进阶", "link": "/core/guide-advanced"},
+        ]
+        and page_tabs
+        == [
+            {
+                "title": "模块开发",
+                "tabs": [
+                    {"text": "基础", "link": "/core/guide"},
+                    {"text": "进阶", "link": "/core/guide-advanced"},
+                ],
+            },
+            {
+                "title": "子菜单",
+                "tabs": [
+                    {"text": "基础", "link": "/core/sub-a"},
+                    {"text": "进阶", "link": "/core/sub-b"},
+                ],
+            },
+        ]
+        and catalog_guide["tab_group"] == "guide"
+        and catalog_guide["tab_label"] == "基础"
+    )
+
+
 @func_case
 async def test_docs_generator(tester: Tester):
     """cli.docs_engine.generator 站点生成与路径约束测试"""
@@ -1648,5 +1755,9 @@ async def test_docs_generator(tester: Tester):
     await tester.test(
         _test_doc_hint_links_are_rewritten_at_build_time,
         "DocHint text 属性中的相对 Markdown 链接在构建阶段重写为站点 URL",
+    )
+    await tester.test(
+        _test_tab_group_sidebar_and_bundled_page_tabs,
+        "tab_group 与 tab_label 在 Akari 侧边栏、原生侧边栏与内置 pageTabs 中正确分组",
     )
     return tester

@@ -1734,6 +1734,8 @@ def _build_catalog_index(packages: Sequence[DocPackage], prefix: str = "") -> di
                 "path": page.path,
                 "link": _site_link(prefix, package.key, page.path),
                 **({"submenu": page.submenu} if page.submenu else {}),
+                **({"tab_group": page.tab_group} if page.tab_group else {}),
+                **({"tab_label": page.tab_label} if page.tab_label else {}),
             }
             for page in package.pages
         ]
@@ -2043,8 +2045,14 @@ def _locale_theme(
     else:
         if brand.logo:
             theme_config["logo"] = brand.logo
+        akari_fallback: dict[str, object] = {}
         if dependencies:
-            theme_config["akari"] = {"dependencies": dependencies}
+            akari_fallback["dependencies"] = dependencies
+        page_tabs = _bundled_page_tabs(view.packages, locale.labels, prefix)
+        if page_tabs:
+            akari_fallback["pageTabs"] = page_tabs
+        if akari_fallback:
+            theme_config["akari"] = akari_fallback
     return theme_config
 
 
@@ -2239,13 +2247,82 @@ def _category_sort_key(item: tuple[str, list[DocPackage]]) -> tuple[int, str]:
     return (min(package.category_order for package in packages), category)
 
 
-def _page_menu_items(
-    pages: Sequence[DocPage], make_item: Callable[[DocPage], dict[str, object]]
+def _grouped_tab_pages(pages: Sequence[DocPage]) -> list[tuple[str, list[DocPage]]]:
+    groups: dict[tuple[str, str], list[DocPage]] = {}
+    order: list[tuple[str, str]] = []
+    for page in pages:
+        if not page.tab_group:
+            continue
+        key = (page.submenu or "", page.tab_group)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(page)
+    result: list[tuple[str, list[DocPage]]] = []
+    for key in order:
+        members = sorted(groups[key], key=lambda item: (item.order, item.path))
+        if len(members) >= 2:
+            result.append((key[1], members))
+    return result
+
+
+def _bundled_page_tabs(
+    packages: Sequence[DocPackage], labels: Mapping[str, str], prefix: str
 ) -> list[dict[str, object]]:
+    tab_groups: list[dict[str, object]] = []
+    for package in packages:
+        if _uses_parallel_tabs(package):
+            tab_groups.append(
+                {
+                    "title": package.title,
+                    "tabs": _package_tabs(package, labels, prefix),
+                }
+            )
+            continue
+        for _group_name, members in _grouped_tab_pages(package.pages):
+            tab_groups.append(
+                {
+                    "title": members[0].title,
+                    "tabs": [
+                        {"text": member.tab_label or member.title, "link": _site_link(prefix, package.key, member.path)}
+                        for member in members
+                    ],
+                }
+            )
+    return tab_groups
+
+
+def _page_menu_items(
+    pages: Sequence[DocPage],
+    make_item: Callable[[DocPage], dict[str, object]],
+    *,
+    tab_mode: str = "tabs",
+) -> list[dict[str, object]]:
+    tab_members: dict[tuple[str, str], list[DocPage]] = {}
+    for page in pages:
+        if page.tab_group:
+            tab_members.setdefault((page.submenu or "", page.tab_group), []).append(page)
+
+    emitted_groups: set[tuple[str, str]] = set()
     direct: list[dict[str, object]] = []
     roots: dict[str, dict[str, object]] = {}
     for page in pages:
-        item = make_item(page)
+        group_key = (page.submenu or "", page.tab_group)
+        members = tab_members.get(group_key) if page.tab_group else None
+        if members and len(members) >= 2:
+            if group_key in emitted_groups:
+                continue
+            emitted_groups.add(group_key)
+            ordered = sorted(members, key=lambda entry: (entry.order, entry.path))
+            primary = ordered[0]
+            item = make_item(primary)
+            tabs = [{"text": entry.tab_label or entry.title, "link": make_item(entry)["link"]} for entry in ordered]
+            if tab_mode == "nested":
+                item = {**item, "collapsed": False, "items": tabs}
+            else:
+                item = {**item, "tabs": tabs}
+        else:
+            item = make_item(page)
         parts = [part.strip() for part in (page.submenu or "").split("/") if part.strip()]
         if not parts:
             direct.append(item)
@@ -2335,7 +2412,7 @@ def _native_page_items(
             "link": _site_link(prefix, package.key, page.path),
         }
 
-    items = _page_menu_items(pages, page_item)
+    items = _page_menu_items(pages, page_item, tab_mode="nested")
     if not items:
         label = labels["usage"] if parallel else labels["overview"]
         items = [{"text": label, "link": _site_link(prefix, package.key, "index.md")}]

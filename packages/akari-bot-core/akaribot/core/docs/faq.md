@@ -1,3 +1,8 @@
+---
+title: 常见问题
+order: 140
+---
+
 # 常见问题
 
 本文汇总日常使用、部署更新与参与贡献中的常见问题。权限模型、模块开发与 CLI 运维详情分别参见[权限](permissions.md)、[模块开发](module-development.md)与 [CLI 文档](../../../../akari-bot-cli/akaribot/cli/docs/index.md)。

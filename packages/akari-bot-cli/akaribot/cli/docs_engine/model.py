@@ -97,6 +97,8 @@ class DocPage:
     :param order: 排序权重，从小到大。
     :param description: 简短说明，可为空字符串。
     :param submenu: 侧边栏子菜单名称，空字符串表示直接列在包下。
+    :param tab_group: 页内标签分组标识，相同分组的页面合并为标签页切换。
+    :param tab_label: 页内标签显示文本，留空时回退至页面标题。
     """
 
     path: str
@@ -104,6 +106,8 @@ class DocPage:
     order: int = DEFAULT_ORDER
     description: str = ""
     submenu: str = ""
+    tab_group: str = ""
+    tab_label: str = ""
 
 
 @dataclass(frozen=True)

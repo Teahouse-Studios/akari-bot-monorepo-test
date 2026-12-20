@@ -189,7 +189,8 @@ def _test_front_matter_overrides_titles():
                 {
                     "docs/index.md": "没有标题\n",
                     "docs/a.md": (
-                        '---\ntitle: "自定义标题"\norder: 2\ndescription: 页面摘要\nsubmenu: 钩子\ntags: 忽略\n---\n# 正文标题\n'
+                        '---\ntitle: "自定义标题"\norder: 2\ndescription: 页面摘要\nsubmenu: 钩子\n'
+                        "tab_group: hook\ntab_label: 基础\ntags: 忽略\n---\n# 正文标题\n"
                     ),
                     "docs/b.md": "# 正文标题\n",
                     "docs/c.md": "```\n# 代码块内标题\n```\n",
@@ -212,6 +213,10 @@ def _test_front_matter_overrides_titles():
         and pages[1]["summary"] == "页面摘要"
         and pages[1]["order"] == 2
         and pages[1]["submenu"] == "钩子"
+        and pages[1]["tab_group"] == "hook"
+        and pages[1]["tab_label"] == "基础"
+        and pages[2]["tab_group"] == ""
+        and pages[2]["tab_label"] == ""
         and titles["b.md"] == "正文标题"
         and titles["c.md"] == "c"
         and ".hidden.md" not in titles

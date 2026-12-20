@@ -37,6 +37,7 @@
 - 模块文档按 `category` 在侧边栏分组，条目显示模块名称。
 - 同一模块目录中的页面共享单个侧边栏条目并展示为页内标签，其中 `index.md` 对应“使用方法”，`development.md` 对应“安装与开发”，其余页面按 `order` 居中排列。 <DocHint label="主题差异" kind="detail" text="内置 `bundled` 主题省略标签栏，开发页作为常规页面列出。" />
 - 声明 `overview = false` 的包省略包级概览页，入口直达首页并直接列出页面。 <DocHint label="子分组" kind="detail" text="front matter 包含相同 `submenu` 的页面归入同一子分组。" />
+- 同一包内 `tab_group` 相同且至少包含 2 个页面的同级文档合并为页内标签组（例如“基础”与“进阶”），标签文字由 `tab_label` 指定（省略时使用 `title`）。外部 M3E 主题在侧边栏展示单个条目并渲染页首标签栏，内置 `bundled` 主题在侧边栏嵌套列出并在页首渲染回退标签栏。
 - 侧边栏首位固定为“首页”。一级分组图标配置在 `docs.toml` 的 `[icons]` 中，分类图标配置在 `[category_icons]` 中。 <DocHint label="取值" kind="detail" text="图标取值为主题注册的 Material 3 Expressive（M3E）图标名称。" />
 
 ## 站点配置

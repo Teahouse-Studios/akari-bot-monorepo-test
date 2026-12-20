@@ -1,9 +1,11 @@
+import { h } from "vue"
 import DefaultTheme from "vitepress/theme"
 import ChatExample from "./components/ChatExample.vue"
 import CliCommandList from "./components/CliCommandList.vue"
 import CommandUsage from "./components/CommandUsage.vue"
 import DocHint from "./components/DocHint.vue"
 import DocMetric from "./components/DocMetric.vue"
+import DocTabs from "./components/DocTabs.vue"
 import FactList from "./components/FactList.vue"
 import ModuleMeta from "./components/ModuleMeta.vue"
 import NoticeBox from "./components/NoticeBox.vue"
@@ -22,6 +24,7 @@ import "./custom.css"
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, { "doc-before": () => h(DocTabs) }),
   enhanceApp({ app }) {
     app.component("ModuleMeta", ModuleMeta)
     app.component("NoticeBox", NoticeBox)
