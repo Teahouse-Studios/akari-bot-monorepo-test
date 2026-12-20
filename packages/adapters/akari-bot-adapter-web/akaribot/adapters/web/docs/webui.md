@@ -22,7 +22,7 @@ akaribot module add akari-bot-adapter-web
 
 ## 访问地址
 
-服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`。服务启动时将实际地址写入日志。 <DocHint label="端口回退与禁用" kind="detail" text="`web_host` 为 `0.0.0.0` 时，服务还会列出本机网络地址。\n`web_port` 被占用时，服务从该端口开始在 `127.0.0.1` 上依次向后尝试，最多尝试 100 个端口，无可用端口时记录 `API port is disabled.` 并结束进程。\n将 `web_port` 设为 `0` 表示禁用服务。切换至其他端口后，请按日志中的实际端口访问。" />
+服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`。服务启动时将实际地址写入日志。 <DocHint label="端口回退" kind="detail" text="`web_host` 为 `0.0.0.0` 时，服务还会列出本机网络地址。\n`web_port` 被占用时，服务从该端口开始在 `127.0.0.1` 上依次向后尝试，最多尝试 100 个端口，无可用端口时记录 `API port is disabled.` 并结束进程。\n将 `web_port` 设为 `0` 表示禁用服务。切换至其他端口后，请按日志中的实际端口访问。" />
 
 将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。
 
@@ -44,7 +44,7 @@ akaribot module add akari-bot-adapter-web
 
 令牌有效期为 24 小时。修改密码会更新密码文件的 `last_updated`，已签发的令牌随即失效。
 
-控制台支持基于时间的一次性密码（TOTP）两步验证。 <DocHint label="恢复与清除" kind="rule" text="启用两步验证时会生成 8 个一次性恢复代码。\n启用两步验证后，必须先停用两步验证才能通过 API 清除密码。" />
+控制台支持基于时间的一次性密码（TOTP）两步验证。 <DocHint label="恢复代码" kind="rule" text="启用两步验证时会生成 8 个一次性恢复代码。\n启用两步验证后，必须先停用两步验证才能通过 API 清除密码。" />
 
 ## 密码管理
 
@@ -91,4 +91,4 @@ akaribot module add akari-bot-adapter-web
 - WebRender：查看服务状态，启动、停止或重启服务，并测试渲染。
 - 更新与重启：通过 `/api/update` 与 `/api/restart` 触发实例更新与重启。
 
-内置 API 调用 CLI 时按固定顺序定位 `akaribot` 命令，同一时刻仅允许 1 项写入操作。 <DocHint label="调用与开发模式" kind="detail" text="定位顺序依次为 `AKARIBOT_CLI_PATH`、当前 Python 解释器所在目录与 `PATH`，未找到时返回 503。\n并发写入请求返回 409。\n设置环境变量 `DEV_MODE=true` 后，服务会额外开放 `/api/dev/database/*` 的数据库模型浏览与 SQL 执行接口，以及 `/api/dev/files/*` 的开发文件接口。" />
+内置 API 调用 CLI 时按固定顺序定位 `akaribot` 命令，同一时刻仅允许 1 项写入操作。 <DocHint label="CLI 定位" kind="detail" text="定位顺序依次为 `AKARIBOT_CLI_PATH`、当前 Python 解释器所在目录与 `PATH`，未找到时返回 503。\n并发写入请求返回 409。" /> <DocHint label="开发模式" kind="detail" text="设置环境变量 `DEV_MODE=true` 后，服务会额外开放 `/api/dev/database/*` 的数据库模型浏览与 SQL 执行接口，以及 `/api/dev/files/*` 的开发文件接口。" />

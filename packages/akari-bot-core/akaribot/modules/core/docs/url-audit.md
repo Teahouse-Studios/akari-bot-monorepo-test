@@ -4,7 +4,7 @@ order: 62
 
 # url-audit
 
-此模块用于维护全局 URL 允许规则与阻止规则，机器人发送消息前会按规则检查 URL。<DocHint kind="detail" label="存储与权限" text="模块内命令均需要超级用户权限，规则存储在实例的 `data/url_audit/` 目录中。" />
+此模块用于维护全局 URL 允许规则与阻止规则，机器人发送消息前会按规则检查 URL。<DocHint kind="rule" label="权限要求" text="模块内命令均需要超级用户权限。" /><DocHint kind="detail" label="规则存储" text="规则存储在实例的 `data/url_audit/` 目录中。" />
 
 ## 允许列表（allowlist）
 
@@ -27,7 +27,7 @@ order: 62
 
 <CommandUsage usage="url-audit allowlist add-regex <url>" :params="['url=要加入的正则表达式，需完整匹配']" permission="superuser" />
 
-向允许列表添加正则表达式规则。<DocHint kind="rule" label="匹配与校验" text="正则表达式必须能够完整匹配目标 URL，规则无效时机器人会返回具体原因。" />
+向允许列表添加正则表达式规则。<DocHint kind="rule" label="规则要求" text="正则表达式必须能够完整匹配目标 URL，规则无效时机器人会返回具体原因。" />
 
 <ChatExample
   :messages="[
@@ -133,7 +133,7 @@ order: 62
 
 <CommandUsage usage="url-audit blocklist add-regex <url>" :params="['url=要加入的正则表达式，需完整匹配']" permission="superuser" />
 
-向阻止列表添加正则表达式规则。<DocHint kind="rule" label="匹配与校验" text="正则表达式必须能够完整匹配目标 URL，规则无效时机器人会返回具体原因。" />
+向阻止列表添加正则表达式规则。<DocHint kind="rule" label="规则要求" text="正则表达式必须能够完整匹配目标 URL，规则无效时机器人会返回具体原因。" />
 
 <ChatExample
   :messages="[

@@ -12,7 +12,7 @@ order: 13
 
 <CommandUsage usage="auth add <user> <module>" :params="['user=带平台前缀的用户完整 ID', 'module=声明了仅超级用户授权使用的模块名']" permission="superuser" />
 
-将指定模块的超级用户权限授予目标用户。<DocHint kind="rule" label="限制与记录" text="授权信息同时记录授权者。\n目标模块未声明 `required_superuser` 时，此命令会被拒绝。" />
+将指定模块的超级用户权限授予目标用户。<DocHint kind="detail" label="授权记录" text="授权信息同时记录授权者。" /><DocHint kind="limit" label="适用范围" text="目标模块未声明 `required_superuser` 时，此命令会被拒绝。" />
 
 <ChatExample
   :messages="[

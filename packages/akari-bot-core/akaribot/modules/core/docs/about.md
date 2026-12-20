@@ -12,7 +12,7 @@ order: 50
 
 <CommandUsage usage="about" permission="public" />
 
-输出机器人简介、仓库与反馈链接，以及制作人员入口。<DocHint kind="detail" label="素材与展示" text="配图来自品牌资产，链接读取自 `repo_url`、`issue_url` 与 `donate_url`。\n平台支持按钮交互时，上述入口以按钮形式展示。" />
+输出机器人简介、仓库与反馈链接，以及制作人员入口。<DocHint kind="detail" label="素材来源" text="配图来自品牌资产，链接读取自 `repo_url`、`issue_url` 与 `donate_url`。" /><DocHint kind="detail" label="按钮展示" text="平台支持按钮交互时，上述入口以按钮形式展示。" />
 
 <ChatExample
   :messages="[
@@ -77,7 +77,7 @@ order: 50
 
 <CommandUsage usage="about permissions [<qq_group_id>]" :params="['qq_group_id=QQ 群号，用于生成权限链接']" permission="public" platforms="QQBot" />
 
-生成 QQ 群聊的权限配置链接。<DocHint kind="limit" label="限制与校验" text="仅在 QQBot 平台可用。\n省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效提示。" />
+生成 QQ 群聊的权限配置链接。<DocHint kind="limit" label="适用平台" text="仅在 QQBot 平台可用。" /><DocHint kind="detail" label="参数校验" text="省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效提示。" />
 
 <ChatExample
   :messages="[

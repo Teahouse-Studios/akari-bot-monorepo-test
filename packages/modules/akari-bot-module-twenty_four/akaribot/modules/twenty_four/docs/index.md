@@ -59,7 +59,7 @@
 
 <CommandUsage usage="twenty-four solve <num1> <num2> <num3> <num4>" :params="['num1=第一个数，取值 1 到 13', 'num2=第二个数，取值 1 到 13', 'num3=第三个数，取值 1 到 13', 'num4=第四个数，取值 1 到 13']" permission="public" :aliases="['twenty_four solve', 'twentyfour solve', '24 solve']" />
 
-此命令用于列出指定 4 个整数（取值范围为 1 到 13）的全部解。<DocHint label="费用与限制" kind="limit" text="实例启用花瓣系统时，非超级用户执行会扣除 4 花瓣，余额不足时终止。\n存在运行中的对局时拒绝执行并提示先结束对局。" />
+此命令用于列出指定 4 个整数（取值范围为 1 到 13）的全部解。<DocHint label="花瓣费用" kind="limit" text="实例启用花瓣系统时，非超级用户执行会扣除 4 花瓣，余额不足时终止。" /><DocHint label="对局冲突" kind="limit" text="存在运行中的对局时拒绝执行并提示先结束对局。" />
 
 示例：
 

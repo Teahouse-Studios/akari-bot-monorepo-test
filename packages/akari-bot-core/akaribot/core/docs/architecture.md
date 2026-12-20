@@ -5,7 +5,8 @@
 按角色选择阅读范围：
 
 - **模块开发者**：重点阅读“核心角色”与“消息收发流程”，了解模块与 Server 的交互方式即可。
-- **适配器开发者与框架维护者**：建议通读全文，掌握进程启动顺序、退出码策略、计划任务与关闭流程。
+- **适配器开发者**：建议通读全文，掌握进程启动顺序、退出码策略、计划任务与关闭流程。
+- **框架维护者**：重点核对进程锁、只读环境变量、共享宿主与跨进程路由边界。
 
 ## 核心角色
 
@@ -25,8 +26,8 @@ AkariBot 采用多进程与模块化多包架构。`core` 提供运行时与公�
 
 适配器进程支持以下 2 种运行机制：
 
-- **无数据库模式**：在 `websocket` 后端下，聊天平台适配器进程默认以无数据库模式运行。 <DocHint label="快照与例外" kind="detail" text="适配器通过 `ServerAPI` 获取缓存 3 秒的 Union 快照，并将策略查询与违规记录交由 Server 执行。\n需要直接连接数据库的 `web` 适配器与 `database` 后端进程仍按常规流程初始化数据库。" />
-- **共享宿主模式**：当 `[config].shared_adapter_host` 为 `true` 且轻量化适配器达到 2 个及以上时，守护进程会将它们合并至单个 `adapters-host` 进程并发运行。 <DocHint label="隔离与重启" kind="detail" text="单个适配器异常时仅触发自身独立重启。\n列在 `isolated_adapters` 中的适配器（默认包含 `telegram`）与 `web` 适配器仍以独立进程运行。" />
+- **无数据库模式**：在 `websocket` 后端下，聊天平台适配器进程默认以无数据库模式运行。 <DocHint label="快照机制" kind="detail" text="适配器通过 `ServerAPI` 获取缓存 3 秒的 Union 快照，并将策略查询与违规记录交由 Server 执行。" /> <DocHint label="常规例外" kind="detail" text="需要直接连接数据库的 `web` 适配器与 `database` 后端进程仍按常规流程初始化数据库。" />
+- **共享宿主模式**：当 `[config].shared_adapter_host` 为 `true` 且轻量化适配器达到 2 个及以上时，守护进程会将它们合并至单个 `adapters-host` 进程并发运行。 <DocHint label="异常隔离" kind="detail" text="单个适配器异常时仅触发自身独立重启。" /> <DocHint label="独立进程" kind="detail" text="列在 `isolated_adapters` 中的适配器（默认包含 `telegram`）与 `web` 适配器仍以独立进程运行。" />
 
 实例根目录下的 `.bot.lock` 用于防止同一实例重复启动。 <DocHint label="冲突退出" kind="limit" text="锁文件已被占用时，新进程会立即退出，退出码为 `1`。" />
 
@@ -101,7 +102,7 @@ load_prompt(...)                       后台投递重启提示，不阻塞主�
 
 `SchedulerLifecycle` 统一管理模块任务（ID 为 `module:<模块>:<序号>`）与核心任务（ID 为 `core:<名称>`）：
 
-- `CronTrigger` 与 `DateTrigger` 按设定时间触发，`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔。 <DocHint label="并发与补偿" kind="limit" text="每个任务同时仅允许运行单一实例（`max_instances=1`），错过触发时限后最多延迟 30 秒补充执行。" />
+- `CronTrigger` 与 `DateTrigger` 按设定时间触发，`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔。 <DocHint label="并发限制" kind="limit" text="每个任务同时仅允许运行单一实例（`max_instances=1`），错过触发时限后最多延迟 30 秒补充执行。" />
 - 卸载、重载或关闭前，调度器进入维护时段并停止接收新任务，等待启动中的任务就绪并终止运行中的任务。 <DocHint label="维护拦截" kind="rule" text="维护期间，调度器会在启动前直接拒绝新提交的任务。" />
 
 ## 生命周期

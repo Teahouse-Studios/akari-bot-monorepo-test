@@ -4,7 +4,7 @@
 
 数据库层采用以下 2 项核心设计：
 
-- **业务数据与本机缓存分离**：需要长期保存的业务数据通过 `default` 连接写入主数据库，可随时重建的本机缓存通过 `local` 连接单独存储。
+- **数据分库存储**：需要长期保存的业务数据通过 `default` 连接写入主数据库，可随时重建的本机缓存通过 `local` 连接单独存储。
 - **通过 Union 实体统一跨平台身份**：平台原生账号或场景 ID 可能变动，且同一用户可能跨平台绑定多个账号，因此业务数据统一关联至持久化 `union_id`。
 
 ## 在模块中定义数据模型
@@ -46,7 +46,8 @@ class MyModuleData(DBModel):
 常用操作规则：
 
 - **解析或创建**：调用 `resolve_union(id, create=True)` 获取所属 Union，记录不存在时自动创建。
-- **通道去重与清理**：同一 Union 下共享 `channel_id` 的场景属于同一消息通道，主动推送按通道仅投递一次。 <DocHint label="清理校验" kind="rule" text="`delete_union()` 会先校验外部引用，再清理该 Union 作用域下的全部记录。" />
+- **通道去重**：同一 Union 下共享 `channel_id` 的场景属于同一消息通道，主动推送按通道仅投递一次。
+- **关联清理**：调用 `delete_union()` 可清理该 Union 作用域下的全部记录。 <DocHint label="清理校验" kind="rule" text="`delete_union()` 会先校验外部引用，再清理记录。" />
 
 ## 并发写入
 
@@ -111,7 +112,8 @@ async def upgrade(ctx):
 
 说明：
 
-- **版本与执行顺序**：`REVISION` 不可为空，`DEPENDS_ON` 仅能指向同包内的迁移记录（未声明时按字典序执行）。 <DocHint label="全局顺序与校验" kind="detail" text="启动时固定先执行 `core` 迁移，再按包名字典序执行各成员包迁移。\n已应用记录写入 `schema_migrations` 表，按 `(package, revision)` 去重并通过 `checksum` 校验篡改。" />
+- **迁移版本**：`REVISION` 不可为空，`DEPENDS_ON` 仅能指向同包内的迁移记录（未声明时按字典序执行）。
+- **全局顺序**：启动时固定先执行 `core` 迁移，再按包名字典序执行各成员包迁移。 <DocHint label="记录校验" kind="detail" text="已应用记录写入 `schema_migrations` 表，按 `(package, revision)` 去重并通过 `checksum` 校验篡改。" />
 - **幂等性要求**：迁移脚本必须先检查数据表或列是否存在再执行变更。 <DocHint label="方言差异" kind="limit" text="SQLite 将单条迁移与版本记录纳入同一事务，而 MySQL 的数据定义语句（DDL）会自动提交事务。" />
 - **运行边界**：迁移仅在具备写入权限的初始化前阶段（`pre-init`）进程中运行，平台进程与 Server 仅读写数据。
 
@@ -129,7 +131,7 @@ async def upgrade(ctx):
 
 1. `prepare_db_reload()` 在旧连接仍可用时初始化新上下文。
 2. 等待 JobQueue 处理完队列中的现有任务，并使 Scheduler 进入维护时段。
-3. `activate_db_reload()` 原子替换全局上下文并关闭旧连接。 <DocHint label="失败回滚与退出" kind="detail" text="准备或切换失败时，`close_prepared_db_reload()` 丢弃新上下文并保持原有连接可用。\n进程退出时，`close_db()` 释放连接并清理 Tortoise 的全局与任务级上下文。" />
+3. `activate_db_reload()` 原子替换全局上下文并关闭旧连接。 <DocHint label="失败回滚" kind="detail" text="准备或切换失败时，`close_prepared_db_reload()` 丢弃新上下文并保持原有连接可用。" /> <DocHint label="退出清理" kind="detail" text="进程退出时，`close_db()` 释放连接并清理 Tortoise 的全局与任务级上下文。" />
 
 ## 相关文档
 

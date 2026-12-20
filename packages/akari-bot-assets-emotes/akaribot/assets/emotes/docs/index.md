@@ -1,6 +1,6 @@
 # 表情资源
 
-`akari-bot-assets-emotes` 提供 AkariBot 使用的表情 GIF，按使用场景分为 3 组。`akari-bot-core[full]` 默认包含该包。 <DocHint label="精简与缺失回退" kind="detail" text="运行 `akaribot init --minimal` 时，CLI 跳过安装该包。\n未安装表情资源时，机器人会自动跳过错误配图与输入状态提示，仍正常回复消息。" />
+`akari-bot-assets-emotes` 提供 AkariBot 使用的表情 GIF，按使用场景分为 3 组。`akari-bot-core[full]` 默认包含该包。 <DocHint label="精简安装" kind="detail" text="运行 `akaribot init --minimal` 时，CLI 跳过安装该包。" /> <DocHint label="缺失回退" kind="detail" text="未安装表情资源时，机器人会自动跳过错误配图与输入状态提示，仍正常回复消息。" />
 
 ## 资源目录
 

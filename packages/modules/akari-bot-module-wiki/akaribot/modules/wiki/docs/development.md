@@ -34,7 +34,7 @@ akaribot module add akari-bot-module-wiki
 
 <ModuleConfigFields table="module_wiki" />
 
-<DocHint label="允许列表与阻止列表" kind="rule" text="设置未列入全局允许列表且未被阻止的 Wiki 时，成功提示后会附带 `wiki_allowlist_url` 对应的申请地址。\n目标站点已列入阻止列表时拒绝设置。" />
+<DocHint label="允许列表" kind="rule" text="设置未列入全局允许列表且未被阻止的 Wiki 时，成功提示后会附带 `wiki_allowlist_url` 对应的申请地址。" /> <DocHint label="阻止列表" kind="limit" text="目标站点已列入阻止列表时拒绝设置。" />
 
 ## 权限
 

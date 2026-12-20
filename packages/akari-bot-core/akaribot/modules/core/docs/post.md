@@ -12,7 +12,7 @@ order: 53
 
 <CommandUsage usage="post <target> <post_msg>" :params="['target=目标场景 ID，必须带平台前缀', 'post_msg=推送内容，支持 KE 码']" permission="superuser" />
 
-向指定场景推送主动消息。<DocHint kind="rule" label="格式与占位符">目标场景 ID 必须包含平台前缀，缺少前缀时机器人会提示当前场景的前缀。`<post_msg>` 支持 KE 码（富媒体消息占位符，参见[占位符](../../../core/docs/placeholders.md)）。</DocHint>
+向指定场景推送主动消息。<DocHint kind="rule" label="前缀要求" text="目标场景 ID 必须包含平台前缀，缺少前缀时机器人会提示当前场景的前缀。" /><DocHint kind="detail" label="占位符">`<post_msg>` 支持 KE 码（富媒体消息占位符，参见[占位符](../../../core/docs/placeholders.md)）。</DocHint>
 
 <ChatExample
   scope="qq.group"

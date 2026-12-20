@@ -58,7 +58,7 @@ async def show(msg: Bot.MessageSession):
 说明：
 
 - `FinishedSession.message_id` 记录已发送的消息 ID 列表，调用 `await sent.delete()` 可撤回该消息。 <DocHint label="空列表" kind="detail" text="平台未返回消息 ID 时，`message_id` 为空列表。" />
-- `callback` 在用户引用回复或点击交互按钮时触发，输入参数为响应的 `MessageSession`。 <DocHint label="回调期限与 ID" kind="detail" text="`callback_timeout` 默认 1800 秒，传入 `None` 时不限制有效时间，`callback_once=True` 表示仅触发一次。\n省略 `callback_id` 时，框架会为无 `reply_id` 的按钮生成虚拟 ID，无按钮时按实际消息 ID 绑定。" />
+- `callback` 在用户引用回复或点击交互按钮时触发，输入参数为响应的 `MessageSession`。 <DocHint label="回调期限" kind="detail" text="`callback_timeout` 默认 1800 秒，传入 `None` 时不限制有效时间，`callback_once=True` 表示仅触发一次。" /> <DocHint label="回调 ID" kind="detail" text="省略 `callback_id` 时，框架会为无 `reply_id` 的按钮生成虚拟 ID，无按钮时按实际消息 ID 绑定。" />
 
 <NoticeBox type="warning">
 
@@ -93,7 +93,8 @@ async def choose(msg: Bot.MessageSession):
 
 说明：
 
-- **超时与锁**：默认超时 120 秒，等待期间释放执行锁并在返回前重新获取。 <DocHint label="超时与异常" kind="limit" text="传入 `None` 时不限制等待时间。\n超时、取消或重新获取锁失败时抛出 `WaitCancelException`。" />
+- **超时控制**：默认超时 120 秒，超时或取消时抛出 `WaitCancelException`。 <DocHint label="无限等待" kind="detail" text="传入 `None` 时不限制等待时间。" />
+- **锁行为**：等待期间释放执行锁并在返回前重新获取，重新获取锁失败时抛出 `WaitCancelException`。
 - **确认模式（`wait_confirm`）**：未传入 `confirm_token` 时接受常规确认词，传入时要求原样回复这个口令。 <DocHint label="全局开关" kind="detail" text="回复 `no` 返回 `False`。\n启用全局 `no_confirm` 时直接返回 `no_confirm_action`。\n设置 `consume_any_message=True` 时，任意消息都会结束等待。" />
 - **引用回复回退（`wait_reply`）**：平台不支持引用回复时，自动转为 `wait_next_message()`。 <DocHint label="回退参数" kind="detail" text="传入 `all_=True` 时转为 `wait_anyone()`，并以 `quote=False` 发送提示。" />
 - **匹配消息处理**：`wait_confirm()` 与 `wait_reply()` 会直接取走匹配消息。 <DocHint label="解析穿透" kind="rule" text="`wait_next_message()` 与 `wait_anyone()` 收到的消息仍会经过常规解析器，命令消息不会结束等待。" />

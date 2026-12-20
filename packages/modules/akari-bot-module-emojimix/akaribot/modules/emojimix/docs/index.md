@@ -40,7 +40,10 @@
     {
       role: 'bot',
       parts: [{ key: 'emojimix.message.combine_supported', params: { emoji: '😀' } }, '😍🤣🥰😘😎🥳……'],
-      hint: { label: '省略与异常', kind: 'detail', text: '省略参数时列出全部支持的 Emoji。\n指定的 Emoji 未收录在支持列表中时提示该 Emoji 不受支持。' },
+      hints: [
+        { label: '省略参数', kind: 'detail', text: '省略参数时列出全部支持的 Emoji。' },
+        { label: '未收录提示', kind: 'detail', text: '指定的 Emoji 未收录在支持列表中时提示该 Emoji 不受支持。' },
+      ],
     },
   ]"
 />

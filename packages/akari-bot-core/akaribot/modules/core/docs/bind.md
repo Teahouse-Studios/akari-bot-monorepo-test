@@ -12,7 +12,7 @@ order: 40
 
 - **跨平台合并个人数据**：在私聊中执行 [<CommandInline command="bind start" />](#bind-start) 生成绑定码，再前往另一个平台的私聊执行 [<CommandInline command="bind token <绑定码>" />](#bind-token)。
 - **多机器人同群去重**：先合并场景组，再通过 [<CommandInline command="bind channel set <编号>" />](#bind-channel-set) 将同一现实群聊归入相同消息通道，使命令与推送仅执行一次。
-- **查看当前 ID 与身份**：执行 [<CommandInline command="bind whoami" />](#bind-whoami) 查看完整用户 ID、场景 ID 与权限角色。
+- **查看当前身份**：执行 [<CommandInline command="bind whoami" />](#bind-whoami) 查看完整用户 ID、场景 ID 与权限角色。
 
 示例：
 
@@ -118,7 +118,7 @@ order: 40
 
 <CommandUsage usage="bind start" permission="public" />
 
-生成用于跨平台绑定或合并场景组的绑定码。<DocHint kind="rule" label="作用域与权限" text="在群聊中执行需要场景管理员权限。\n私聊生成的绑定码同时包含发送者与私聊场景，核销后两者一并绑定。\n群聊生成的绑定码仅合并场景组。" />
+生成用于跨平台绑定或合并场景组的绑定码。<DocHint kind="rule" label="群聊权限" text="在群聊中执行需要场景管理员权限。" /><DocHint kind="detail" label="绑定范围" text="私聊生成的绑定码同时包含发送者与私聊场景，核销后两者一并绑定。\n群聊生成的绑定码仅合并场景组。" />
 
 <ChatExample
   :messages="[
@@ -131,7 +131,7 @@ order: 40
 
 <CommandUsage usage="bind token <code>" :params="['code=另一处生成的绑定码']" permission="public" />
 
-使用另一处生成的绑定码完成绑定。<DocHint kind="rule" label="作用域与权限" text="在群聊中执行需要场景管理员权限。\n绑定码仅可在同类场景中使用，跨类型使用会被拒绝。" />
+使用另一处生成的绑定码完成绑定。<DocHint kind="rule" label="群聊权限" text="在群聊中执行需要场景管理员权限。" /><DocHint kind="limit" label="场景限制" text="绑定码仅可在同类场景中使用，跨类型使用会被拒绝。" />
 
 <ChatExample
   scope="qq.group"
@@ -147,7 +147,7 @@ order: 40
       ],
     },
     { role: 'user', text: '~bind token 000000' },
-    { role: 'bot', key: 'core.message.bind.code.invalid', hint: { kind: 'limit', label: '失效与过期', text: '绑定码无效、已过期或跨场景类型使用时，机器人会中止流程并返回提示。' } },
+    { role: 'bot', key: 'core.message.bind.code.invalid', hint: { kind: 'limit', label: '核销失败', text: '绑定码无效、已过期或跨场景类型使用时，机器人会中止流程并返回提示。' } },
   ]"
 />
 
@@ -265,7 +265,7 @@ order: 40
 
 <CommandUsage usage="bind channel priority set <priority>" :params="['priority=主动推送优先级，取值范围 0 到 100 的整数']" permission="admin" />
 
-设置当前场景的主动推送优先级。<DocHint kind="rule" label="取值与排序" text="取值范围为 0 到 100 的整数，数值越大越优先。\n同一通道内按优先级降序发送，首位离线时由下一个场景接替。" />
+设置当前场景的主动推送优先级。<DocHint kind="rule" label="取值范围" text="取值范围为 0 到 100 的整数，数值越大越优先。" /><DocHint kind="detail" label="发送顺序" text="同一通道内按优先级降序发送，首位离线时由下一个场景接替。" />
 
 <ChatExample
   scope="qq.group"

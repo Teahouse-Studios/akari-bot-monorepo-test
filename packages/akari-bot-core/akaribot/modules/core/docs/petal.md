@@ -12,7 +12,7 @@ order: 42
 
 <CommandUsage :usage="['petal', 'petal [<user>]']" :params="['user=带平台前缀的用户完整 ID']" permission="public" :aliases="['petals']" />
 
-查询自己或指定用户的花瓣数量。<DocHint kind="rule" label="权限与建档" text="省略用户参数查询自身，指定用户需要超级用户权限。\n数据库中尚无该用户的 Union 记录时，机器人会先请求确认再创建。" />
+查询自己或指定用户的花瓣数量。<DocHint kind="rule" label="权限要求" text="省略用户参数查询自身，指定用户需要超级用户权限。" /><DocHint kind="detail" label="自动建档" text="数据库中尚无该用户的 Union 记录时，机器人会先请求确认再创建。" />
 
 <ChatExample
   :messages="[
@@ -67,7 +67,7 @@ order: 42
 
 <CommandUsage usage="petal modify <petal> [<user>]" :params="['petal=增减的花瓣数量，负数表示扣除', 'user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['petals modify']" />
 
-增减指定用户的花瓣数量，负数表示扣除。<DocHint kind="rule" label="默认与建档" text="省略用户参数时修改发送者自身。\n数据库中尚无该用户的 Union 记录时，机器人会先请求确认再创建。" />
+增减指定用户的花瓣数量，负数表示扣除。<DocHint kind="detail" label="默认目标" text="省略用户参数时修改发送者自身。" /><DocHint kind="detail" label="自动建档" text="数据库中尚无该用户的 Union 记录时，机器人会先请求确认再创建。" />
 
 <ChatExample
   :messages="[
@@ -95,7 +95,7 @@ order: 42
 
 <CommandUsage usage="petal bud send <petal> <count> <passcode>" :params="['petal=红包的花瓣总额', 'count=红包份数', 'passcode=领取口令']" permission="public" :aliases="['petals bud send']" />
 
-发放花瓣红包（机器人消息中称为“花苞”）。<DocHint kind="rule" label="校验与退回" text="总额不可小于份数。口令重复时会退回已扣除的花瓣。" />
+发放花瓣红包（机器人消息中称为“花苞”）。<DocHint kind="rule" label="发放校验" text="总额不可小于份数。口令重复时会退回已扣除的花瓣。" />
 
 <ChatExample
   :messages="[
@@ -162,9 +162,10 @@ order: 42
 
 <ModuleConfig table="config" />
 
-花瓣相关配置项按用途分为 2 组：
+花瓣相关配置项按用途分为 3 组：
 
-- **开关与限额**：`enable_get_petal` 控制是否允许获取花瓣，`petal_gained_limit` 与 `petal_lost_limit` 限制单次增减上限。
+- **获取开关**：`enable_get_petal` 控制是否允许获取花瓣。
+- **单次限额**：`petal_gained_limit` 与 `petal_lost_limit` 限制单次增减上限。
 - **签到奖励**：`petal_sign_min`、`petal_sign_max` 与 `petal_sign_rate` 控制每日签到的花瓣范围与倍率。
 
 ## 结算规则

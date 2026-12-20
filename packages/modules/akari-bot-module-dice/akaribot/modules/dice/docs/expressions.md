@@ -8,7 +8,7 @@
 
 ## 标准骰 XdY
 
-投掷 X 枚 Y 面骰并计算点数总和。<DocHint label="默认值与限制" kind="limit" text="X 省略时默认为 1，Y 不得小于 2。\n单次投掷的骰子数量上限由 `dice_limit` 控制。" />
+投掷 X 枚 Y 面骰并计算点数总和。<DocHint label="参数默认值" kind="detail" text="X 省略时默认为 1，Y 不得小于 2。" /> <DocHint label="数量上限" kind="limit" text="单次投掷的骰子数量上限由 `dice_limit` 控制。" />
 
 | 表达式 | 含义 | 明细示例 |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Q 表示选取最低的 n 枚。
 
 ## FATE 骰（Fudge 骰）
 
-每枚骰子以等概率产生 `-`、`0`、`+`，分别计为 -1、0、1，结果为全部骰子的点数总和。<DocHint label="别名与明细" kind="detail" text="`F` 默认投掷 4 枚，`nDF` 指定投掷枚数。\n同时接受 `DF` 与 `nF`，输出明细省略 `D`，`nDF` 显示为 `nF`。" />
+每枚骰子以等概率产生 `-`、`0`、`+`，分别计为 -1、0、1，结果为全部骰子的点数总和。<DocHint label="参数说明" kind="detail" text="`F` 默认投掷 4 枚，`nDF` 指定投掷枚数。\n同时接受 `DF` 与 `nF`。" /> <DocHint label="输出明细" kind="detail" text="输出明细省略 `D`，`nDF` 显示为 `nF`。" />
 
 | 表达式 | 含义 | 明细示例 |
 | --- | --- | --- |
@@ -71,7 +71,9 @@ Q 表示选取最低的 n 枚。
 
 投掷 n 枚 y 面骰，点数不低于加骰线 v 的骰子数即为下一轮投掷数，重复直至为 0。每轮中点数不低于 z 与不高于 w 的骰子计为成功，最终结果为各轮成功数之和。
 
-<DocHint label="参数顺序" kind="rule" text="`nAv` 必填，`Kz`、`Qw`、`My` 依次可选，顺序固定。\ny 省略时默认为 10，z 省略时默认为 8。\n仅在 w 大于 0 时统计不高于 w 的点数。" /> <DocHint label="加骰线与标记" kind="detail" text="v 为 0 时仅投掷 1 轮。\nv 大于 0 时，取值范围必须为 2 到 y。\n明细中 `< >` 标记达到加骰线的点数，`*` 标记计为成功的点数，两者可以同时出现。" />
+<DocHint label="参数顺序" kind="rule" text="`nAv` 必填，`Kz`、`Qw`、`My` 依次可选，顺序固定。\ny 省略时默认为 10，z 省略时默认为 8。\n仅在 w 大于 0 时统计不高于 w 的点数。" /> <DocHint label="加骰线规则" kind="detail" text="v 为 0 时仅投掷 1 轮。\nv 大于 0 时，取值范围必须为 2 到 y。" />
+
+明细中 `< >` 标记达到加骰线的点数，`*` 标记计为成功的点数，两者可以同时出现。
 
 示例：
 
@@ -84,7 +86,7 @@ Q 表示选取最低的 n 枚。
 
 投掷 n 枚 y 面骰，点数不低于加骰线 v 的骰子数即为下一轮投掷数，重复直至为 0。每触发 1 轮加骰累计 y 点，最终结果为已触发加骰的轮数乘以 y，再加上最后一轮的最大点数。
 
-<DocHint label="参数与标记" kind="rule" text="`nCv` 必填，`My` 可选，顺序固定，y 省略时默认为 10。\nv 取值范围为 2 到 y，超出时返回加骰线超出范围的提示。\n明细中每个花括号代表 1 轮，`< >` 标记达到加骰线的点数。" />
+<DocHint label="参数顺序" kind="rule" text="`nCv` 必填，`My` 可选，顺序固定，y 省略时默认为 10。\nv 取值范围为 2 到 y，超出时返回加骰线超出范围的提示。" /> <DocHint label="明细标记" kind="detail" text="明细中每个花括号代表 1 轮，`< >` 标记达到加骰线的点数。" />
 
 示例：
 
@@ -132,7 +134,7 @@ Q 表示选取最低的 n 枚。
 
 ## DC 判定
 
-命令语法为 <CommandInline command="dice <表达式> [<dc>]" />，提供 `<dc>` 时每行结果末尾会追加 `/<dc>` 与判定文本。<DocHint label="判定与汇总" kind="rule"><CommandInline command="dice rule reverse" /> 用于切换为反向规则。默认规则下结果大于或等于 DC 判定为成功，反向规则下小于或等于 DC 判定为成功。使用 `N#` 且 N 大于 1 时，末尾汇总成功与失败的次数。</DocHint>
+命令语法为 <CommandInline command="dice <表达式> [<dc>]" />，提供 `<dc>` 时每行结果末尾会追加 `/<dc>` 与判定文本。<DocHint label="判定规则" kind="rule"><CommandInline command="dice rule reverse" /> 用于切换为反向规则。默认规则下结果大于或等于 DC 判定为成功，反向规则下小于或等于 DC 判定为成功。</DocHint> <DocHint label="结果汇总" kind="detail" text="使用 `N#` 且 N 大于 1 时，末尾汇总成功与失败的次数。" />
 
 示例：
 

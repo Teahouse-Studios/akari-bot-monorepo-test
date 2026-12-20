@@ -4,7 +4,7 @@ order: 61
 
 # analytics
 
-此模块用于统计命令的调用次数与分布，模块级权限为超级用户。<DocHint kind="detail" label="数据与依赖">统计数据由 `telemetry` 写入（参见 [telemetry](telemetry.md)）。统计停用时提示已停用，缺少 `matplotlib` 时提示安装 `image` 可选依赖组（extra）并跳过图表生成。</DocHint>
+此模块用于统计命令的调用次数与分布，模块级权限为超级用户。<DocHint kind="detail" label="数据来源">统计数据由 `telemetry` 写入（参见 [telemetry](telemetry.md)）。</DocHint><DocHint kind="detail" label="缺少依赖" text="统计停用时提示已停用，缺少 `matplotlib` 时提示安装 `image` 可选依赖组（extra）并跳过图表生成。" />
 
 ## 统计查询
 

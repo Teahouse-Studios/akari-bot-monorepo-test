@@ -88,7 +88,7 @@ async def _(msg: Bot.MessageSession, word: str):
 
 `Contains` 同时检查纯文本与带媒体描述的完整文本。`ActionContains` 用于撤回、禁止发言等平台操作。
 
-`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数。 <DocHint label="捕获与匹配" kind="detail" text="在 `as_sendable()` 渲染前捕获 `I18NContext` 与内嵌的 `{I18N:...}` 记录，支持按 `params` 子集匹配（值可为具体值、`Expectation` 或布尔判断函数）。\n直接调用 `session.locale.t(...)` 且提供全部占位符时，会自动改用当前 `session_info` 渲染并匹配文本。" /> <DocHint label="键名与残留校验" kind="limit" text="语言文件中不存在指定键名时直接抛出 `KeyError`，避免在 `Not(HasI18N(...))` 中误通过。\n输出残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 标记时判定为失败。" />
+`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数。 <DocHint label="匹配规则" kind="detail" text="在 `as_sendable()` 渲染前捕获 `I18NContext` 与内嵌的 `{I18N:...}` 记录，支持按 `params` 子集匹配（值可为具体值、`Expectation` 或布尔判断函数）。\n直接调用 `session.locale.t(...)` 且提供全部占位符时，会自动改用当前 `session_info` 渲染并匹配文本。" /> <DocHint label="键名校验" kind="limit" text="语言文件中不存在指定键名时直接抛出 `KeyError`，避免在 `Not(HasI18N(...))` 中误通过。\n输出残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 标记时判定为失败。" />
 
 ## 测试环境
 
@@ -140,7 +140,7 @@ await tester.integrate(
 
 ## Fixture
 
-`load_modules()` 默认发现并加载各包 `tests/fixtures/{http,webrender}/` 下的录制数据，同时拦截未录制的网络请求。 <DocHint label="加载与放行" kind="detail" text="底层分别调用 `load_http_fixtures()` 与 `load_webrender_fixtures()`。\n设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 可放行未录制的请求。\nHTTP 录制文件名根据 URL、请求方法与请求体摘要计算哈希生成，同一 URL 的不同请求体保存为独立文件。" />
+`load_modules()` 默认发现并加载各包 `tests/fixtures/{http,webrender}/` 下的录制数据，同时拦截未录制的网络请求。 <DocHint label="加载方式" kind="detail" text="底层分别调用 `load_http_fixtures()` 与 `load_webrender_fixtures()`。\nHTTP 录制文件名根据 URL、请求方法与请求体摘要计算哈希生成，同一 URL 的不同请求体保存为独立文件。" /> <DocHint label="放行实网" kind="tip" text="设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 可放行未录制的请求。" />
 
 新增网络模块用例或合成数据时，请使用以下工具录制或构造数据：
 

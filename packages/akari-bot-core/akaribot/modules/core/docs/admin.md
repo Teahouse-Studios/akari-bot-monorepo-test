@@ -12,7 +12,7 @@ order: 10
 
 <CommandUsage usage="admin add <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" />
 
-将指定用户加入当前场景的机器人管理员名单。<DocHint kind="rule" label="前缀与例外"><CommandInline command="bind whoami" /> 可查询带平台前缀的完整 ID（例如 `QQ|284719305`）。缺少前缀时机器人会提示先查询，平台原生管理员与已在名单中的用户无需重复添加。</DocHint>
+将指定用户加入当前场景的机器人管理员名单。<DocHint kind="rule" label="ID 规则"><CommandInline command="bind whoami" /> 可查询带平台前缀的完整 ID（例如 `QQ|284719305`）。缺少前缀时机器人会提示先查询，平台原生管理员与已在名单中的用户无需重复添加。</DocHint>
 
 <ChatExample
   :messages="[
@@ -25,7 +25,7 @@ order: 10
 
 <CommandUsage usage="admin remove <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" />
 
-将指定用户移出当前场景的机器人管理员名单。<DocHint kind="rule" label="自移除与原生管理员" text="移除自身时机器人会要求输入确认内容，确认后才移除。\n平台原生管理员无法通过此命令移除。" />
+将指定用户移出当前场景的机器人管理员名单。<DocHint kind="rule" label="自移除" text="移除自身时机器人会要求输入确认内容，确认后才移除。" /><DocHint kind="limit" label="原生管理员" text="平台原生管理员无法通过此命令移除。" />
 
 <ChatExample
   :messages="[
@@ -59,7 +59,7 @@ order: 10
 
 <CommandUsage usage="admin ban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" :aliases="['ban']" />
 
-禁止指定用户在当前场景使用机器人。<DocHint kind="rule" label="作用域与限制" text="发送者自身无法被封禁。\n封禁记录按用户保存，同一用户绑定的其他平台账号一并受限。" />
+禁止指定用户在当前场景使用机器人。<DocHint kind="limit" label="自身限制" text="发送者自身无法被封禁。" /><DocHint kind="rule" label="封禁范围" text="封禁记录按用户保存，同一用户绑定的其他平台账号一并受限。" />
 
 <ChatExample
   :messages="[

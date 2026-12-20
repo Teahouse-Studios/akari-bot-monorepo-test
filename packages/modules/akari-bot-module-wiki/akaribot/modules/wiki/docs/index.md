@@ -11,9 +11,13 @@ hero:
 
 此模块用于查询 MediaWiki 页面、模板与魔术字，并支持站点审核、日志监控与周报订阅。<DocHint label="默认站点范围" kind="detail" text="`wiki`、`ab`、`rc`、`newbie` 与 `user` 默认查询当前会话绑定的站点。\n`wiki-audit` 与 `wiki-bot` 支持直接指定目标 Wiki 地址。" />
 
-- **页面与跨站查询**：使用 [`wiki`](#wiki-1) 查询页面、模板与魔术字，或在启用 [`wiki-inline`](#wiki-inline) 后直接通过 `[[标题]]` 触发。
-- **站点审核与账号**：通过 [`wiki-audit`](#wiki-audit) 维护允许列表与阻止列表，通过 [`wiki-bot`](#wiki-bot) 管理 Wiki 机器人账号。
-- **日志监控与订阅**：使用 [<CommandInline command="ab" />](#ab)、[<CommandInline command="rc" />](#rc)、[<CommandInline command="newbie" />](#newbie) 与 [<CommandInline command="user" />](#user) 查询记录，通过 [`wikilog`](#wikilog) 监控更改，或使用 [`weekly`](#weekly) 与 [RSS](#rss) 订阅中文 Minecraft Wiki 周报。
+- **页面查询**：使用 [`wiki`](#wiki-1) 查询页面、模板、魔术字与跨站条目。
+- **行内触发**：启用 [`wiki-inline`](#wiki-inline) 后，在消息中直接输入 `[[标题]]` 即可查询。
+- **站点审核**：通过 [`wiki-audit`](#wiki-audit) 维护允许列表与阻止列表。
+- **机器人账号**：通过 [`wiki-bot`](#wiki-bot) 管理 Wiki 机器人账号。
+- **日志查询**：使用 [<CommandInline command="ab" />](#ab)、[<CommandInline command="rc" />](#rc)、[<CommandInline command="newbie" />](#newbie) 与 [<CommandInline command="user" />](#user) 查询站点记录。
+- **日志监控**：通过 [`wikilog`](#wikilog) 自动轮询并推送站点的最近更改。
+- **周报订阅**：使用 [`weekly`](#weekly) 或 [RSS](#rss) 订阅中文 Minecraft Wiki 每周页面与茶馆周报。
 
 ## 快速开始
 
@@ -53,7 +57,7 @@ hero:
 
 <CommandUsage :usage="['wiki', 'wiki <pagename> [-l <lang>]']" :params="['pagename=页面标题，可带 InterWiki 前缀', 'lang=语言代码，如 zh、en']" permission="public" :options="[{flag: '-l', desc: '查找该页面的对应语言版本，无结果时返回当前语言。'}]" />
 
-此命令用于查询默认 Wiki 的页面或主页。<DocHint label="标题与求值规则" kind="rule" text="填写标题包含模板或解析函数表达式时，先对魔术字与解析函数求值并查询其中的普通模板页面。\n已设置自定义前缀时自动添加前缀。\n标题包含已配置的 InterWiki 前缀时查询对应 Wiki。" />
+此命令用于查询默认 Wiki 的页面或主页。<DocHint label="表达式求值" kind="rule" text="填写标题包含模板或解析函数表达式时，先对魔术字与解析函数求值并查询其中的普通模板页面。" /> <DocHint label="前缀处理" kind="rule" text="已设置自定义前缀时自动添加前缀。\n标题包含已配置的 InterWiki 前缀时查询对应 Wiki。" />
 
 示例：
 
@@ -327,7 +331,7 @@ hero:
 
 <CommandUsage usage="wiki set <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="admin" :aliases="['wiki_start_site']" />
 
-此命令用于设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="覆盖与校验" kind="rule" text="每个会话仅保存 1 个默认 Wiki，再次设置会覆盖原有设置。\n地址无法解析时返回失败详情，已列入全局阻止列表时拒绝设置。" />
+此命令用于设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="覆盖规则" kind="rule" text="每个会话仅保存 1 个默认 Wiki，再次设置会覆盖原有设置。" /> <DocHint label="地址校验" kind="limit" text="地址无法解析时返回失败详情，已列入全局阻止列表时拒绝设置。" />
 
 示例：
 
@@ -342,7 +346,7 @@ hero:
 
 <CommandUsage usage="wiki iw add <interwiki> <wikiurl>" :params="['interwiki=InterWiki 前缀名', 'wikiurl=站点地址，解析为 API 地址']" permission="admin" :aliases="['wiki iw set']" />
 
-此命令用于添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="覆盖与别名" kind="detail" text="前缀已存在时覆盖原有设置，地址无法解析时返回失败详情。\n所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
+此命令用于添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="覆盖规则" kind="detail" text="前缀已存在时覆盖原有设置，地址无法解析时返回失败详情。" /> <DocHint label="命令别名" kind="tip" text="所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
 
 示例：
 
@@ -677,7 +681,7 @@ hero:
 
 <CommandUsage usage="ab [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近滥用日志。<DocHint label="展示与权限" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。\n获取失败或日志受查看权限限制时返回错误提示。" />
+此命令用于获取默认 Wiki 的最近滥用日志。<DocHint label="展示方式" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。" /> <DocHint label="权限限制" kind="limit" text="获取失败或日志受查看权限限制时返回错误提示。" />
 
 示例：
 
@@ -713,7 +717,7 @@ hero:
 
 <CommandUsage usage="rc [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近更改。<DocHint label="展示与权限" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。\n获取失败或日志受查看权限限制时返回错误提示。" />
+此命令用于获取默认 Wiki 的最近更改。<DocHint label="展示方式" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。" /> <DocHint label="权限限制" kind="limit" text="获取失败或日志受查看权限限制时返回错误提示。" />
 
 示例：
 
@@ -1194,7 +1198,7 @@ hero:
 
 ## RSS
 
-`weekly-rss` 与 `teahouse-weekly-rss` 通过定时任务推送订阅内容：<DocHint label="语言与平台" kind="detail" text="按目标会话语言发送简体中文或繁体中文版本。\n在 QQ 平台以图片形式发送，其他平台直接发送文字与链接。" />
+`weekly-rss` 与 `teahouse-weekly-rss` 通过定时任务推送订阅内容：<DocHint label="推送语言" kind="detail" text="按目标会话语言发送简体中文或繁体中文版本。" /> <DocHint label="平台差异" kind="detail" text="在 QQ 平台以图片形式发送，其他平台直接发送文字与链接。" />
 
 - `weekly-rss`：每周一 9:00 推送中文 Minecraft Wiki 的每周页面。
 - `teahouse-weekly-rss`：每周一 9:30 推送茶馆周报。

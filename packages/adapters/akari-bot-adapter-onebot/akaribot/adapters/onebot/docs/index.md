@@ -51,7 +51,7 @@ akaribot module add akari-bot-adapter-onebot
 - 是否处理群临时会话由 `qq_enable_temp_session` 控制。
 - 群聊是否必须 `@` 机器人由 core 的 `config.mention_required` 控制。
 - 机器人默认仅处理收到的他人消息。 <DocHint label="自身消息" kind="detail" text="启用 `qq_enable_listening_self_message` 后，机器人也会处理自身发送的消息。" />
-- 对于好友请求与群邀请，适配器默认仅自动同意超级用户和白名单用户发起的请求。 <DocHint label="审批与事件" kind="detail" text="其他用户发起的请求是否自动同意，分别由 `qq_allow_approve_friend` 与 `qq_allow_approve_group_invite` 控制。\n启用 core 的 `config.quick_confirm` 时，戳一戳会触发确认命令。\n启用 core 的 `config.enable_tos` 后，机器人被禁止发言或移出群聊时，适配器会记录违规事件并封禁对应场景。" />
+- 对于好友请求与群邀请，适配器默认仅自动同意超级用户和白名单用户发起的请求。 <DocHint label="自动审批" kind="detail" text="其他用户发起的请求是否自动同意，分别由 `qq_allow_approve_friend` 与 `qq_allow_approve_group_invite` 控制。" /> <DocHint label="事件处理" kind="detail" text="启用 core 的 `config.quick_confirm` 时，戳一戳会触发确认命令。\n启用 core 的 `config.enable_tos` 后，机器人被禁止发言或移出群聊时，适配器会记录违规事件并封禁对应场景。" />
 
 ## 外部依赖
 

@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mkey <device> <month> <day> <inquiry_num> [<device_id>]" :params="['device=主机类型，如 3ds 或 switch', 'month=月份，取值 1 至 12', 'day=日期，取值 1 至 31', 'inquiry_num=6、8 或 10 位确认代码', 'device_id=Switch 的 16 位主机 ID']" permission="public" />
 
-此命令用于按主机类型、日期与确认代码计算监护管理万能密码。<DocHint label="支持机型" kind="detail" text="`device` 不区分大小写，可选值包括 `3ds`（Nintendo 3DS）、`dsi`（Nintendo DSi）、`wii`（Wii）、`wiiu`（Wii U）与 `switch`（Nintendo Switch）。\n传入不支持的值时返回错误提示。" /><DocHint label="确认代码与密码长度" kind="rule" text="6 位确认代码仅适用于 Switch，计算得出 8 位密码。\n8 位确认代码仅适用于 3DS、DSi、Wii 与 Wii U，计算得出 5 位密码。\n10 位确认代码仅适用于 3DS、Wii U 与 Switch，在 3DS 与 Wii U 上得出 5 位密码，在 Switch 上得出 8 位密码。" />
+此命令用于按主机类型、日期与确认代码计算监护管理万能密码。<DocHint label="支持机型" kind="detail" text="`device` 不区分大小写，可选值包括 `3ds`（Nintendo 3DS）、`dsi`（Nintendo DSi）、`wii`（Wii）、`wiiu`（Wii U）与 `switch`（Nintendo Switch）。\n传入不支持的值时返回错误提示。" /><DocHint label="代码长度" kind="rule" text="6 位确认代码仅适用于 Switch，计算得出 8 位密码。\n8 位确认代码仅适用于 3DS、DSi、Wii 与 Wii U，计算得出 5 位密码。\n10 位确认代码仅适用于 3DS、Wii U 与 Switch，在 3DS 与 Wii U 上得出 5 位密码，在 Switch 上得出 8 位密码。" />
 
 示例：
 

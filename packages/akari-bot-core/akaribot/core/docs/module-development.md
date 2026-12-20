@@ -192,7 +192,7 @@ async def _(msg: Bot.MessageSession, name: str, loud: bool = False):
   :messages="[
     { role: 'user', text: '~greet 小可', hint: { label: '位置参数', kind: 'detail', text: '`小可` 映射至命令模板中的 `<name>` 参数，默认 `loud=False`。' } },
     { role: 'bot', text: '你好，小可！' },
-    { role: 'user', text: '~hi 小可 --loud', hint: { label: '别名与选项', kind: 'tip', text: '`hi` 是 `greet` 的模块别名，`--loud` 将布尔参数 `loud` 解析为 `True`。' } },
+    { role: 'user', text: '~hi 小可 --loud', hints: [{ label: '模块别名', kind: 'tip', text: '`hi` 是 `greet` 的模块别名。' }, { label: '布尔选项', kind: 'detail', text: '`--loud` 将布尔参数 `loud` 解析为 `True`。' }] },
     { role: 'bot', text: '你好，小可！！！欢迎来到这里！' },
   ]"
 />
@@ -202,12 +202,12 @@ async def _(msg: Bot.MessageSession, name: str, loud: bool = False):
 - `<name>`：位置参数，映射至同名函数参数，未传入时使用默认值或 `None`。
 - `[flag]`：标志选项，标注为 `bool` 时解析为布尔值。
 - `[-b]`、`[--foo <bar>]`：以连字符开头的选项，`-l` 与 `--l` 等价，名称中的下划线自动按连字符匹配。 <DocHint label="参数绑定" kind="detail" text="仅包含单个子参数时可直接以子参数名接收，无法作为标识符的元素使用 `Annotated[类型, Param('<名字>')]` 标注。" />
-- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。 <DocHint label="类型标注与兼容" kind="detail" text="处理函数使用 `Annotated[T, Choice()]` 标注参数类型（例如 `status: Annotated[bool, Choice()]`），解析后自动按类型 `T` 转换。\n解析器仍兼容旧的 `Choice(T)` 与 `Param('<名字>', 类型)` 标注，新代码请使用 `Annotated` 写法。" />
+- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。 <DocHint label="类型标注" kind="detail" text="处理函数使用 `Annotated[T, Choice()]` 标注参数类型（例如 `status: Annotated[bool, Choice()]`），解析后自动按类型 `T` 转换。" /> <DocHint label="旧版兼容" kind="detail" text="解析器仍兼容旧的 `Choice(T)` 与 `Param('<名字>', 类型)` 标注，新代码请使用 `Annotated` 写法。" />
 - `{{I18N:key}}`：置于模板末尾的帮助文案键，仅由帮助系统读取。
 
 ### 参数规则
 
-- 类型转换与优先级：`int`、`float`、`bool` 按函数标注自动转换，失败时抛出 `InvalidCommandFormatError`。 <DocHint label="多模板与注入" kind="detail" text="单个命令可注册多个模板，通过 `priority` 控制匹配优先级（数值越大越优先）。\n标注为 `Bot.MessageSession` 的参数由框架自动注入，解析结果同时保存在 `msg.parsed_msg`。" />
+- 类型转换与优先级：`int`、`float`、`bool` 按函数标注自动转换，失败时抛出 `InvalidCommandFormatError`。 <DocHint label="多模板" kind="detail" text="单个命令可注册多个模板，通过 `priority` 控制匹配优先级（数值越大越优先）。" /> <DocHint label="自动注入" kind="detail" text="标注为 `Bot.MessageSession` 的参数由框架自动注入，解析结果同时保存在 `msg.parsed_msg`。" />
 - 并发与启用开关：声明 `parallel=True` 可跳过执行锁，声明 `available_without_enable=True` 可在未启用场景内触发。 <DocHint label="适用边界" kind="rule" text="`parallel=True` 允许与同一用户的其他命令并行执行。\n非基础模块默认需要在场景中启用后才可调用。" />
 
 以下示例展示未启用即可触发的命令声明：
@@ -244,7 +244,7 @@ async def _(msg: Bot.MessageSession, token: str):
 | `wait_reply()` | 要求用户引用提示消息回复 | `MessageSession` |
 | `wait_anyone()` | 收集场景内任意成员的回复 | `MessageSession` |
 
-等待方法默认超时 120 秒，超时、取消或重新获取锁失败时抛出 `WaitCancelException`。 <DocHint label="锁与暂停" kind="detail" text="等待期间释放执行锁，返回前重新获取。\n仅需定时暂停时调用 `await msg.sleep(3)`。" />
+等待方法默认超时 120 秒，超时、取消或重新获取锁失败时抛出 `WaitCancelException`。 <DocHint label="锁行为" kind="detail" text="等待期间释放执行锁，返回前重新获取。" /> <DocHint label="定时暂停" kind="tip" text="仅需定时暂停时调用 `await msg.sleep(3)`。" />
 
 以下示例均需要先导入对应符号：
 
@@ -465,7 +465,7 @@ async def weekly_report():
   ]"
 />
 
-`@greet.schedule()` 支持 `CronTrigger`、`IntervalTrigger`、`DateTrigger` 以及 `AndTrigger`、`OrTrigger` 组合触发器。 <DocHint label="叠加与缩放" kind="tip" text="同一函数可叠加多个 `@schedule` 装饰器。\n`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔，便于测试时缩短周期。" />
+`@greet.schedule()` 支持 `CronTrigger`、`IntervalTrigger`、`DateTrigger` 以及 `AndTrigger`、`OrTrigger` 组合触发器。 <DocHint label="叠加装饰器" kind="tip" text="同一函数可叠加多个 `@schedule` 装饰器。" /> <DocHint label="间隔缩放" kind="detail" text="`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔，便于测试时缩短周期。" />
 
 ## 第五步：扩展事件流
 
@@ -509,7 +509,7 @@ async def _(ctx: Bot.ParserHookContext):
 
 说明：
 
-- `priority` 数值越小越先执行（默认 `100`），`timeout` 默认 5 秒。 <DocHint label="超时与作用域" kind="detail" text="`timeout` 小于或等于 0 表示不限制执行时间。\n`server_scope=True` 的 Hook 不受场景模块开关限制，但仍受全局停用与平台范围限制。" />
+- `priority` 数值越小越先执行（默认 `100`），`timeout` 默认 5 秒。 <DocHint label="超时控制" kind="detail" text="`timeout` 小于或等于 0 表示不限制执行时间。" /> <DocHint label="作用域" kind="detail" text="`server_scope=True` 的 Hook 不受场景模块开关限制，但仍受全局停用与平台范围限制。" />
 - 带名称的 Hook 按 `<模块名称>.<钩子名称>` 注册，通过 `Bot.Hook.trigger()` 触发。 <DocHint label="调用范围" kind="detail" text="传入 `greet.count` 仅调用对应回调，传入模块名称 `greet` 时按优先级执行该模块全部带名称的 Hook。" />
 
 ### 订阅平台事件
@@ -646,7 +646,7 @@ async def _(msg: Bot.MessageSession):
 | `greet.cleanup()` | 注册模块退出时的清理回调 |
 | `greet.spawn()` | 启动由框架跟踪生命周期的后台异步任务 |
 
-此外，同一用户已有命令正在执行时，框架会自动拒绝并发发起的新命令并提示稍后再试。 <DocHint label="锁租约与并行" kind="limit" text="执行锁租约最长保持 15 分钟，超时后自动回收，防止异常中断导致锁无法释放。\n无需互斥的命令可在 `@command()` 中声明 `parallel=True`。" />
+此外，同一用户已有命令正在执行时，框架会自动拒绝并发发起的新命令并提示稍后再试。 <DocHint label="锁租约" kind="limit" text="执行锁租约最长保持 15 分钟，超时后自动回收，防止异常中断导致锁无法释放。" /> <DocHint label="并行命令" kind="tip" text="无需互斥的命令可在 `@command()` 中声明 `parallel=True`。" />
 
 ## 相关文档
 

@@ -25,7 +25,7 @@ order: 14
 
 <CommandUsage usage="superuser remove <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['su remove']" />
 
-撤销指定用户的超级用户身份。<DocHint kind="rule" label="自移除与基础名单" text="撤销本人身份时要求输入确认内容。\n`config.toml` 中的 `base_superuser` 在启动时写入数据库，仅可通过配置文件维护。" />
+撤销指定用户的超级用户身份。<DocHint kind="rule" label="自移除" text="撤销本人身份时要求输入确认内容。" /><DocHint kind="detail" label="基础名单" text="`config.toml` 中的 `base_superuser` 在启动时写入数据库，仅可通过配置文件维护。" />
 
 <ChatExample
   :messages="[

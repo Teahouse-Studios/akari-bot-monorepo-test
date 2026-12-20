@@ -28,12 +28,12 @@ akaribot module add akari-bot-adapter-web
 
 ## 服务监听
 
-- 默认监听 `127.0.0.1:6485`，WebUI 地址为 `http://127.0.0.1:6485/webui`。 <DocHint label="端口与协议" kind="detail" text="端口被占用时，服务从 `web_port` 开始向后逐个尝试，最多尝试 100 个端口，无可用端口时进程退出。\n将 `web_port` 设为 `0` 时禁用服务。\n将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。" />
+- 默认监听 `127.0.0.1:6485`，WebUI 地址为 `http://127.0.0.1:6485/webui`。 <DocHint label="端口分配" kind="detail" text="端口被占用时，服务从 `web_port` 开始向后逐个尝试，最多尝试 100 个端口，无可用端口时进程退出。\n将 `web_port` 设为 `0` 时禁用服务。" /> <DocHint label="HTTPS 协议" kind="detail" text="将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。" />
 
 ## 认证
 
 - 未设置密码时，登录接口直接返回令牌。初次访问后应立即设置密码。
-- 认证支持 Argon2 密码哈希、基于时间的一次性密码（TOTP）两步验证与恢复代码。 <DocHint label="令牌与锁定" kind="rule" text="令牌有效期为 24 小时，修改密码后旧令牌失效。\n`login_max_attempt` 控制 10 分钟内的登录失败次数上限，超过上限后服务会将来源 IP 封禁 1 小时。\n`jwt_secret` 为空时，适配器在首次启动期间会自动生成密钥并写回配置文件。" />
+- 认证支持 Argon2 密码哈希、基于时间的一次性密码（TOTP）两步验证与恢复代码。 <DocHint label="令牌规则" kind="rule" text="令牌有效期为 24 小时，修改密码后旧令牌失效。\n`jwt_secret` 为空时，适配器在首次启动期间会自动生成密钥并写回配置文件。" /> <DocHint label="失败封禁" kind="rule" text="`login_max_attempt` 控制 10 分钟内的登录失败次数上限，超过上限后服务会将来源 IP 封禁 1 小时。" />
 - `allow_origins` 控制跨源资源共享（CORS）来源。`forwarded_allow_ips` 指定可信反向代理地址。
 
 ## 包管理

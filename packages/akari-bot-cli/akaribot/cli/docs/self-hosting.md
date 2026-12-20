@@ -18,7 +18,7 @@
 
 - **Python**：版本要求以包内 `pyproject.toml` 的 `requires-python` 字段为准。
 - **[uv](https://docs.astral.sh/uv/)**：用于创建实例虚拟环境（venv）并安装包。
-- **Node.js 与 `npm`**（可选）：仅在本机构建文档站点时需要，具体版本以主题的 `docs-theme.json` 为准。
+- **Node.js**（含 `npm`，可选）：仅在本机构建文档站点时需要，具体版本以主题的 `docs-theme.json` 为准。
 
 默认数据库为 SQLite（`sqlite://database/save.db`）。 <DocHint label="改用 MySQL" kind="detail" text="需要改用 MySQL 时，请将密钥表中的 `db_path` 替换为 MySQL 连接字符串。\n默认初始化的实例已包含 `mysql` 可选依赖组（extra），初始化时指定 `--minimal` 则需要单独补充安装。" />
 
@@ -53,7 +53,7 @@ uv sync --all-extras --dev
 | 实例目录 | 实例保存位置，例如 `/srv/akaribot`（目录不存在时自动创建） |
 | 运行环境 | 默认选择“创建独立环境（推荐）”，由实例独立管理环境，已有环境时可选“使用当前 Python 环境” |
 
-实例语言跟随当前界面语言。确认后，界面会调用 `akaribot init` 创建实例目录与虚拟环境，安装 core 与默认 Telegram 适配器并执行数据库迁移。 <DocHint label="耗时与适配器" kind="tip">初始化通常耗时数分钟。同时安装其他适配器的方式参见文末[高阶命令行用法](#高阶命令行用法)。</DocHint>
+实例语言跟随当前界面语言。确认后，界面会调用 `akaribot init` 创建实例目录与虚拟环境，安装 core 与默认 Telegram 适配器并执行数据库迁移。 <DocHint label="初始化说明" kind="tip">初始化通常耗时数分钟。同时安装其他适配器的方式参见文末[高阶命令行用法](#高阶命令行用法)。</DocHint>
 
 ## 第三步：填写核心配置
 
@@ -99,7 +99,7 @@ uv sync --all-extras --dev
 
 ![运行页：表格列出实例的运行状态、PID 与启动时间，下方为启动、停止、重启与刷新操作](assets/tui-run.png)
 
-在群聊或私聊中发送 <CommandInline command="help" />，收到回复即表示连通成功。 <DocHint label="停止与重启" kind="tip" text="按 `x` 键可停止实例，按 `Ctrl+R` 键可重启实例。退出 TUI 后，机器人仍在后台继续运行。" />
+在群聊或私聊中发送 <CommandInline command="help" />，收到回复即表示连通成功。 <DocHint label="进程控制" kind="tip" text="按 `x` 键可停止实例，按 `Ctrl+R` 键可重启实例。退出 TUI 后，机器人仍在后台继续运行。" />
 
 ### 安装模块
 
@@ -130,7 +130,7 @@ uv sync --all-extras --dev
 
 ### 数据备份
 
-以下目录与文件包含实例状态，需要定期备份： <DocHint label="恢复与排除" kind="detail" text="`cache/`、`logs/` 与 `.venv/` 无需备份。\n恢复时将备份的上述文件与目录复制回实例根目录即可。" />
+以下目录与文件包含实例状态，需要定期备份： <DocHint label="排除目录" kind="detail" text="`cache/`、`logs/` 与 `.venv/` 无需备份。" /> <DocHint label="数据恢复" kind="detail" text="恢复时将备份的上述文件与目录复制回实例根目录即可。" />
 
 | 路径 | 内容 |
 | --- | --- |
@@ -146,7 +146,8 @@ uv sync --all-extras --dev
 - **日志页**：按 `m` 键切换日志级别，按 `/` 键过滤关键词，并在左侧列表中切换不同进程的日志。
 - **配置页**：确认适配器的 `enable` 为 `true`，且 Token 无多余空格。
 - **运行页**：核对进程状态，必要时停止实例后重新启动。
-- **适配器页与模块页**：若遇到配置表缺失，可在对应页面重新安装包，通过安装流程补充缺失的配置表。
+- **适配器页**：若遇到配置表缺失，可在“适配器”页重新安装对应适配器以补充配置表。
+- **模块页**：若遇到配置表缺失，可在“模块”页重新安装对应模块以补充配置表。
 
 ![日志页：左侧为进程清单与各进程的文件数，右侧为正在跟踪的日志内容](assets/tui-logs.png)
 

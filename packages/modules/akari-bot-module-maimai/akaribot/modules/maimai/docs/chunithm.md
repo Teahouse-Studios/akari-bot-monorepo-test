@@ -22,7 +22,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm base <constant> [<constant_max>] [-p <page>]" :params="['constant=定数下限', 'constant_max=定数上限', 'page=页码']" permission="public" :options="[{flag: '-p <page>', desc: '指定页数，默认为 1。'}]" :aliases="['chu base']" />
 
-按定数或定数范围搜索谱面，结果按歌曲 ID 排序。<DocHint label="范围与错误" kind="rule" text="上下限顺序相反时会自动交换。定数小于或等于 0 时返回无效等级提示。" />
+按定数或定数范围搜索谱面，结果按歌曲 ID 排序。<DocHint label="区间交换" kind="rule" text="上下限顺序相反时会自动交换。" /> <DocHint label="无效定数" kind="limit" text="定数小于或等于 0 时返回无效等级提示。" />
 
 示例：
 
@@ -43,7 +43,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm level <level> [-p <page>]" :params="['level=等级，如 14+', 'page=页码']" permission="public" :options="[{flag: '-p <page>', desc: '指定页数，默认为 1。'}]" :aliases="['chu level']" />
 
-按照等级搜索谱面，例如 `14` 或 `14+`。<DocHint label="分页与提示" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。未找到匹配曲目时返回未找到曲目的提示。</DocHint>
+按照等级搜索谱面，例如 `14` 或 `14+`。<DocHint label="输出格式" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。</DocHint> <DocHint label="未找到时" kind="detail" text="未找到匹配曲目时返回未找到曲目的提示。" />
 
 示例：
 
@@ -58,7 +58,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm search <keyword> [-p <page>]" :params="['keyword=歌名或其一部分', 'page=页码']" permission="public" :options="[{flag: '-p <page>', desc: '指定页数，默认为 1。'}]" :aliases="['chu search']" />
 
-按照歌曲名称搜索曲目，关键词可以为歌曲名称的一部分。<DocHint label="匹配与分页" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。搜索仅匹配歌曲名称，未找到时返回未找到曲目的提示。</DocHint>
+按照歌曲名称搜索曲目，关键词可以为歌曲名称的一部分，仅匹配歌曲名称。<DocHint label="输出格式" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。</DocHint> <DocHint label="未找到时" kind="detail" text="未找到匹配曲目时返回未找到曲目的提示。" />
 
 示例：
 
@@ -73,7 +73,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm chart <song>" :params="['song=歌曲 ID 或完整歌名']" permission="public" :aliases="['chu chart']" />
 
-查询各难度的谱面物量与谱师，并附带曲目封面。<DocHint label="参数与特殊谱面" kind="detail" text="纯数字或带 `id` 前缀时按 ID 解析（例如 `id1086`），其余情况仅按完整歌曲名称匹配。\nWORLD'S END 谱面仅有 1 档难度，定数使用星级表示。" />
+查询各难度的谱面物量与谱师，并附带曲目封面。<DocHint label="解析规则" kind="detail" text="纯数字或带 `id` 前缀时按 ID 解析（例如 `id1086`），其余情况仅按完整歌曲名称匹配。" /> <DocHint label="特殊谱面" kind="detail" text="WORLD'S END 谱面仅有 1 档难度，定数使用星级表示。" />
 
 示例：
 
@@ -167,7 +167,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm random [<diff+level>]" :params="['diff+level=难度与等级连写，如 紫14+']" permission="public" :aliases="['chu random']" />
 
-按条件随机抽取一首 CHUNITHM 曲目，未提供参数时从全部曲目中抽取。<DocHint label="筛选语法" kind="rule" text="`<diff+level>` 连续书写（例如 `紫14+`、`14+`）。\n难度接受全称、3 字母缩写与中文名称（绿、黄、红、紫、黑，包含 Ultima），不区分大小写。" /> <DocHint label="限制与提示" kind="limit" text="不支持 DX / 标准类型筛选与 `*` 无条件写法。\n仅指定难度而未指定等级或无法解析时返回抽取失败提示，无匹配曲目时返回未找到曲目的提示。" />
+按条件随机抽取一首 CHUNITHM 曲目，未提供参数时从全部曲目中抽取。<DocHint label="筛选语法" kind="rule" text="`<diff+level>` 连续书写（例如 `紫14+`、`14+`）。\n难度接受全称、3 字母缩写与中文名称（绿、黄、红、紫、黑，包含 Ultima），不区分大小写。" /> <DocHint label="筛选限制" kind="limit" text="不支持 DX / 标准类型筛选与 `*` 无条件写法。\n仅指定难度而未指定等级或无法解析时返回抽取失败提示，无匹配曲目时返回未找到曲目的提示。" />
 
 示例：
 

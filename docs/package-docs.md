@@ -110,7 +110,8 @@ source = "auto"   # auto | bundled | file:<模板路径>
 
 - **主题解析**：`auto` 依次查找实例根目录的 `akari-bot-docs-template`、`vendor/akari-bot-docs-template`、`docs-theme` 与仓库内子模块（submodule），均未找到时回退至 CLI 内置的 `bundled` 主题。
 - **主题清单**：外部模板通过根目录 `docs-theme.json` 声明主题目录、VitePress 与 Node.js 版本以及依赖，引擎仅静态复制主题目录。
-- **更新与安装**：主题源码位于 `vendor/akari-bot-docs-template` 子模块。日常更新运行 `akaribot docs sync-theme`，依赖变化时运行 `akaribot docs install-deps`。
+- **更新主题**：主题源码位于 `vendor/akari-bot-docs-template` 子模块，日常更新运行 `akaribot docs sync-theme`。
+- **安装依赖**：依赖变化时运行 `akaribot docs install-deps`。
 
 外部模板的组件使用 Material 3 Expressive（M3E）配色变量，外观会随读者的主题色、深色与浅色模式以及对比度设置自动变化。组件仅在构建后的站点中渲染，直接在 Markdown 阅读器中会显示为标签。
 
@@ -250,7 +251,8 @@ module-my-module = "akaribot.modules.my_module"
 - **一级标题开头**：每页以 `# 标题` 开始，标题与 front matter 的 `title` 一致。
 - **篇幅**：单页 40 至 120 行，仅覆盖功能概述、基本使用与接口行为。
 - **链接**：同包页面使用相对路径。跨包页面按源码目录填写相对路径，生成器会转换为站点 URL，也可直接填写 `/<包 key>/<页面>`。
-- **图片与附件**：放在 `docs/` 下并使用相对路径引用。图片、`.txt` 与 `.pdf` 均会发布至 `/<包 key>/` 路径下，组件内的相对路径同样可用。
+- **图片资源**：放在 `docs/` 下并使用相对路径引用，会发布至 `/<包 key>/` 路径下，组件内的相对路径同样可用。
+- **附件文件**：`.txt` 与 `.pdf` 同样放在 `docs/` 下并使用相对路径引用，发布位置与图片一致。
 
 ## 最小示例
 

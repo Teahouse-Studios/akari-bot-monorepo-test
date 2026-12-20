@@ -16,7 +16,8 @@ akaribot --version
 - **界面语言**：`--lang zh_cn|en_us` 仅影响本次调用的提示文案，实例默认语言保持不变。 <DocHint label="位置限制" kind="rule" text="将该选项置于子命令之后会被视为未知选项。" />
 - **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="路径解析优先级依次为明确指定的路径、环境变量 `AKARI_INSTANCE_DIR`，以及从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。" />
 - **机器可读输出**：指定 `--json` 时，命令向标准输出（stdout）输出 JSON，日志统一写入标准错误（stderr）。 <DocHint label="流式命令" kind="detail" text="常规命令输出单行 JSON，`docs dev` 与 `docs serve` 逐行输出事件。\n进度与警告统一写入 stderr。" />
-- **确认与试运行**：删除、卸载等破坏性操作支持通过 `--yes` / `-y` 跳过交互确认。指定 `--dry-run` 时仅输出执行计划，保持实例文件与环境不变。
+- **跳过确认**：删除、卸载等破坏性操作支持通过 `--yes` / `-y` 跳过交互确认。
+- **试运行**：指定 `--dry-run` 时仅输出执行计划，保持实例文件与环境不变。
 
 ## 子命令导航
 
@@ -90,7 +91,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="init" />
 
-<DocHint label="默认与互斥" kind="detail" text="未指定 `--adapter` 时默认安装 `telegram`。\n`--minimal` 与 `--extra` 互斥。" />
+<DocHint label="默认适配器" kind="detail" text="未指定 `--adapter` 时默认安装 `telegram`。" /> <DocHint label="互斥选项" kind="rule" text="`--minimal` 与 `--extra` 互斥。" />
 
 ## run
 
@@ -98,7 +99,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="run" />
 
-<DocHint label="互斥与日志" kind="detail" text="`--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。\n后台控制台输出写入 `logs/RunConsole_<日期>.log`，进程号记录于 `.bot.lock`。\n同时指定 `--status --json` 时，返回运行状态、锁文件路径与日志路径。" />
+<DocHint label="互斥选项" kind="rule" text="`--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。" /> <DocHint label="日志位置" kind="detail" text="后台控制台输出写入 `logs/RunConsole_<日期>.log`，进程号记录于 `.bot.lock`。\n同时指定 `--status --json` 时，返回运行状态、锁文件路径与日志路径。" />
 
 ## service
 
@@ -460,7 +461,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ### `docs deploy`
 
-将站点发布至 Vercel 或 S3。 <DocHint label="密钥与清理" kind="rule" text="部署密钥仅从环境变量读取，指定 `--delete` 时仅在 S3 目标下清理远程多余对象。" />
+将站点发布至 Vercel 或 S3。 <DocHint label="部署密钥" kind="rule" text="部署密钥仅从环境变量读取。" /> <DocHint label="S3 清理" kind="limit" text="指定 `--delete` 时仅在 S3 目标下清理远程多余对象。" />
 
 <CliCommandOptions command="docs deploy" />
 
@@ -500,7 +501,7 @@ akaribot migrate legacy <旧项目> -I <新实例目录> --dry-run
 
 <CliCommandOptions command="migrate legacy" />
 
-<DocHint label="前提与报告" kind="rule" text="旧项目必须包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`。\n迁移过程仅读取旧目录且支持重复执行，迁移报告写入新实例根目录下的 `migration-report.md`。" />
+<DocHint label="目录要求" kind="rule" text="旧项目必须包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`。" /> <DocHint label="迁移报告" kind="detail" text="迁移过程仅读取旧目录且支持重复执行，迁移报告写入新实例根目录下的 `migration-report.md`。" />
 
 ## 环境变量
 

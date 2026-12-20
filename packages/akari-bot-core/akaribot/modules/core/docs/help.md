@@ -12,7 +12,7 @@ order: 43
 
 <CommandUsage :usage="['help [--legacy] [--img]', 'help <module> [--legacy] [--img]']" :params="['module=模块名或别名']" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式'}, {flag: '--img', desc: '强制使用图片模式'}]" />
 
-省略模块名称时列出当前场景的可用模块清单，指定模块名称时展示该模块的简介与命令模板。<DocHint kind="rule" label="筛选与可见性" text="清单含锁定与订阅标记并提供启用、停用按钮。\n`hidden=True` 的模块隐去，平台不支持的模块以删除线标注。\n超级用户命令对非超级用户隐藏，管理员命令对普通成员隐藏。" />
+省略模块名称时列出当前场景的可用模块清单，指定模块名称时展示该模块的简介与命令模板。<DocHint kind="rule" label="可见范围" text="清单含锁定与订阅标记并提供启用、停用按钮。\n`hidden=True` 的模块隐去，平台不支持的模块以删除线标注。\n超级用户命令对非超级用户隐藏，管理员命令对普通成员隐藏。" />
 
 <ChatExample
   scope="qq.group"
@@ -90,4 +90,4 @@ Markdown 表格不可用、图片渲染失败或指定 `--legacy` 时，模块�
   ]"
 />
 
-模块顺序与启用状态读取自场景的 `modules` 列，基础模块始终显示为已启用。<DocHint kind="detail" label="启用与文案来源">未启用的模块可通过清单按钮或 <CommandInline command="module enable <module>" /> 启用。帮助文案来自命令模板末尾的 `I18N:key`，简介来自 `module(desc=...)`。模块包内存在 `docs/index.md` 时，自动附加在线文档链接。</DocHint>
+模块顺序与启用状态读取自场景的 `modules` 列，基础模块始终显示为已启用。<DocHint kind="detail" label="启用方式">未启用的模块可通过清单按钮或 <CommandInline command="module enable <module>" /> 启用。</DocHint><DocHint kind="detail" label="文案来源" text="帮助文案来自命令模板末尾的 `I18N:key`，简介来自 `module(desc=...)`。\n模块包内存在 `docs/index.md` 时，自动附加在线文档链接。" />

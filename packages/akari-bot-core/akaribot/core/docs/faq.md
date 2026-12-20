@@ -38,7 +38,7 @@ akaribot docs serve
 说明：
 
 - 声明 `base=True` 的基础模块始终启用，常规模块需要由场景管理员执行 <CommandInline command="module enable" />。 <DocHint label="特权模块" kind="rule">声明 `required_superuser` 的模块仅允许超级用户启用，<CommandInline command="module enable all" /> 会跳过此类模块。</DocHint>
-- 若模块已启用仍无响应，请核对平台能力与机器人权限。 <DocHint label="能力与静默拒绝" kind="limit">`rss` 模块需要 `support_rss`，`regex` 与 `event` 模块需要 `read_all_messages`。<br />缺少 `required_bot_permissions` 时，<CommandInline command="module enable" /> 会提示缺失项。<br />机器人被禁止发言或发送者处于封禁状态时，模块会静默拒绝响应。</DocHint>
+- 若模块已启用仍无响应，请核对平台能力与机器人权限。 <DocHint label="能力限制" kind="limit">`rss` 模块需要 `support_rss`，`regex` 与 `event` 模块需要 `read_all_messages`。<br />缺少 `required_bot_permissions` 时，<CommandInline command="module enable" /> 会提示缺失项。</DocHint> <DocHint label="静默拒绝" kind="limit" text="机器人被禁止发言或发送者处于封禁状态时，模块会静默拒绝响应。" />
 
 ### 提示权限不足
 

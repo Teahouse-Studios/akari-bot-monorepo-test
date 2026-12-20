@@ -16,11 +16,20 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 
 | 分类 | 核心符号 | 对应专题文档 |
 | --- | --- | --- |
-| 运行时与会话 | `Bot`、`MessageSession`、`SessionInfo`、`FetchedMessageSession`、`FinishedSession` | [消息 API](message-api.md) |
-| 消息链与元素 | `MessageChain`、`I18NMessageChain`、`PlatformMessageChain`、`MessageNodes`、消息元素 | [消息 API](message-api.md)、[占位符](placeholders.md) |
-| 模块、命令与 Hook | `module()`、`Bind.Module`、`CommandParser`、`ModulesManager`、`HookPoint` | [模块开发](module-development.md) |
-| 配置、数据库与 RPC | `CFGManager`、`DBModel`、`SenderUnionInfo`、`TargetUnionInfo`、`ServerAPI`、`PlatformAPI` | [配置](config.md)、[数据库](database.md)、[JobQueue](queue.md) |
-| 渲染、工具与运维 | `web_render`、`Logger`、`Locale`、`CoolDown`、`TokenBucket`、HTTP 与 URL 审核 | [WebRender](webrender.md)、[本地化](i18n.md) |
+| 运行时入口 | `Bot` | [消息 API](message-api.md) |
+| 会话对象 | `MessageSession`、`SessionInfo`、`FetchedMessageSession`、`FinishedSession` | [消息 API](message-api.md) |
+| 消息链 | `MessageChain`、`I18NMessageChain`、`PlatformMessageChain`、`MessageNodes` | [消息 API](message-api.md) |
+| 消息元素 | `Plain`、`Image`、`Button` 等内置元素与辅助函数 | [消息 API](message-api.md)、[占位符](placeholders.md) |
+| 模块注册 | `module()`、`Bind.Module` | [模块开发](module-development.md) |
+| 命令解析 | `CommandParser` | [模块开发](module-development.md) |
+| 模块管理 | `ModulesManager`、`ModuleRuntimeManager` | [模块开发](module-development.md) |
+| Hook 系统 | `HookPoint`、Hook 返回值 | [模块开发](module-development.md) |
+| 配置接口 | `CFGManager`、配置模板 | [配置](config.md) |
+| 数据库接口 | `DBModel`、Union 数据表 | [数据库](database.md) |
+| 跨进程通信 | `ServerAPI`、`PlatformAPI`、`RpcError` | [JobQueue](queue.md) |
+| 页面渲染 | `web_render`、图像辅助 | [WebRender](webrender.md) |
+| 通用工具 | `Logger`、`Locale`、`CoolDown`、`TokenBucket`、HTTP、URL 审核 | [本地化](i18n.md) |
+| 运维辅助 | `run_sys_command()`、`restart`、`send_email()` | [架构](architecture.md) |
 | 适配器专用接口 | `ContextManager`、`Features`、`BotState`、`client_init()`、`S3Storage` | [适配器开发](adapter-development.md) |
 
 ## API 版本兼容
@@ -75,14 +84,15 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 
 便捷构造器用于快速创建消息元素，对应的真实类型名称为 `*Element`（基类为 `BaseElement`），详细参数参见[消息 API](message-api.md#消息元素)。按用途分类如下：
 
-- **文本与富文本**：`Plain`、`Markdown`、`Embed`、`EmbedField`、`Url`、`Raw`。
-- **媒体**：`Image`、`Audio`、`Video`。
-- **动态与交互**：`I18NContext`、`FormattedTime`、`Mention`、`ActionText`、`Button`、`ButtonFrame`。
+- **文本元素**：`Plain`、`Markdown`、`Embed`、`EmbedField`、`Url`、`Raw`。
+- **媒体元素**：`Image`、`Audio`、`Video`。
+- **交互元素**：`I18NContext`、`FormattedTime`、`Mention`、`ActionText`、`Button`、`ButtonFrame`。
 
 ### 辅助函数
 
 - **按钮布局**：`ButtonPermission`、`ButtonRows`、`arrange_buttons()` 与 `build_button_rows()` 用于编排多行按钮。
-- **解析与转换**：`get_message_chain()` 解析多平台与多语言消息链，`match_kecode()` 与 `escape_special_char()` 处理 KE 码（富媒体消息占位符）的解析与转义。
+- **消息链解析**：`get_message_chain()` 用于解析多平台与多语言消息链。
+- **KE 码工具**：`match_kecode()` 与 `escape_special_char()` 用于处理 KE 码（富媒体消息占位符）的解析与转义。
 
 ## 模块注册
 
@@ -134,7 +144,7 @@ Hook 回调可返回以下类型：
 
 ### `CFGManager`
 
-`load()` 合并全局默认层与用户层，`get()` 按字段读取，`save()` 仅写回发生变更的用户配置。 <DocHint label="删除与编辑" kind="rule" text="`delete()` 删除用户层键以回退至默认值。\n`edit_write()` 与 `edit_delete()` 仅用于明确授权的交互编辑场景。" />
+`load()` 合并全局默认层与用户层，`get()` 按字段读取，`save()` 仅写回发生变更的用户配置。 <DocHint label="删除键" kind="rule" text="`delete()` 删除用户层键以回退至默认值。" /> <DocHint label="授权编辑" kind="rule" text="`edit_write()` 与 `edit_delete()` 仅用于明确授权的交互编辑场景。" />
 
 ### 配置模板
 
@@ -224,9 +234,11 @@ RPC 异常基类，子类区分节点无法连接、超时、取消、方法不�
 
 `akaribot.core.api.adapters` 收录仅供平台适配器使用的接口，与模块共有的 `Bot`、`SessionInfo`、消息元素等仍从 `akaribot.core.api` 导入。主要导出如下：
 
-- **核心基类与能力**：`ContextManager`（上下文管理）、`PlatformAPI`（RPC 绑定）、`Features`（平台能力）与 `BotState`（机器人权限快照）。
-- **生命周期与队列**：`client_init()` 初始化客户端与数据库，`client_cleanup()` 退出清理，`check_queue()` 检查队列连接。
-- **存储与临时目录**：`Temp` 管理临时文件，`S3Storage` / `S3StorageAPI` 上传外部对象存储。 <DocHint label="可选依赖" kind="limit" text="使用 S3 存储需要安装 core 的可选依赖组 `s3`。" />
+- **核心基类**：`ContextManager`（上下文管理）、`PlatformAPI`（RPC 绑定）、`Features`（平台能力）与 `BotState`（机器人权限快照）。
+- **生命周期**：`client_init()` 初始化客户端与数据库，`client_cleanup()` 退出清理。
+- **队列检查**：`check_queue()` 检查队列连接。
+- **临时文件**：`Temp` 管理临时文件。
+- **对象存储**：`S3Storage` / `S3StorageAPI` 上传外部对象存储。 <DocHint label="可选依赖" kind="limit" text="使用 S3 存储需要安装 core 的可选依赖组 `s3`。" />
 - **按钮辅助**：`register_button_rows()` 与 `consume_button()` 负责按钮令牌记录与点击核销（配合 `RegisteredButton`、`ButtonState` 等类型）。
 - **媒体辅助**：`compress_image()`、`compress_media_chain()`、`image_split()` 与 `resolve_media_path()` 处理图片压缩、长图切分与路径解析。
 

@@ -5,7 +5,8 @@
 不同角色对本页的关注点如下：
 
 - **模块开发者**：通常无需直接调用 JobQueue，通过 `MessageSession` 收发消息时框架会自动完成跨进程通信。
-- **适配器与框架开发者**：重点阅读“常用通信接口”与“后端选型”，了解 `PlatformAPI`、`ServerAPI` 与 `@signal` 的调用约定。
+- **适配器开发者**：重点阅读“常用通信接口”与“后端选型”，了解 `PlatformAPI` 与 `ServerAPI` 的调用约定。
+- **框架维护者**：重点关注 `@signal` 广播信号与底层节点生命周期。
 
 ## 常用通信接口
 
@@ -26,7 +27,8 @@ task_id = await PlatformAPI.post_message.submit(session_info, message, module_na
 说明：
 
 - **调用方式**：直接 `await` 会等待远端执行结果，调用 `.submit()` 仅等待后端接收任务。 <DocHint label="方法绑定" kind="detail" text="`ContextManager` 上的平台方法由 `context_method()` 自动绑定，参数签名与原方法一致。" />
-- **超时与投递语义**：常规调用 120 秒、信号 30 秒、消息处理与发送最长 7200 秒，每个请求独立计时。 <DocHint label="重试与备用" kind="rule" text="RPC 保证至少投递一次，发送消息或禁止发言等带副作用的操作超时后由调用方控制重试。\n`PlatformAPI.post_message` 失败时会沿 `SessionInfo.next_hops` 依次请求备用会话，全部不可用时返回空列表。" />
+- **默认超时**：常规调用 120 秒、信号 30 秒、消息处理与发送最长 7200 秒，每个请求独立计时。
+- **投递语义**：RPC 保证至少投递一次，带副作用的操作超时后由调用方控制重试。 <DocHint label="备用会话" kind="detail" text="`PlatformAPI.post_message` 失败时会沿 `SessionInfo.next_hops` 依次请求备用会话，全部不可用时返回空列表。" />
 - **异常类型**：远端业务异常会在调用端重新抛出，通信或协议层失败则抛出以下 `RpcError` 子类：
   - `RpcUnavailableError`：目标服务离线或连接不可用。
   - `RpcTimeoutError`：等待远端响应超时。
@@ -95,7 +97,7 @@ report = await invalidate_cache.gather(PeerSelector.service("Server"), version=8
 - `peer_id`：启动时生成，用于将请求定向发送至指定进程。
 - `service`：固定服务组名称（例如 `Server`、`QQ`），同组节点竞争认领常规 RPC 请求，单次请求仅由一个节点处理。
 
-节点生命周期状态依次为 `starting` → `ready` → `maintenance` → `draining` → `stopped`。`check_job_queue()` 注册实例并切换至 `ready`。 <DocHint label="心跳与过期" kind="limit" text="节点每 15 秒刷新注册信息、每 10 秒核对注册表，超过 45 秒未刷新判定为离线。" />
+节点生命周期状态依次为 `starting` → `ready` → `maintenance` → `draining` → `stopped`。`check_job_queue()` 注册实例并切换至 `ready`。 <DocHint label="心跳周期" kind="limit" text="节点每 15 秒刷新注册信息、每 10 秒核对注册表，超过 45 秒未刷新判定为离线。" />
 
 ### 消息路由
 
@@ -107,7 +109,7 @@ report = await invalidate_cache.gather(PeerSelector.service("Server"), version=8
 
 `job_queues` 存储任务记录（目标、来源、操作、参数、状态、认领者与结果），`job_queue_peers` 维护节点注册表（角色、service、状态、能力、元数据与有效期）。
 
-`database` 后端以 `pending` 条件原子认领任务，已完成任务的记录在调用方读取后删除。 <DocHint label="吞吐与清理" kind="limit" text="每轮最多认领 100 条任务，遗漏记录由后台定时任务每小时清理一次。" />
+`database` 后端以 `pending` 条件原子认领任务，已完成任务的记录在调用方读取后删除。 <DocHint label="认领上限" kind="limit" text="每轮最多认领 100 条任务。" /> <DocHint label="定时清理" kind="detail" text="遗漏记录由后台定时任务每小时清理一次。" />
 
 `websocket` 后端仅在内存中实时转发任务。
 

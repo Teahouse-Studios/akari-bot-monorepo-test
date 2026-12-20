@@ -16,7 +16,7 @@ order: 21
 
 <CommandUsage usage="setup typing (true|false)" :params="['true|false=启用或停用输入状态提示']" permission="public" :aliases="['toggle typing']" />
 
-设置“正在输入”状态提示开关。<DocHint kind="detail" label="默认与域" text="保存在个人域，默认处于启用状态。" />
+设置“正在输入”状态提示开关。<DocHint kind="detail" label="默认状态" text="保存在个人域，默认处于启用状态。" />
 
 <ChatExample
   :messages="[
@@ -29,7 +29,7 @@ order: 21
 
 <CommandUsage usage="setup check (true|false)" :params="['true|false=启用或停用命令拼写检查']" permission="public" :aliases="['toggle check']" />
 
-设置命令拼写检查开关。<DocHint kind="detail" label="默认与域" text="保存在个人域，默认处于启用状态。" />
+设置命令拼写检查开关。<DocHint kind="detail" label="默认状态" text="保存在个人域，默认处于启用状态。" />
 
 <ChatExample
   :messages="[
@@ -264,7 +264,7 @@ order: 21
 
 <CommandUsage usage="setup timeoffset <offset>" :params="['offset=时区偏移，如 8、-5:30，reset 恢复默认值']" permission="admin" :aliases="['toggle timeoffset']" />
 
-设置当前场景的时区偏移。<DocHint kind="rule" label="格式与范围" text="支持 `8`、`-5:30` 等格式，总偏移取值范围为 -12 到 +14 小时。\n分钟达到 60 或总偏移超出范围时返回格式错误提示。" />
+设置当前场景的时区偏移。<DocHint kind="rule" label="格式范围" text="支持 `8`、`-5:30` 等格式，总偏移取值范围为 -12 到 +14 小时。\n分钟达到 60 或总偏移超出范围时返回格式错误提示。" />
 
 <ChatExample
   scope="qq.group"
@@ -306,7 +306,7 @@ order: 21
     { role: 'user', text: '~setup cooldown 30 -m wordle' },
     { role: 'bot', key: 'core.message.setup.cooldown.command.success', params: { module: 'wordle', time: 30 } },
     { role: 'user', text: '~setup cooldown off' },
-    { role: 'bot', key: 'core.message.setup.cooldown.off', hint: { kind: 'detail', label: '停用与覆盖', text: '传入 `off` 或 `0` 停用冷却。\n配合 `-m` 时会覆盖并停用该模块的内置冷却。' } },
+    { role: 'bot', key: 'core.message.setup.cooldown.off', hints: [{ kind: 'detail', label: '停用方式', text: '传入 `off` 或 `0` 停用冷却。' }, { kind: 'detail', label: '模块覆盖', text: '配合 `-m` 时会覆盖并停用该模块的内置冷却。' }] },
     { role: 'user', text: '~setup cooldown reset' },
     { role: 'bot', key: 'core.message.setup.cooldown.command.reset_all' },
   ]"

@@ -55,7 +55,7 @@ description: 自然语言句式的触发方式、查询内容与账号要求。
 
 <CommandUsage usage="<ID>有什么别名" :params="['ID=歌曲数字 ID，可带 id 前缀']" permission="public" type="regex" />
 
-查询歌曲的别名列表。<DocHint label="ID 与别名库" kind="rule"><CommandInline command="maimai update" /> 用于更新别名库，尚未更新时机器人会提示先更新。ID 主体必须为数字，支持添加 `id` 前缀，例如 `834有什么别名`、`id834有什麼別名`。</DocHint>
+查询歌曲的别名列表。<DocHint label="别名库" kind="rule"><CommandInline command="maimai update" /> 用于更新别名库，尚未更新时机器人会提示先更新。</DocHint> <DocHint label="ID 格式" kind="rule" text="ID 主体必须为数字，支持添加 `id` 前缀，例如 `834有什么别名`、`id834有什麼別名`。" />
 
 ## 成绩查询
 

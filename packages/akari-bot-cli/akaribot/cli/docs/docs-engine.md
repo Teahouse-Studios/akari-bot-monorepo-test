@@ -17,7 +17,7 @@
 ### 工具链要求
 
 - 环境中需要可用的 Node.js 与 `npm`，版本要求由当前主题的清单文件声明。 <DocHint label="安装方式" kind="detail" text="内置主题通过引擎模板内置的 `package-lock.json` 执行 `npm ci` 安装依赖。\n外部主题根据清单 `dependencies` 生成 `package.json` 并执行 `npm install`。" />
-- 首次构建需要联网安装依赖。 <DocHint label="离线与报错" kind="limit" text="离线模式要求 `<实例根目录>/cache/docs/node_modules` 已就绪。\nNode.js 缺失或版本不满足要求时，命令输出工具链异常提示并退出。" />
+- 首次构建需要联网安装依赖。 <DocHint label="离线要求" kind="limit" text="离线模式要求 `<实例根目录>/cache/docs/node_modules` 已就绪。\nNode.js 缺失或版本不满足要求时，命令输出工具链异常提示并退出。" />
 
 ## 命令速查
 
@@ -122,14 +122,18 @@ color = "#d69cdd"
   - `command_prefix`：命令前缀，同时用于 `CommandUsage` 与构建阶段展开的 `CommandInline`。 <DocHint label="回退顺序" kind="detail" text="为空时读取核心配置 `[config].command_prefix` 首项，无可用前缀时 `CommandInline` 回退至默认前缀 `~`。" />
   - `pyodide_url`：像素动画预览组件使用的 Pyodide 镜像基础地址，为空时使用内置公共镜像列表。 <DocHint label="环境变量" kind="detail" text="环境变量 `AKARIBOT_DOCS_PYODIDE_URL` 的优先级高于配置文件。" />
   - `locales` 与 `[locales.<标签>]`：多语言清单，首项必须与 `site.lang` 一致。 <DocHint label="缺失页" kind="detail" text="非默认语言读取 `docs/<标签>/`，缺失页面自动复制默认语言版本。" />
-- **品牌插槽与页脚**：
-  - 品牌插槽支持 `logo`、`logo_dark`、`avatar`、`character` 与 `credits`，写入 `themeConfig.akari.brand`。 <DocHint label="来源与路径" kind="detail" text="依次从 `docs.toml`、首个声明 `brand = true` 的包与内置回退资源中读取。\n相对路径仅限指向实例根目录之内，构建时复制至 `public/brand-<插槽>.<ext>`，HTTP(S) 地址与以 `/` 开头的路径原样保留。" />
-  - `[footer]` 支持 `title`、`text`、`image`（默认使用角色立绘）与 `links`。 <DocHint label="图标与开关" kind="detail" text="`links` 中的 `afdian` 与 `github` 使用内置图标，其余值按图片路径解析。\n设置 `enabled = false` 时仅保留页脚落款。" />
-- **构建与主题（`[build]`、`[theme]`）**：
+- **品牌插槽**：
+  - 支持 `logo`、`logo_dark`、`avatar`、`character` 与 `credits`，写入 `themeConfig.akari.brand`。 <DocHint label="来源路径" kind="detail" text="依次从 `docs.toml`、首个声明 `brand = true` 的包与内置回退资源中读取。\n相对路径仅限指向实例根目录之内，构建时复制至 `public/brand-<插槽>.<ext>`，HTTP(S) 地址与以 `/` 开头的路径原样保留。" />
+- **页脚配置**：
+  - `[footer]` 支持 `title`、`text`、`image`（默认使用角色立绘）与 `links`。 <DocHint label="图标开关" kind="detail" text="`links` 中的 `afdian` 与 `github` 使用内置图标，其余值按图片路径解析。\n设置 `enabled = false` 时仅保留页脚落款。" />
+- **构建配置（`[build]`）**：
   - `out_dir` 默认为 `cache/docs/site`。`webp` 与 `webp_keep_original` 默认启用，在将位图转换为 WebP 格式的同时保留原始文件路径可用。
+- **主题配置（`[theme]`）**：
   - `theme.source` 可设为 `auto`、`bundled`、`file:<路径>` 或相对路径。 <DocHint label="查找顺序" kind="detail" text="设为 `auto` 时依次查找实例根目录与 `vendor/akari-bot-docs-template`，未找到时回退至 `bundled`。\n环境变量 `AKARIBOT_DOCS_THEME` 的优先级高于配置文件。" />
   - `theme.color` 为 `#rrggbb` 格式，写入主题默认主色。
-- **文案、图标与素材**：`[labels]`、`[group_titles]`、`[icons]`、`[category_icons]` 与 `[assets]` 分别控制侧边栏文案、分组图标与内置 `favicon`。
+- **界面文案**：`[labels]` 与 `[group_titles]` 控制侧边栏与分组标题文案。
+- **图标配置**：`[icons]` 与 `[category_icons]` 控制一级分组与分类图标。
+- **站点素材**：`[assets]` 控制内置 `favicon`。
 
 跨包链接以目标包 `docs/` 目录下的相对路径书写，生成器会自动将其转换为站点 URL，站内绝对路径保持不变。
 
@@ -167,7 +171,7 @@ cache_control = ""        # 为空时 HTML 使用 no-cache，assets/ 使用 immu
 ```
 
 - S3 密钥仅从环境变量 `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 与可选 `AWS_SESSION_TOKEN` 读取。
-- 每次部署都会向 `.docs/state.json` 追加记录。 <DocHint label="校验与 CI" kind="rule" text="`[deploy.s3]` 缺少 `bucket`、`endpoint` 或 `region` 字段时，命令会在上传前输出配置异常提示并退出。\n仓库 GitHub Pages 工作流在临时实例 `.ci-docs` 中构建并通过 `AKARIBOT_DOCS_BASE` 注入项目前缀，要求仓库 Pages Source 设为 GitHub Actions。" />
+- 每次部署都会向 `.docs/state.json` 追加记录。 <DocHint label="字段校验" kind="rule" text="`[deploy.s3]` 缺少 `bucket`、`endpoint` 或 `region` 字段时，命令会在上传前输出配置异常提示并退出。" /> <DocHint label="CI 构建" kind="detail" text="仓库 GitHub Pages 工作流在临时实例 `.ci-docs` 中构建并通过 `AKARIBOT_DOCS_BASE` 注入项目前缀，要求仓库 Pages Source 设为 GitHub Actions。" />
 
 ## 进阶机制
 
@@ -197,11 +201,12 @@ cache_control = ""        # 为空时 HTML 使用 no-cache，assets/ 使用 immu
 ### 构建缓存
 
 - **增量缓存**：校验和覆盖参与构建的包的版本、标题与文档内容，以及首页数据、公共片段（`snippets/`）、主题清单与文件、VitePress 版本和站点基础配置。
-- **缓存复用与重建**：内容未变化且输出目录存在 `index.html` 时直接复用现有构建产物，指定 `--force` 时强制重新构建。 <DocHint label="排查" kind="tip" text="更新主题后若页面未生效，可运行 `akaribot docs status` 确认实际解析的主题目录。" />
+- **缓存复用**：内容未变化且输出目录存在 `index.html` 时直接复用现有构建产物。 <DocHint label="排查" kind="tip" text="更新主题后若页面未生效，可运行 `akaribot docs status` 确认实际解析的主题目录。" />
+- **强制重建**：指定 `--force` 时强制重新构建站点。
 
 ### 静态预览
 
-- 站点启用 `cleanUrls`，`serve` 默认绑定本机回环地址。 <DocHint label="映射与响应头" kind="detail" text="`a.md` 映射为 `/a`，`index.md` 映射为 `/<包 key>/`。\n`serve` 的所有响应附带 `Cache-Control: no-store`，未匹配到静态文件时返回 `404.html`。" />
+- 站点启用 `cleanUrls`，`serve` 默认绑定本机回环地址。 <DocHint label="路径映射" kind="detail" text="`a.md` 映射为 `/a`，`index.md` 映射为 `/<包 key>/`。" /> <DocHint label="响应标头" kind="detail" text="`serve` 的所有响应附带 `Cache-Control: no-store`，未匹配到静态文件时返回 `404.html`。" />
 
 ### 热更新开发模式（`dev`）
 
@@ -209,8 +214,8 @@ cache_control = ""        # 为空时 HTML 使用 no-cache，assets/ 使用 immu
 
 变更内容先写入 `cache/docs/.dev-staging`，再按文件内容对比增量同步至 `cache/docs/dev`，避免触发 Vite 全量缓存重建。开发模式的运行规则如下：
 
-- 文件变动在 0.6 秒防抖间隔内合并处理。 <DocHint label="范围与间隔" kind="detail" text="可通过 `--interval` 调整防抖间隔。\n指定 `--package` 可限定监听的包范围，其余已安装包仍参与跨包链接解析。" />
-- 开发服务器默认使用端口 `5173`，运行期间与 `clean`、`install-deps` 及 `serve` 静态预览互斥。 <DocHint label="端口与锁" kind="detail" text="端口被占用或传入 `--port 0` 时交由系统自动分配。运行期间会写入 `.dev.lock`。" />
+- 文件变动在 0.6 秒防抖间隔内合并处理。 <DocHint label="防抖间隔" kind="detail" text="可通过 `--interval` 调整防抖间隔。" /> <DocHint label="监听范围" kind="detail" text="指定 `--package` 可限定监听的包范围，其余已安装包仍参与跨包链接解析。" />
+- 开发服务器默认使用端口 `5173`，运行期间与 `clean`、`install-deps` 及 `serve` 静态预览互斥。 <DocHint label="端口分配" kind="detail" text="端口被占用或传入 `--port 0` 时交由系统自动分配。" /> <DocHint label="互斥锁文件" kind="detail" text="运行期间会写入 `.dev.lock`。" />
 - 开发模式输出独立于正式构建，保持 `.docs/state.json` 与 `cache/docs/site` 不变。 <DocHint label="事件流" kind="detail" text="指定 `--json` 时逐行输出 `stage`、`ready`、`sync`、`warn`、`error` 与 `stopped` 事件。" />
 
 ### 主题清单

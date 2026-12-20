@@ -12,7 +12,7 @@ order: 59
 
 <CommandUsage usage="update&restart [--force]" permission="superuser" excluded="Web" :options="[{flag: '--force', desc: '跳过确认，强制重置与更新源代码并强制重启'}]" :aliases="['u&r']" />
 
-先执行更新，再按 `restart` 流程退出并由守护进程重启全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="rule" label="确认与中止" text="默认需要先确认并等待其他命令结束，更新未成功时取消重启并提示。\n指定 `--force` 时跳过确认与等待。" />
+先执行更新，再按 `restart` 流程退出并由守护进程重启全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="rule" label="确认机制" text="默认需要先确认并等待其他命令结束，更新未成功时取消重启并提示。\n指定 `--force` 时跳过确认与等待。" />
 
 <ChatExample
   :messages="[

@@ -8,7 +8,7 @@ hero:
 
 # maimai
 
-此模块用于查询舞萌 DX 与 CHUNITHM 的曲目资料、谱面成绩、B50/B30、名牌板、段位与评级进度，并支持绑定水鱼查分器与落雪咖啡屋账号。<DocHint label="权限与账号" kind="rule" text="除特别标注外，命令对所有用户开放。\n曲目类命令无需绑定账号，成绩类命令会按玩家当前选择的数据源访问水鱼或落雪，使用前需要先绑定对应账号。" /> <DocHint label="难度参数" kind="detail" text="难度参数接受全称、3 字母缩写与中文名称（绿、黄、红、紫、白），不区分大小写。" />
+此模块用于查询舞萌 DX 与 CHUNITHM 的曲目资料、谱面成绩、B50/B30、名牌板、段位与评级进度，并支持绑定水鱼查分器与落雪咖啡屋账号。<DocHint label="账号要求" kind="rule" text="除特别标注外，命令对所有用户开放。\n曲目类命令无需绑定账号，成绩类命令会按玩家当前选择的数据源访问水鱼或落雪，使用前需要先绑定对应账号。" /> <DocHint label="难度参数" kind="detail" text="难度参数接受全称、3 字母缩写与中文名称（绿、黄、红、紫、白），不区分大小写。" />
 
 ## 快速开始
 
@@ -118,7 +118,7 @@ hero:
 
 <CommandUsage usage="maimai search <keyword> [-p <page>]" :params="['keyword=歌名或其中的一部分', 'page=页码，默认为 1']" permission="public" :options="[{flag: '-p', desc: '指定页数，默认为 1。'}]" :aliases="['mai search']" />
 
-按照歌曲名称搜索曲目，`<keyword>` 可以仅提供歌曲名称的一部分。<DocHint label="匹配与分页" kind="detail" text="搜索仅匹配歌曲名称。结果超过 1 页时以图片形式输出。" />
+按照歌曲名称搜索曲目，`<keyword>` 可以仅提供歌曲名称的一部分。<DocHint label="匹配范围" kind="detail" text="搜索仅匹配歌曲名称。" /> <DocHint label="分页输出" kind="detail" text="结果超过 1 页时以图片形式输出。" />
 
 示例：
 
@@ -203,7 +203,7 @@ hero:
 
 <CommandUsage usage="maimai chart <id_or_alias>" :params="['id_or_alias=歌曲 ID 或歌名、别名']" permission="public" :aliases="['mai chart']" />
 
-查询各难度谱面的物量、定数与谱师。<DocHint label="解析与宴会场" kind="detail"><CommandInline command="maimai song" /> 与此命令采用相同的 `<id_or_alias>` 解析方式。匹配到多首歌曲时返回候选列表并提示补充 ID 重新查询。宴会场曲目会输出评语、推荐玩家数量与物量（双人谱面同时列出左右物量）。</DocHint>
+查询各难度谱面的物量、定数与谱师。<DocHint label="解析规则" kind="detail"><CommandInline command="maimai song" /> 与此命令采用相同的 `<id_or_alias>` 解析方式。匹配到多首歌曲时返回候选列表并提示补充 ID 重新查询。</DocHint> <DocHint label="宴会场谱面" kind="detail" text="宴会场曲目会输出评语、推荐玩家数量与物量（双人谱面同时列出左右物量）。" />
 
 示例：
 
@@ -278,7 +278,7 @@ hero:
 
 <CommandUsage usage="maimai scoreline <id_or_alias> <diff>" :params="['id_or_alias=歌曲 ID 或歌名、别名', 'diff=谱面难度全称、缩写或中文']" permission="public" :aliases="['mai scoreline']" />
 
-查询谱面分数线，输出 101% 目标分数表以及单个 BREAK 取值为 2550 与 2000 时的换算关系。<DocHint label="难度与异常" kind="detail" text="`<diff>` 接受难度全称、3 字母缩写与中文名称。谱面不存在时返回未找到谱面的提示。" />
+查询谱面分数线，输出 101% 目标分数表以及单个 BREAK 取值为 2550 与 2000 时的换算关系。<DocHint label="难度格式" kind="detail" text="`<diff>` 接受难度全称、3 字母缩写与中文名称。" /> <DocHint label="未找到时" kind="detail" text="谱面不存在时返回未找到谱面的提示。" />
 
 示例：
 
@@ -499,7 +499,7 @@ hero:
 
 <CommandUsage usage="maimai update [--no-cover]" permission="superuser" :options="[{flag: '--no-cover', desc: '跳过曲绘下载。'}]" :aliases="['mai update']" />
 
-更新曲目库与别名库，默认同时下载曲目封面。<DocHint label="选项与定时任务" kind="detail" text="指定 `--no-cover` 时跳过封面下载。\n每日 0 点的定时任务仅更新别名。" />
+更新曲目库与别名库，默认同时下载曲目封面。<DocHint label="选项说明" kind="detail" text="指定 `--no-cover` 时跳过封面下载。" /> <DocHint label="定时任务" kind="detail" text="每日 0 点的定时任务仅更新别名。" />
 
 示例：
 

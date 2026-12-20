@@ -26,4 +26,4 @@ order: 22
 
 <CommandUsage usage="database exec <sql> [-p <page>] [--legacy]" :params="['sql=要执行的 SQL 语句', 'page=结果页码，每页 10 行']" permission="superuser" :options="[{flag: '-p', desc: '指定页码，每页 10 行'}, {flag: '--legacy', desc: '强制使用文本模式'}]" :aliases="['db exec']" />
 
-执行 SQL 语句并返回查询结果或受影响行数。<DocHint kind="detail" label="分页与输出" text="`SELECT` 查询按每页 10 行展示，页码超出范围时取最接近的有效页码。\n默认渲染为图片表格，平台不支持图片或指定 `--legacy` 时以文本表格展示。" />
+执行 SQL 语句并返回查询结果或受影响行数。<DocHint kind="detail" label="分页规则" text="`SELECT` 查询按每页 10 行展示，页码超出范围时取最接近的有效页码。" /><DocHint kind="detail" label="输出格式" text="默认渲染为图片表格，平台不支持图片或指定 `--legacy` 时以文本表格展示。" />

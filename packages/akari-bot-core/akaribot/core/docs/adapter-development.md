@@ -83,10 +83,11 @@ features = Features(support_image=True, support_delete=True, support_private_msg
 
 | 分组 | 字段 |
 | --- | --- |
-| 媒体与格式 | `support_image`、`support_audio`、`support_video`、`support_markdown`、`support_markdown_extension`、`support_markdown_toggle`、`support_embed`、`support_card` |
+| 媒体格式 | `support_image`、`support_audio`、`support_video`、`support_markdown`、`support_markdown_extension`、`support_markdown_toggle`、`support_embed`、`support_card` |
 | 交互 | `support_mention`、`support_reaction`、`support_quote`、`support_typing`、`support_wait`、`support_action_text`、`support_button` |
 | 管理 | `support_delete`、`support_manage`、`support_permission_group` |
-| 消息范围与开关 | `read_all_messages`、`support_rss`、`support_private_msg`、`support_handle_message_nodes`、`require_enable_modules`、`require_check_dirty_words`、`use_url_md_format`、`use_url_manager`、`use_running_mention` |
+| 消息范围 | `read_all_messages`、`support_rss`、`support_private_msg`、`support_handle_message_nodes` |
+| 行为开关 | `require_enable_modules`、`require_check_dirty_words`、`use_url_md_format`、`use_url_manager`、`use_running_mention` |
 
 各适配器当前声明的能力如下，新增适配器时可对照参考：
 
@@ -145,7 +146,8 @@ async def on_shutdown():
 
 说明：
 
-- **注册与初始化**：`Bot.register_bot()` 初始化 `PrivateData` 目录与 `Info.client_name`。`client_init()` 初始化数据库、连接语言快照并注册节点。 <DocHint label="可选数据库与退出" kind="detail" text="`client_init()` 支持传入 `load_module_db=True`。\n退出时调用 `client_cleanup()` 释放资源。" />
+- **客户端注册**：`Bot.register_bot()` 初始化 `PrivateData` 目录与 `Info.client_name`。
+- **客户端初始化**：`client_init()` 初始化数据库、连接语言快照并注册节点。 <DocHint label="可选数据库" kind="detail" text="`client_init()` 支持传入 `load_module_db=True`。" /> <DocHint label="退出清理" kind="detail" text="退出时调用 `client_cleanup()` 释放资源。" />
 - **上下文槽位**：`register_context_manager()` 返回 `ctx_slot`，构造 `SessionInfo` 时必须包含该值。 <DocHint label="主动会话" kind="detail" text="设置 `fetch_session=True` 的上下文管理器专用于主动获取会话。" />
 - **消息入站**：收到平台消息时，适配器将场景、发送者、`message_id`、`reply_id`、`messages`、`ctx_slot` 与 `bot_id` 组装为 `SessionInfo`，再调用 `Bot.process_message(session, ctx)`。
 - **事件入站**：非消息类的平台事件通过 `EventInfo.assign(...)` 构造，再调用 `Bot.process_event()` 投递。
@@ -154,7 +156,7 @@ async def on_shutdown():
 
 ### 多实例
 
-同一适配器支持并行启动多个实例，配置表名为 `bot_<平台>-<实例ID>`（例如 `bot_telegram-alt`）。 <DocHint label="命名与冲突校验" kind="rule" text="实例 ID 必须匹配 `[a-z0-9_]{1,24}`。\n启动前守护进程按 `manifest.toml` 中的 `credential_fields` 检查同平台实例的登录信息与监听端口，发现冲突时拒绝启动。" />
+同一适配器支持并行启动多个实例，配置表名为 `bot_<平台>-<实例ID>`（例如 `bot_telegram-alt`）。 <DocHint label="实例命名" kind="rule" text="实例 ID 必须匹配 `[a-z0-9_]{1,24}`。" /> <DocHint label="冲突校验" kind="rule" text="启动前守护进程按 `manifest.toml` 中的 `credential_fields` 检查同平台实例的登录信息与监听端口，发现冲突时拒绝启动。" />
 
 - 指定实例 ID 时，`Info.resolve_client_name(platform_name)` 返回 `平台-实例ID`，`platform_name` 保持不变。
 - 实例配置表控制该实例的启用状态与差异配置，缺失项自动回退至平台基础配置表。

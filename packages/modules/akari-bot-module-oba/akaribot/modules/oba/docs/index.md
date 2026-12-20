@@ -126,7 +126,10 @@
         },
         { key: 'message.collapse', params: { amount: 10 } },
       ],
-      hint: { label: '状态与折叠', kind: 'detail', text: '绿色方块表示已启用，红色方块表示未启用。列表末尾会附带折叠提示。' },
+      hints: [
+        { label: '状态方块', kind: 'detail', text: '绿色方块表示已启用，红色方块表示未启用。' },
+        { label: '折叠提示', kind: 'detail', text: '列表末尾会附带折叠提示。' },
+      ],
     },
   ]"
 />

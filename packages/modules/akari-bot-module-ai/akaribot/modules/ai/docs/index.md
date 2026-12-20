@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['ai', 'ai [<prompt>] [--ctx <turn_id>] [--llm <llm>] [--no-tools]']" :params="['prompt=发给大语言模型的提问', 'turn_id=要延续的对话轮次 ID', 'llm=要使用的大语言模型']" permission="public" :options="[{flag: '--ctx', desc: '指定要延续的对话轮次 ID。'}, {flag: '--llm', desc: '指定使用的大语言模型。'}, {flag: '--no-tools', desc: '禁止大语言模型调用工具。'}]" />
 
-此命令用于与大语言模型对话，省略提问时机器人会等待下一条消息作为提问。 <DocHint label="冷却与免扣" kind="rule" text="非超级用户的 2 次调用间隔不少于 10 秒。\n超级用户免除花瓣扣除，无调用冷却限制。" />
+此命令用于与大语言模型对话，省略提问时机器人会等待下一条消息作为提问。 <DocHint label="调用限制" kind="rule" text="非超级用户的 2 次调用间隔不少于 10 秒。\n超级用户免除花瓣扣除，无调用冷却限制。" />
 
 示例：
 
