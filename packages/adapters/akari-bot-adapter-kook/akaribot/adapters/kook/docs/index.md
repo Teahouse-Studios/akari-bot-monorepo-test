@@ -10,13 +10,13 @@
 
 ## 安装
 
-请在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-kook
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_kook.enable = true` 时启动服务。
+将 `bot_kook.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -37,7 +37,7 @@ akaribot config set kook_token <令牌> --table bot_kook_secret
 
 - `kook_token`：在 KOOK 开发者平台的机器人页面获取。
 
-使用前，请将机器人邀请至目标服务器。机器人需要读取消息、发送消息和撤回消息的权限。
+使用前先将机器人邀请至目标服务器，并授予读取消息、发送消息与撤回消息的权限。
 
 ## 平台能力
 

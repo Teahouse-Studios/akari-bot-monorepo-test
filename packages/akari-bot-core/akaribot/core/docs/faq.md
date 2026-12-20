@@ -5,7 +5,7 @@ order: 140
 
 # 常见问题
 
-本文汇总日常使用、部署更新与参与贡献中的常见问题。权限模型、模块开发与 CLI 运维详情分别参见[权限](permissions.md)、[模块开发](module-development.md)与 [CLI 文档](../../../../akari-bot-cli/akaribot/cli/docs/index.md)。
+本页整理日常使用、部署更新与参与贡献中的常见问题。权限模型、模块开发与 CLI 运维详情分别参见[权限](permissions.md)、[模块开发](module-development.md)与 [CLI 文档](../../../../akari-bot-cli/akaribot/cli/docs/index.md)。
 
 ## 日常使用
 
@@ -60,7 +60,7 @@ akaribot docs serve
 
 运行环境需要满足仓库 `pyproject.toml` 声明的 Python 版本以及 [uv](https://docs.astral.sh/uv/) 包管理器要求。
 
-以下示例展示初始化并启动实例的步骤：
+初始化并启动实例的基本步骤：
 
 ```sh
 uv tool install akari-bot-cli
@@ -79,7 +79,7 @@ akaribot run
 
 ## 版本更新
 
-以下命令用于在宿主机通过 CLI 统一更新核心、模块与适配器：
+在宿主机通过 CLI 统一更新核心、模块与适配器：
 
 ```sh
 akaribot module update --all

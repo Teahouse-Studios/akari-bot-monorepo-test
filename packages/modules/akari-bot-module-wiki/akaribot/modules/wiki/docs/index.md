@@ -57,7 +57,7 @@ hero:
 
 <CommandUsage :usage="['wiki', 'wiki <pagename> [-l <lang>]']" :params="['pagename=页面标题，可带 InterWiki 前缀', 'lang=语言代码，如 zh、en']" permission="public" :options="[{flag: '-l', desc: '查找该页面的对应语言版本，无结果时返回当前语言。'}]" />
 
-此命令用于查询默认 Wiki 的页面或主页。<DocHint label="表达式求值" kind="rule" text="填写标题包含模板或解析函数表达式时，先对魔术字与解析函数求值并查询其中的普通模板页面。" /> <DocHint label="前缀处理" kind="rule" text="已设置自定义前缀时自动添加前缀。\n标题包含已配置的 InterWiki 前缀时查询对应 Wiki。" />
+查询默认 Wiki 的页面或主页。<DocHint label="表达式求值" kind="rule" text="填写标题包含模板或解析函数表达式时，先对魔术字与解析函数求值并查询其中的普通模板页面。" /> <DocHint label="前缀处理" kind="rule" text="已设置自定义前缀时自动添加前缀。\n标题包含已配置的 InterWiki 前缀时查询对应 Wiki。" />
 
 示例：
 
@@ -119,7 +119,7 @@ hero:
 
 <CommandUsage usage="wiki magic <expression> [-p <page>]" :params="['expression=魔术字表达式，可省略花括号', 'page=求值用的页面上下文']" permission="public" :options="[{flag: '-p', desc: '指定魔术字求值时的页面上下文，含空格的标题用引号包裹。'}]" />
 
-此命令用于查询目标 Wiki 注册的魔术字与扩展解析函数，返回短文本或查询链接。<DocHint label="支持范围" kind="detail" text="表达式支持 `#expr`、字符串处理与站点变量。" />
+查询目标 Wiki 注册的魔术字与扩展解析函数，返回短文本或查询链接。<DocHint label="支持范围" kind="detail" text="表达式支持 `#expr`、字符串处理与站点变量。" />
 
 示例：
 
@@ -134,7 +134,7 @@ hero:
 
 <CommandUsage usage="wiki id <pageid> [-l <lang>]" :params="['pageid=数字页面 ID，可带 InterWiki 前缀', 'lang=语言代码，如 zh、en']" permission="public" :options="[{flag: '-l', desc: '查找该页面的对应语言版本，无结果时返回当前语言。'}]" />
 
-此命令按照页面 ID 查询对应页面。<DocHint label="前缀规则" kind="rule" text="`<pageid>` 可以包含 InterWiki 前缀，移除前缀后必须为纯数字，否则返回错误提示。" />
+按页面 ID 查询对应页面。<DocHint label="前缀规则" kind="rule" text="`<pageid>` 可以包含 InterWiki 前缀，移除前缀后必须为纯数字，否则返回错误提示。" />
 
 示例：
 
@@ -150,7 +150,7 @@ hero:
 
 <CommandUsage usage="wiki random" permission="public" />
 
-此命令用于随机查询一个条目命名空间页面。
+从条目命名空间中随机抽取一个页面并返回摘要与链接。
 
 示例：
 
@@ -166,7 +166,7 @@ hero:
 
 <CommandUsage usage="wiki search <pagename>" :params="['pagename=搜索关键词']" permission="public" />
 
-此命令用于搜索页面并支持按编号或按钮查询对应条目。<DocHint label="结果上限" kind="limit" text="最多返回 5 条结果。回复结果前的编号或点击按钮即可打开对应页面。" />
+按关键词搜索页面，支持回复编号或点击按钮打开对应条目。<DocHint label="结果上限" kind="limit" text="最多返回 5 条结果。回复结果前的编号或点击按钮即可打开对应页面。" />
 
 示例：
 
@@ -222,7 +222,7 @@ hero:
 
 <CommandUsage usage="wiki render (button|auto|off)" :params="['button|auto|off=渲染方式']" permission="admin" />
 
-此命令用于切换页面渲染方式。
+切换页面预览的渲染方式。
 
 示例：
 
@@ -299,7 +299,7 @@ hero:
 
 <CommandUsage usage="wiki style (text|card)" :params="['text|card=消息样式']" permission="admin" platforms="QQ（官方）机器人" />
 
-此命令用于切换 Wiki 消息样式，默认样式为 `text`。<DocHint label="card 样式规则" kind="rule" text="卡片展示标题、摘要与页面代表图缩略图。\n无代表图、指定修订号或差异对比时展示无图卡片。" />
+切换 Wiki 消息样式，默认样式为 `text`。<DocHint label="card 样式规则" kind="rule" text="卡片展示标题、摘要与页面代表图缩略图。\n无代表图、指定修订号或差异对比时展示无图卡片。" />
 
 示例：
 
@@ -331,7 +331,7 @@ hero:
 
 <CommandUsage usage="wiki set <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="admin" :aliases="['wiki_start_site']" />
 
-此命令用于设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="地址限制" kind="limit" text="已列入全局阻止列表的地址会拒绝设置。" />
+设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="地址限制" kind="limit" text="已列入全局阻止列表的地址会拒绝设置。" />
 
 示例：
 
@@ -346,7 +346,7 @@ hero:
 
 <CommandUsage usage="wiki iw add <interwiki> <wikiurl>" :params="['interwiki=InterWiki 前缀名', 'wikiurl=站点地址，解析为 API 地址']" permission="admin" :aliases="['wiki iw set']" />
 
-此命令用于添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="命令别名" kind="tip" text="所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
+添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="命令别名" kind="tip" text="所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
 
 示例：
 
@@ -365,7 +365,7 @@ hero:
 
 <CommandUsage usage="wiki iw remove <interwiki>" :params="['interwiki=InterWiki 前缀名']" permission="admin" :aliases="['wiki iw del', 'wiki iw delete']" />
 
-此命令用于删除自定义 InterWiki。<DocHint label="幂等行为" kind="detail" text="若前缀未设置，此命令同样返回成功。" />
+删除自定义 InterWiki。<DocHint label="幂等行为" kind="detail" text="若前缀未设置，此命令同样返回成功。" />
 
 示例：
 
@@ -380,7 +380,7 @@ hero:
 
 <CommandUsage usage="wiki iw list [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本列表。'}]" />
 
-此命令用于列出当前设置的自定义 InterWiki，并附带查看默认 Wiki InterWiki 的链接。<DocHint label="展示形式" kind="detail" text="平台支持图片时默认渲染为表格图片，指定 `--legacy` 时以文本列表展示。\n未设置自定义 InterWiki 时返回添加提示。" />
+列出当前设置的自定义 InterWiki，并附带查看默认 Wiki InterWiki 的链接。<DocHint label="展示形式" kind="detail" text="平台支持图片时默认渲染为表格图片，指定 `--legacy` 时以文本列表展示。\n未设置自定义 InterWiki 时返回添加提示。" />
 
 示例：
 
@@ -405,7 +405,7 @@ hero:
 
 <CommandUsage usage="wiki iw get <interwiki>" :params="['interwiki=InterWiki 前缀名']" permission="public" />
 
-此命令用于获取 InterWiki 对应的 API 地址。
+获取指定 InterWiki 对应的 API 地址。
 
 示例：
 
@@ -420,7 +420,7 @@ hero:
 
 <CommandUsage usage="wiki headers show" permission="public" />
 
-此命令用于列出当前会话设置的自定义请求标头，以 JSON 对象形式返回。
+列出当前会话设置的自定义请求标头，以 JSON 对象形式返回。
 
 示例：
 
@@ -439,7 +439,7 @@ hero:
 
 <CommandUsage usage="wiki headers add <headers>" :params="['headers=JSON 对象，标头名与内容']" permission="admin" />
 
-此命令用于添加或覆盖请求标头，`<headers>` 为 JSON 对象（键为标头名称，值为标头内容）。
+添加或覆盖请求标头，`<headers>` 为 JSON 对象（键为标头名称，值为标头内容）。
 
 示例：
 
@@ -458,7 +458,7 @@ hero:
 
 <CommandUsage usage="wiki headers remove <headerkey>" :params="['headerkey=要删除的标头名']" permission="admin" />
 
-此命令按照名称删除指定的请求标头。
+按名称删除指定的请求标头。
 
 示例：
 
@@ -473,7 +473,7 @@ hero:
 
 <CommandUsage usage="wiki headers reset" permission="admin" />
 
-此命令用于清空当前会话设置的全部自定义请求标头。
+清空当前会话设置的全部自定义请求标头。
 
 示例：
 
@@ -488,7 +488,7 @@ hero:
 
 <CommandUsage usage="wiki prefix set <prefix>" :params="['prefix=拼在查询标题前的文本']" permission="admin" />
 
-此命令用于设置查询标题时附加的前缀，设置后查询页面时会自动拼接在标题前。<DocHint label="用途" kind="tip" text="可用于统一命名空间或区分同名页面。" />
+为查询标题设置附加前缀，查询页面时会自动拼接在标题前。<DocHint label="用途" kind="tip" text="可用于统一命名空间或区分同名页面。" />
 
 示例：
 
@@ -503,7 +503,7 @@ hero:
 
 <CommandUsage usage="wiki prefix reset" permission="admin" />
 
-此命令用于清除自定义前缀，恢复直接查询原始标题。
+清除自定义前缀，恢复直接查询原始标题。
 
 示例：
 
@@ -518,7 +518,7 @@ hero:
 
 <CommandUsage usage="wiki redlink (true|false)" :params="['true|false=启用或停用编辑链接']" permission="admin" />
 
-此命令用于设置页面不存在时是否返回编辑链接。
+控制页面不存在时是否返回编辑链接。
 
 示例：
 
@@ -533,7 +533,7 @@ hero:
 
 <ModuleAlias names="wiki_inline, wiki_regex" />
 
-此模块通过正则表达式匹配消息内容自动触发，支持以下语法：
+通过正则表达式自动匹配聊天消息并触发查询，支持以下语法：
 
 - `[[标题]]`：查询页面。<DocHint label="处理限制" kind="limit" text="忽略以 `#` 开头的标题。去除重复标题后，最多处理 5 个页面。" />
 - 使用双层花括号包裹的模板名称或表达式：解析模板调用、魔术字与解析函数。
@@ -546,7 +546,7 @@ hero:
 
 <CommandUsage usage="wiki-audit trust <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit trust', 'wau trust']" />
 
-此命令用于从 Wiki 页面、站点或 API 地址解析 API 地址，并将其添加至全局 URL 允许列表。<DocHint label="阻止列表" kind="limit" text="已列入阻止列表的地址无法添加。" />
+从 Wiki 页面、站点或 API 地址解析出 API 地址，并将其添加至全局 URL 允许列表。<DocHint label="阻止列表" kind="limit" text="已列入阻止列表的地址无法添加。" />
 
 示例：
 
@@ -565,7 +565,7 @@ hero:
 
 <CommandUsage usage="wiki-audit block <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit block', 'wau block']" />
 
-此命令用于从 Wiki 页面、站点或 API 地址解析 API 地址，并将其添加至全局 URL 阻止列表。
+从 Wiki 页面、站点或 API 地址解析出 API 地址，并将其添加至全局 URL 阻止列表。
 
 示例：
 
@@ -584,7 +584,7 @@ hero:
 
 <CommandUsage usage="wiki-audit distrust <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit distrust', 'wau distrust']" />
 
-此命令用于从全局 URL 用户允许列表中移除指定的 API 地址。
+从全局 URL 用户允许列表中移除指定的 API 地址。
 
 示例：
 
@@ -603,7 +603,7 @@ hero:
 
 <CommandUsage usage="wiki-audit unblock <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit unblock', 'wau unblock']" />
 
-此命令用于从全局 URL 用户阻止列表中移除指定的 API 地址。
+从全局 URL 用户阻止列表中移除指定的 API 地址。
 
 示例：
 
@@ -622,7 +622,7 @@ hero:
 
 <CommandUsage usage="wiki-audit query <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit query', 'wau query']" />
 
-此命令用于解析 API 地址并查询匹配的全局允许列表规则及来源。
+解析 API 地址并查询匹配的全局允许列表规则及来源。
 
 示例：
 
@@ -652,19 +652,19 @@ hero:
 
 <CommandUsage usage="wiki-bot login <apilink> <account> <password>" :params="['apilink=页面、站点或 API 地址', 'account=机器人账号用户名', 'password=账号密码']" permission="superuser" :aliases="['wiki_bot login', 'wbot login']" />
 
-此命令用于登录 Wiki 机器人账号并保存账号信息。<DocHint label="重复登录" kind="rule" text="站点账号已存在时需要先登出。" />
+登录 Wiki 机器人账号并保存账号信息。<DocHint label="重复登录" kind="rule" text="站点账号已存在时需要先登出。" />
 
 ### `wiki-bot logout`
 
 <CommandUsage usage="wiki-bot logout <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_bot logout', 'wbot logout']" />
 
-此命令用于删除已保存的 Wiki 机器人账号。
+删除已保存的 Wiki 机器人账号。
 
 ### `wiki-bot toggle`
 
 <CommandUsage usage="wiki-bot toggle (true|false)" :params="['true|false=启用或停用机器人账号']" permission="superuser" :aliases="['wiki_bot toggle', 'wbot toggle']" />
 
-此命令用于设置当前会话是否使用 Wiki 机器人账号。
+控制当前会话是否使用 Wiki 机器人账号。
 
 示例：
 
@@ -681,7 +681,7 @@ hero:
 
 <CommandUsage usage="ab [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近滥用日志。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
+获取默认 Wiki 的最近滥用日志。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
 
 示例：
 
@@ -717,7 +717,7 @@ hero:
 
 <CommandUsage usage="rc [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近更改。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
+获取默认 Wiki 的最近更改。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
 
 示例：
 
@@ -734,7 +734,7 @@ hero:
 
 <CommandUsage usage="newbie" permission="public" />
 
-此命令用于获取默认 Wiki 的新用户日志。
+获取默认 Wiki 的新用户日志。
 
 示例：
 
@@ -749,7 +749,7 @@ hero:
 
 <CommandUsage usage="user <username>" :params="['username=用户名，可带 InterWiki 前缀']" permission="public" />
 
-此命令用于查询 MediaWiki 用户信息。<DocHint label="前缀规则" kind="rule" text="`<username>` 可以包含 InterWiki 前缀。\n前缀必须为已配置的 InterWiki，否则将完整输入作为用户名查询。" />
+查询 MediaWiki 用户信息。<DocHint label="前缀规则" kind="rule" text="`<username>` 可以包含 InterWiki 前缀。\n前缀必须为已配置的 InterWiki，否则将完整输入作为用户名查询。" />
 
 示例：
 
@@ -786,7 +786,7 @@ hero:
 
 <CommandUsage usage="wikilog add wiki <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于将指定的 Wiki 添加至监控列表。
+将指定的 Wiki 添加至监控列表。
 
 示例：
 
@@ -801,7 +801,7 @@ hero:
 
 <CommandUsage usage="wikilog reset wiki <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于将该 Wiki 的监控配置恢复为默认值。
+将该 Wiki 的监控配置恢复为默认值。
 
 示例：
 
@@ -816,7 +816,7 @@ hero:
 
 <CommandUsage usage="wikilog remove wiki <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于从监控列表移除指定的 Wiki。
+从监控列表移除指定的 Wiki。
 
 示例：
 
@@ -831,7 +831,7 @@ hero:
 
 <CommandUsage usage="wikilog enable <apilink> <logtype>" :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于启用指定类型的日志监控，`<logtype>` 可选 `ab`、`rc` 或对应全称。
+启用指定类型的日志监控，`<logtype>` 可选 `ab`、`rc` 或对应全称。
 
 示例：
 
@@ -850,7 +850,7 @@ hero:
 
 <CommandUsage usage="wikilog disable <apilink> <logtype>" :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于停用指定类型的日志监控。
+停用指定类型的日志监控。
 
 示例：
 
@@ -869,7 +869,7 @@ hero:
 
 <CommandUsage usage="wikilog filter set <apilink> <logtype> ..." :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于为指定类型的日志设置条件过滤器，`...` 处可以填写 1 条或多条正则表达式。
+为指定类型的日志设置条件过滤器，`...` 处可以填写 1 条或多条正则表达式。
 
 示例：
 
@@ -888,7 +888,7 @@ hero:
 
 <CommandUsage usage="wikilog filter reset <apilink> <logtype>" :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于重置指定类型日志的条件过滤器。
+重置指定类型日志的条件过滤器。
 
 示例：
 
@@ -907,7 +907,7 @@ hero:
 
 <CommandUsage usage="wikilog filter test <filters> <example>" :params="['filters=匹配样本的正则表达式', 'example=用于匹配的样例文本']" permission="superuser" />
 
-此命令用于测试条件过滤器能否匹配输入的示例文本，并返回匹配位置。
+测试条件过滤器能否匹配输入的示例文本，并返回匹配位置。
 
 示例：
 
@@ -926,7 +926,7 @@ hero:
 
 <CommandUsage usage="wikilog filter example <example>" :params="['example=待转换的 JSON 数据']" permission="superuser" />
 
-此命令用于将输入的 JSON 数据转换为条件过滤器可匹配的文本格式。
+将输入的 JSON 数据转换为条件过滤器可匹配的文本格式。
 
 示例：
 
@@ -941,7 +941,7 @@ hero:
 
 <CommandUsage usage="wikilog api get <apilink> <logtype>" :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于获取指定 Wiki 上对应日志类型的 API 数据链接。
+获取指定 Wiki 上对应日志类型的 API 数据链接。
 
 示例：
 
@@ -956,7 +956,7 @@ hero:
 
 <CommandUsage usage="wikilog rcshow set <apilink> ..." :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于为最近更改日志设置筛选条件，可选取值参见下文 `wikilog list` 小节。
+为最近更改日志设置筛选条件，可选取值参见下文 `wikilog list` 小节。
 
 示例：
 
@@ -975,7 +975,7 @@ hero:
 
 <CommandUsage usage="wikilog rcshow reset <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于重置最近更改日志的筛选条件。
+重置最近更改日志的筛选条件。
 
 示例：
 
@@ -994,7 +994,7 @@ hero:
 
 <CommandUsage usage="wikilog bot enable <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于启用 Wiki 机器人账号获取日志的功能。
+启用 Wiki 机器人账号获取日志。
 
 示例：
 
@@ -1009,7 +1009,7 @@ hero:
 
 <CommandUsage usage="wikilog bot disable <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于停用 Wiki 机器人账号获取日志的功能。
+停用 Wiki 机器人账号获取日志。
 
 示例：
 
@@ -1024,7 +1024,7 @@ hero:
 
 <CommandUsage usage="wikilog keepalive enable <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于启用 Wiki 机器人账号的登录状态检查。
+启用 Wiki 机器人账号的登录状态检查。
 
 示例：
 
@@ -1039,7 +1039,7 @@ hero:
 
 <CommandUsage usage="wikilog keepalive disable <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于停用 Wiki 机器人账号的登录状态检查。
+停用 Wiki 机器人账号的登录状态检查。
 
 示例：
 
@@ -1054,7 +1054,7 @@ hero:
 
 <CommandUsage usage="wikilog note set <apilink> ..." :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于设置指定 Wiki 的备注，监控消息会使用该备注代替 Wiki 名称。
+为指定 Wiki 设置备注，监控消息中会用该备注代替 Wiki 名称。
 
 示例：
 
@@ -1073,7 +1073,7 @@ hero:
 
 <CommandUsage usage="wikilog note remove <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于移除指定 Wiki 的备注。
+移除指定 Wiki 的备注。
 
 示例：
 
@@ -1092,7 +1092,7 @@ hero:
 
 <CommandUsage usage="wikilog list" permission="superuser" />
 
-此命令用于列出各个 Wiki 的监控配置。
+列出各个 Wiki 的监控配置。
 
 上述各命令的参数取值如下：
 
@@ -1131,7 +1131,7 @@ hero:
 
 <CommandUsage usage="weekly" permission="public" />
 
-此命令用于获取中文 Minecraft Wiki 的每周页面。<DocHint label="QQ 平台" kind="detail" text="在 QQ 平台中还会附带条目配图。" />
+获取中文 Minecraft Wiki 的每周页面。<DocHint label="QQ 平台" kind="detail" text="在 QQ 平台中还会附带条目配图。" />
 
 示例：
 
@@ -1164,7 +1164,7 @@ hero:
 
 <CommandUsage usage="weekly image" permission="public" />
 
-此命令用于获取每周页面的截图版本。
+获取每周页面的截图版本。
 
 示例：
 
@@ -1179,7 +1179,7 @@ hero:
 
 <CommandUsage usage="weekly teahouse" permission="public" />
 
-此命令用于获取茶馆周报。
+获取茶馆周报。
 
 示例：
 
@@ -1194,7 +1194,7 @@ hero:
 
 <CommandUsage usage="weekly teahouse image" permission="public" />
 
-此命令用于获取茶馆周报的截图版本。
+获取茶馆周报的截图版本。
 
 ## RSS
 

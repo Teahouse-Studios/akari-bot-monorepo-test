@@ -44,7 +44,7 @@ order: 15
 
 <CommandUsage usage="abuse revoke <user> [<count>]" :params="['user=带平台前缀的用户完整 ID', 'count=减少的警告次数，默认为 1']" permission="superuser" :aliases="['ae revoke']" />
 
-此命令用于减少警告次数，`<count>` 默认为 1。
+减少指定用户的警告次数，`<count>` 默认为 1。
 
 <ChatExample
   :messages="[
@@ -57,7 +57,7 @@ order: 15
 
 <CommandUsage usage="abuse clear <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae clear']" />
 
-此命令将用户的警告次数清零。
+将指定用户的警告次数清零。
 
 <ChatExample
   :messages="[
@@ -70,7 +70,7 @@ order: 15
 
 <CommandUsage usage="abuse untempban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae untempban']" />
 
-此命令用于解除临时封禁，具体处理交由 `tos.remove_temp_ban` Hook 执行。
+解除临时封禁，具体处理交由 `tos.remove_temp_ban` Hook 执行。
 
 <ChatExample
   :messages="[
@@ -98,7 +98,7 @@ order: 15
 
 <CommandUsage usage="abuse unban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae unban']" />
 
-此命令将用户移出黑名单。
+将指定用户移出黑名单。
 
 <ChatExample
   :messages="[
@@ -124,7 +124,7 @@ order: 15
 
 <CommandUsage usage="abuse distrust <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae distrust']" />
 
-此命令将用户移出白名单。
+将指定用户移出白名单。
 
 <ChatExample
   :messages="[

@@ -8,7 +8,7 @@
 
 <CommandUsage usage="ip <ip_address>" :params="['ip_address=IPv4 或 IPv6 地址']" permission="public" />
 
-此命令用于查询指定 IP 地址的类型、归属地、网络属性与反向解析主机名。 <DocHint label="输入格式" kind="rule" text="支持标准 IPv4、IPv6 及采用 `::` 压缩写法的 IPv6 地址，无效输入返回错误提示。" />
+查询指定 IP 地址的类型、归属地、网络属性与反向解析主机名。 <DocHint label="输入格式" kind="rule" text="支持标准 IPv4、IPv6 及采用 `::` 压缩写法的 IPv6 地址，无效输入返回错误提示。" />
 
 默认返回完整网络信息与归属地。 <DocHint label="返回字段" kind="detail" text="包含地址类型、城市、地区、国家、经纬度、邮编、组织、自治系统编号（ASN）、时区（UTC 偏移）与反向解析主机名。" /> <DocHint label="平台差异" kind="rule" text="在 KOOK、QQ 与 QQBot 平台上，Hong Kong、Macao 与 Taiwan 统一展示为 China。" />
 

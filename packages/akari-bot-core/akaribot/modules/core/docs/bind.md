@@ -48,7 +48,7 @@ order: 40
 
 <CommandUsage usage="bind" permission="public" />
 
-此命令用于查看当前用户与当前场景各自所属的 Union，以及其中已绑定的平台账号。
+查看当前用户与当前场景各自所属的 Union，以及其中已绑定的平台账号。
 
 <ChatExample
   scope="qq.group"
@@ -72,7 +72,7 @@ order: 40
 
 <CommandUsage usage="bind whoami" permission="public" :aliases="['whoami']" />
 
-此命令显示发送者与当前场景的平台 ID、Union ID 及权限身份。
+显示发送者与当前场景的平台 ID、Union ID 及权限身份。
 
 <ChatExample
   scope="qq.group"
@@ -94,7 +94,7 @@ order: 40
 
 <CommandUsage usage="bind self" permission="public" />
 
-此命令列出当前用户绑定的全部账号。
+列出当前用户绑定的全部账号。
 
 <ChatExample
   :messages="[
@@ -174,7 +174,7 @@ order: 40
 
 <CommandUsage usage="bind target" permission="admin" />
 
-此命令用于查看当前场景绑定的平台入口。
+查看当前场景绑定的平台入口。
 
 <ChatExample
   scope="qq.group"
@@ -214,7 +214,7 @@ order: 40
 
 <CommandUsage usage="bind channel" permission="admin" />
 
-此命令用于查看当前场景的消息通道编号，以及共用该通道的其他场景的数量与编号。
+查看当前场景的消息通道编号，以及共用该通道的其他场景的数量与编号。
 
 <ChatExample
   scope="qq.group"
@@ -235,7 +235,7 @@ order: 40
 
 <CommandUsage usage="bind channel set <channel>" :params="['channel=消息通道号']" permission="admin" />
 
-此命令用于设置当前场景的消息通道编号。通道编号相同的场景在命令执行与消息推送时去重。
+设置当前场景的消息通道编号。通道编号相同的场景在命令执行与消息推送时去重。
 
 <ChatExample
   scope="qq.group"
@@ -249,7 +249,7 @@ order: 40
 
 <CommandUsage usage="bind channel reset" permission="admin" />
 
-此命令将当前场景的消息通道编号重置为默认值。
+将当前场景的消息通道编号重置为默认值。
 
 <ChatExample
   scope="qq.group"
@@ -279,7 +279,7 @@ order: 40
 
 <CommandUsage usage="bind channel priority reset" permission="admin" />
 
-此命令将当前场景的主动推送优先级重置为 0。
+将当前场景的主动推送优先级重置为 0。
 
 <ChatExample
   scope="qq.group"

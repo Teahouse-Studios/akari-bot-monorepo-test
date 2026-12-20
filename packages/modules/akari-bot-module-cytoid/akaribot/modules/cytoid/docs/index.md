@@ -16,7 +16,7 @@ hero:
 
 <CommandUsage usage="cytoid profile [<username>]" :params="['username=Cytoid 用户名']" permission="public" :aliases="['ctd profile']" />
 
-此命令用于查询 Cytoid 玩家资料，返回头像图片，以及经验、等级、Rating 与评级分布，未提供用户名时查询你绑定的账号。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
+查询 Cytoid 玩家资料，返回头像图片以及经验、等级、Rating 与评级分布，省略用户名时查询已绑定的账号。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
 
 示例：
 
@@ -46,7 +46,7 @@ hero:
 
 <CommandUsage usage="cytoid b30 [<username>]" :params="['username=Cytoid 用户名']" permission="public" :aliases="['ctd b30']" />
 
-此命令用于生成 B30 成绩图片，展示最多 30 条最佳成绩记录，未提供用户名时查询你绑定的账号。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
+生成 B30 成绩图片，展示最多 30 条最佳成绩记录，省略用户名时查询已绑定的账号。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
 
 示例：
 
@@ -61,7 +61,7 @@ hero:
 
 <CommandUsage usage="cytoid r10 [<username>]" :params="['username=Cytoid 用户名']" permission="public" :aliases="['ctd r10']" />
 
-此命令用于生成 R10 成绩图片，展示最近 60 天内最多 10 条成绩记录，参数用法与 <CommandInline command="cytoid b30" /> 相同。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人同样会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
+生成 R10 成绩图片，展示最近 60 天内最多 10 条成绩记录，参数用法与 <CommandInline command="cytoid b30" /> 相同。 <DocHint label="前置条件" kind="detail">未绑定账号时，机器人同样会提示你先执行 <CommandInline command="cytoid bind" />。</DocHint>
 
 示例：
 
@@ -76,7 +76,7 @@ hero:
 
 <CommandUsage usage="cytoid bind <username>" :params="['username=要绑定的 Cytoid 用户名']" permission="public" :aliases="['ctd bind']" />
 
-此命令用于绑定 Cytoid 用户名。绑定信息按发送者保存，在任何会话中均有效。指定的用户名不存在时，机器人返回绑定失败的提示。
+绑定 Cytoid 用户名，绑定信息按发送者保存并在所有会话中生效。指定的用户名不存在时，机器人会返回绑定失败的提示。
 
 示例：
 
@@ -91,7 +91,7 @@ hero:
 
 <CommandUsage usage="cytoid unbind" permission="public" :aliases="['ctd unbind']" />
 
-此命令用于解除你的 Cytoid 账号绑定。解绑后，若查询时未提供用户名，你需要先重新执行 <CommandInline command="cytoid bind" />。
+解除当前 Cytoid 账号绑定。解绑后若查询时省略用户名，需要先重新执行 <CommandInline command="cytoid bind" />。
 
 示例：
 

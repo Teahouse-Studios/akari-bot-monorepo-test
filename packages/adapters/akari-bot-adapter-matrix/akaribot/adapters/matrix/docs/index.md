@@ -8,13 +8,13 @@ Matrix 适配器使用机器人账号登录 Matrix 主服务器（Homeserver）�
 
 ## 安装
 
-请在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-matrix
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_matrix.enable = true` 时启动服务。
+将 `bot_matrix.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -29,7 +29,7 @@ akaribot module add akari-bot-adapter-matrix
 - `matrix_token`：机器人账号的访问令牌。
 - `matrix_device_id`：与 `matrix_token` 属于同一登录会话的设备 ID，两者必须来自同一设备。
 
-可选字段 `matrix_device_name` 支持自定义填写，启动时适配器会将其设置为当前设备的显示名称。
+可选字段 `matrix_device_name` 用于自定义显示名称，启动时适配器会将其写入当前设备信息。
 
 ## 平台能力
 

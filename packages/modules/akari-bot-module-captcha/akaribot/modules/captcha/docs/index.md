@@ -8,13 +8,13 @@
 
 <CommandUsage usage="captcha token <token> [<answer>]" :params="['token=入群验证的令牌', 'answer=所选答案，点击按钮时自动附带']" permission="public" platforms="QQBot" />
 
-此命令用于提交入群验证的令牌，点击入群消息的按钮时所选答案会随命令一并提交。 <DocHint label="执行限制" kind="rule" text="此命令是 `captcha` 的免启用命令，即使当前场景未启用 `captcha` 模块也可以直接执行。\n验证令牌仅限被禁止发言的成员本人使用。" /> <DocHint label="异常提示" kind="detail" text="若令牌不存在、已失效、已被使用或不属于发送者，机器人会返回对应提示。" />
+提交入群验证令牌，点击入群消息的按钮时所选答案会随命令一并提交。 <DocHint label="执行限制" kind="rule" text="此命令是 `captcha` 的免启用命令，即使当前场景未启用 `captcha` 模块也可以直接执行。\n验证令牌仅限被禁止发言的成员本人使用。" /> <DocHint label="异常提示" kind="detail" text="若令牌不存在、已失效、已被使用或不属于发送者，机器人会返回对应提示。" />
 
 ### `captcha kick`
 
 <CommandUsage usage="captcha kick (true|false)" :params="['true|false=启用或停用验证失败或超时后移出成员']" permission="admin" platforms="QQBot|Group" />
 
-此命令用于设置是否在成员作答错误或超时未验证时将其移出群聊，默认停用。
+设置在成员作答错误或超时未验证时是否将其移出群聊，默认停用。
 
 示例：
 
@@ -33,7 +33,7 @@
 
 <CommandUsage usage="captcha timeout [<minutes>]" :params="['minutes=超时时长，单位为分钟，范围 1 至 10080']" permission="admin" platforms="QQBot|Group" />
 
-此命令用于查看或设置当前群聊的入群验证超时时长。
+查询或设置当前群聊的入群验证超时时长。
 
 示例：
 

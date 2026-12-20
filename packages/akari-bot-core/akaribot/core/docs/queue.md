@@ -9,7 +9,7 @@ tab_label: 基础
 
 跨进程通信通过 JobQueue 完成，本页覆盖常用 RPC 接口、广播信号与传输后端选型。阅读前建议先通过[架构](architecture.md)了解平台进程与 Server 的多进程关系。
 
-不同角色对本页的关注点如下：
+不同角色的阅读重点如下：
 
 - **模块开发者**：通常无需直接调用 JobQueue，通过 `MessageSession` 收发消息时框架会自动完成跨进程通信。
 - **适配器开发者**：重点阅读“常用通信接口”与“后端选型”，了解 `PlatformAPI` 与 `ServerAPI` 的调用约定。
@@ -73,7 +73,7 @@ report = await invalidate_cache.gather(PeerSelector.service("Server"), version=8
 
 ## 后端选型
 
-通过 `jobqueue_backend` 选择 `websocket` 或 `database`。同一集群内所有进程必须使用相同后端，切换后需要重启进程。
+通过 `jobqueue_backend` 选择 `websocket` 或 `database`。同一集群内全部进程必须使用相同后端，切换后需要重启进程才能生效。
 
 | 比较项 | `websocket`（默认） | `database` |
 | --- | --- | --- |

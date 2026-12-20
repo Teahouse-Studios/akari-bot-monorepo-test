@@ -38,7 +38,7 @@ order: 10
 
 <CommandUsage usage="admin list" permission="admin" />
 
-此命令列出当前场景的管理员。名单按用户记录，展示时展开为该用户绑定的平台账号，一行对应一个用户。
+列出当前场景的管理员。名单按用户记录，展示时展开为该用户绑定的平台账号，一行对应一个用户。
 
 <ChatExample
   :messages="[
@@ -72,7 +72,7 @@ order: 10
 
 <CommandUsage usage="admin unban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" :aliases="['unban']" />
 
-此命令用于解除对用户的封禁。
+解除对指定用户的封禁。
 
 <ChatExample
   :messages="[
@@ -85,7 +85,7 @@ order: 10
 
 <CommandUsage usage="admin ban list" permission="admin" :aliases="['ban list']" />
 
-此命令列出当前场景被封禁的用户。名单按用户记录，展示时展开为该用户绑定的平台账号。
+列出当前场景被封禁的用户。名单按用户记录，展示时展开为该用户绑定的平台账号。
 
 <ChatExample
   :messages="[

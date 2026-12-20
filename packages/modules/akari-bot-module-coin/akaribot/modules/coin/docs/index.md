@@ -8,7 +8,7 @@
 
 <CommandUsage usage="coin [<amount>]" :params="['amount=抛掷的硬币枚数，省略时为 1']" permission="public" />
 
-此命令用于抛掷指定枚数的硬币。 <DocHint label="数量限制" kind="limit" text="单次抛掷上限由管理员配置。`amount` 大于上限时返回超出数量上限的提示。" />
+抛掷指定枚数的硬币。 <DocHint label="数量限制" kind="limit" text="单次抛掷上限由管理员配置。`amount` 大于上限时返回超出数量上限的提示。" />
 
 示例：
 

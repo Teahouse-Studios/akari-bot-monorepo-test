@@ -19,7 +19,7 @@ tab_label: 基础
 
 ### 声明配置模板
 
-在所属成员包的 `config.py` 中使用装饰器声明模板类，各装饰器对应关系如下：
+在所属成员包的 `config.py` 中用装饰器声明模板类即可：
 
 | 装饰器 | 对应配置表 | 使用方 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ tab_label: 基础
 
 ### 读取配置值
 
-在业务代码中直接读取模板类属性。 <DocHint label="读取异常" kind="rule" text="未声明字段抛 `AttributeError`，占位符返回 `None`，类型不符记警告并返回原值。" />
+业务代码直接读取模板类属性即可。 <DocHint label="读取异常" kind="rule" text="未声明字段抛 `AttributeError`，占位符返回 `None`，类型不符记警告并返回原值。" />
 
 示例：
 
@@ -58,7 +58,7 @@ if CoreConfig.enable_analytics:
 
 ### 补充字段注释
 
-在模板类中声明字段后，必须在所属成员包的 `locales/zh_cn.json` 中添加对应注释，键名格式为 `config.comments.<表名>.<字段名>`。各类配置表名约定如下：
+声明字段后，在所属成员包的 `locales/zh_cn.json` 中补上对应注释，键名格式为 `config.comments.<表名>.<字段名>`：
 
 - 核心公开表为 `config`，核心密钥表为 `secret`。
 - 适配器表为 `bot_<平台>`，密钥表为 `bot_<平台>_secret`。

@@ -8,7 +8,7 @@
 
 <CommandUsage usage="color [<color>]" :params="['color=颜色代码或颜色名称，省略则随机']" permission="public" :aliases="['colour']" />
 
-此命令用于解析颜色代码与颜色名称，返回色值、最接近的 CSS 与 Material Design 颜色名称以及色卡图片，未提供参数时随机选取一种颜色。 <DocHint label="大小写规则" kind="rule" text="CSS 与 Material Design 颜色名称均区分大小写并要求精确匹配。\n十六进制颜色代码中的英文字母不区分大小写。" />
+解析颜色代码或颜色名称，返回色值、最接近的 CSS 与 Material Design 颜色名称以及色卡图片，省略参数时随机选取一种颜色。 <DocHint label="大小写规则" kind="rule" text="CSS 与 Material Design 颜色名称均区分大小写并要求精确匹配。\n十六进制颜色代码中的英文字母不区分大小写。" />
 
 此命令支持以下输入形式：
 

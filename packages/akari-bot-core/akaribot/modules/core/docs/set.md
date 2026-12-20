@@ -26,7 +26,7 @@ order: 16
 
 <CommandUsage usage="set target module disable <target> <modules>..." :params="['target=带平台前缀的场景完整 ID', 'modules=要停用的模块名，可给出多个']" permission="superuser" />
 
-此命令在目标场景停用模块，仅处理该场景已启用的模块。
+在目标场景停用模块，仅处理该场景已启用的模块。
 
 <ChatExample
   scope="qq.group"
@@ -40,7 +40,7 @@ order: 16
 
 <CommandUsage usage="set target module list <target>" :params="['target=带平台前缀的场景完整 ID']" permission="superuser" />
 
-此命令列出目标场景已启用的模块，并按照名称排序。
+列出目标场景已启用的模块，并按照名称排序。
 
 <ChatExample
   scope="qq.group"
@@ -89,7 +89,7 @@ order: 16
 
 <CommandUsage usage="set target data delete <target> <k>" :params="['target=带平台前缀的场景完整 ID', 'k=场景数据键名']" permission="superuser" />
 
-此命令删除指定的场景数据键。
+删除指定的场景数据键。
 
 <ChatExample
   :messages="[
@@ -117,7 +117,7 @@ order: 16
 
 <CommandUsage usage="set sender data edit <user> <k> <v>" :params="['user=带平台前缀的用户完整 ID', 'k=用户数据键名', 'v=新值，JSON、布尔值或字符串']" permission="superuser" />
 
-此命令写入用户数据，值的解析规则与 <CommandInline command="set target data edit" /> 保持一致。
+写入用户数据，值的解析规则与 <CommandInline command="set target data edit" /> 保持一致。
 
 <ChatExample
   scope="qq.group"
@@ -131,7 +131,7 @@ order: 16
 
 <CommandUsage usage="set sender data delete <user> <k>" :params="['user=带平台前缀的用户完整 ID', 'k=用户数据键名']" permission="superuser" />
 
-此命令删除指定的用户数据键。
+删除指定的用户数据键。
 
 <ChatExample
   :messages="[

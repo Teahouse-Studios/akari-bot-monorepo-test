@@ -22,7 +22,7 @@
 
 ## 安装
 
-请使用以下命令将 CLI 安装为独立工具并确认版本：
+将 CLI 安装为独立工具并确认版本：
 
 ```sh
 uv tool install akari-bot-cli
@@ -41,7 +41,7 @@ CLI 独立于实例环境运行。实例所需的 core、适配器与模块，�
 2. 环境变量 `AKARI_INSTANCE_DIR`。
 3. 从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。
 
-若 3 种方式均未找到实例，命令会输出异常提示，要求先初始化实例或指定实例目录。 <DocHint label="例外" kind="detail" text="直接运行 `akaribot` 或 `akaribot tui` 时默认回退至注册表中的默认实例。" />
+若 3 种方式均未找到实例，命令会提示先初始化实例或指定实例目录。 <DocHint label="例外" kind="detail" text="直接运行 `akaribot` 或 `akaribot tui` 时默认回退至注册表中的默认实例。" />
 
 ## 实例目录结构
 

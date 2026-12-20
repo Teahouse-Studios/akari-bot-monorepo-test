@@ -8,7 +8,7 @@
 
 <CommandUsage usage="idlist <query>" :params="['query=检索关键词']" permission="public" />
 
-此命令用于按关键词查询 ID 映射表。
+按关键词查询 ID 映射表。
 
 说明：
 

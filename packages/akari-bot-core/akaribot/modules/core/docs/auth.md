@@ -52,7 +52,7 @@ order: 13
 
 <CommandUsage usage="auth list <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" />
 
-此命令用于列出用户获得的模块授权。
+列出指定用户获得的模块授权。
 
 <ChatExample
   :messages="[

@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['emojimix', 'emojimix <emoji1> [<emoji2>]']" :params="['emoji1=参与合成的第一个 Emoji', 'emoji2=可省略，参与合成的另一个 Emoji']" permission="public" />
 
-此命令用于将 2 个 Emoji 合成为一张图片，第一行为 `+` 连接的 2 个 Emoji，下方为合成后的图片。 <DocHint label="参数写法" kind="rule" text="省略参数随机组合，仅传 1 个时随机匹配可合成对象。\n传入 2 个时支持空格分隔、`+` 连接或连写，支持多码位 Emoji。" />
+将 2 个 Emoji 合成为一张图片，第一行为 `+` 连接的 2 个 Emoji，下方为合成后的图片。 <DocHint label="参数写法" kind="rule" text="省略参数随机组合，仅传 1 个时随机匹配可合成对象。\n传入 2 个时支持空格分隔、`+` 连接或连写，支持多码位 Emoji。" />
 
 示例：
 
@@ -30,7 +30,7 @@
 
 <CommandUsage usage="emojimix list [<emoji>]" :params="['emoji=要查询搭档的 Emoji']" permission="public" />
 
-此命令用于列出全部支持的 Emoji，或查询可与指定 Emoji 组合的其他 Emoji。 <DocHint label="分批发送" kind="limit" text="结果超过 200 个 Emoji 时，机器人在 Discord 平台上按每 200 个一组分批发送，在其余平台合并为一条消息发送。" />
+列出全部支持的 Emoji，或查询可与指定 Emoji 组合的其他 Emoji。 <DocHint label="分批发送" kind="limit" text="结果超过 200 个 Emoji 时，机器人在 Discord 平台上按每 200 个一组分批发送，在其余平台合并为一条消息发送。" />
 
 示例：
 

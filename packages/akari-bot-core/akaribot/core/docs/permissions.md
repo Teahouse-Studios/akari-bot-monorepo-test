@@ -11,11 +11,11 @@ AkariBot 将权限按角色分层校验，在 `module()` 或命令装饰器上�
 
 ## 权限分层速查
 
-权限由低到高分为 <DocMetric name="core.permission_levels" /> 层，按使用场景选择对应门槛即可：
+权限由低到高分为 <DocMetric name="core.permission_levels" /> 层，按功能风险选对应门槛即可：
 
 <FactList source="core.permission_levels" />
 
-框架按 `required_base_superuser` → `required_superuser` → `required_admin` 的顺序校验，任一项未通过即拒绝执行。
+框架按 `required_base_superuser` → `required_superuser` → `required_admin` 顺序校验，任一门槛未通过即拒绝执行。
 
 ## 在代码中声明权限
 
@@ -37,7 +37,7 @@ demo = module("demo", required_admin=True)
 
 ### 命令级权限
 
-`@<模块>.command()` 与 `@<模块>.regex()` 接受同名的 3 个布尔参数，用于为单个入口追加更严格的要求。
+`@<模块>.command()` 与 `@<模块>.regex()` 接收同名的 3 个布尔参数，可为单个入口追加更严格的要求。
 
 示例：
 

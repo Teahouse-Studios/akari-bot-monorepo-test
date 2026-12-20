@@ -6,25 +6,25 @@ Web 适配器在实例内启动 FastAPI 与 uvicorn 服务，提供浏览器控�
 
 ## 安装方式
 
-在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-web
 ```
 
-也可以在执行 `akaribot init` 时指定 `--adapter web` 选项。
+也可以在初始化实例时指定 `--adapter web`。
 
 ## 启用方式
 
 `bot_web.enable` 默认为 `true`，安装后随实例启动。
 
-前端静态资源优先从实例的 `data/webui/dist` 读取，该目录不存在时使用 `akari-bot-webui` 包。
+前端静态资源优先读取实例的 `data/webui/dist`，不存在时回退至 `akari-bot-webui` 包。
 
 ## 访问地址
 
-服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`。启动日志会打印实际访问地址。 <DocHint label="端口回退" kind="detail" text="端口被占用时自动顺延尝试，设为 `0` 时禁用服务。" />
+服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`，启动日志会打印实际访问地址。 <DocHint label="端口回退" kind="detail" text="端口被占用时自动顺延尝试，设为 `0` 时禁用服务。" />
 
-将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。
+`enable_https` 设为 `true` 后，仅日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。
 
 ## 配置
 
@@ -52,13 +52,13 @@ akaribot module add akari-bot-adapter-web
 
 ## 反向代理
 
-通过反向代理部署控制台时，请按以下要点配置：
+通过反向代理部署控制台时，关注以下 2 项配置：
 
-- `forwarded_allow_ips` 指定传递给 uvicorn 的可信反向代理列表，服务仅采信来自该列表的 `X-Forwarded-For` 请求标头，默认仅信任本机。
-  - 反向代理位于其他主机时，请填入代理服务器地址。
+- `forwarded_allow_ips` 指定传递给 uvicorn 的可信反向代理列表。服务仅采信来自该列表的 `X-Forwarded-For` 请求标头，默认仅信任本机。
+  - 反向代理位于其他主机时，填入代理服务器地址。
   - 设为 `["*"]` 表示信任所有来源，请避免在不可控网络中使用。
 - `allow_origins` 控制浏览器的跨源请求访问，为空时仅允许同源访问。
-  - 前后端分离部署时，请填入控制台前端的实际来源。
+  - 前后端分离部署时，填入控制台前端的实际来源。
   - 设为 `["*"]` 表示信任所有来源。
 
 ## HTTPS 部署

@@ -60,7 +60,7 @@ hero:
 
 <CommandUsage usage="phigros bind <sessiontoken> [-i]" :params="['sessiontoken=云存档 SessionToken']" permission="public" :options="[{flag: '-i', desc: '表示国际服账号。'}]" :aliases="['pgr bind', 'phi bind']" />
 
-此命令用于通过云存档 SessionToken 绑定 Phigros 账号。<DocHint label="令牌格式" kind="rule" text="SessionToken 为 25 位小写字母与数字组合，格式无效时会提示错误并中止绑定。\n传入 `-i` 选项时绑定国际服账号。" />
+通过云存档 SessionToken 绑定 Phigros 账号。<DocHint label="令牌格式" kind="rule" text="SessionToken 为 25 位小写字母与数字组合，格式无效时会提示错误并中止绑定。\n传入 `-i` 选项时绑定国际服账号。" />
 
 示例：
 
@@ -82,7 +82,7 @@ hero:
 
 <CommandUsage usage="phigros login" permission="public" :aliases="['pgr login', 'phi login']" />
 
-此命令仅限私聊使用，通过 TapTap 扫码登录并绑定国服账号。<DocHint label="异常处理" kind="detail" text="二维码过期、授权被取消或登录失败时，机器人会返回对应提示且保留原有绑定。" />
+通过 TapTap 扫码登录并绑定国服账号，仅限私聊使用。<DocHint label="异常处理" kind="detail" text="二维码过期、授权被取消或登录失败时，机器人会返回对应提示且保留原有绑定。" />
 
 示例：
 
@@ -108,7 +108,7 @@ hero:
 
 <CommandUsage usage="phigros unbind" permission="public" :aliases="['pgr unbind', 'phi unbind']" />
 
-此命令用于解除当前用户的云存档绑定。
+解除当前用户的云存档绑定。
 
 示例：
 
@@ -123,7 +123,7 @@ hero:
 
 <CommandUsage usage="phigros refresh" permission="public" :aliases="['pgr refresh', 'phi refresh']" />
 
-此命令用于刷新当前账号的 SessionToken。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。刷新后原有令牌立即失效，新令牌在后台保存且隐藏明文。" />
+刷新当前账号的 SessionToken。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。刷新后原有令牌立即失效，新令牌在后台保存且隐藏明文。" />
 
 示例：
 
@@ -138,13 +138,13 @@ hero:
 
 <CommandUsage usage="phigros b30" permission="public" :aliases="['pgr b30', 'phi b30']" />
 
-此命令用于查询当前账号的 B30 列表，并以图片形式返回排名结果。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+生成当前账号的 B30 成绩图片。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 ### `phigros info`
 
 <CommandUsage usage="phigros info" permission="public" :aliases="['pgr info', 'phi info']" />
 
-此命令用于查询当前账号的概览信息。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+查看当前账号的概览信息。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 示例：
 
@@ -169,7 +169,7 @@ hero:
 
 <CommandUsage usage="phigros unlock" permission="public" :aliases="['pgr unlock', 'phi unlock']" />
 
-此命令用于查询当前账号的解锁进度。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+查看当前账号的解锁进度。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 示例：
 
@@ -194,7 +194,7 @@ hero:
 
 <CommandUsage usage="phigros settings" permission="public" :aliases="['pgr settings', 'phi settings']" />
 
-此命令用于查询当前账号的游戏设置。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+查看当前账号的游戏设置。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 示例：
 
@@ -222,7 +222,7 @@ hero:
 
 <CommandUsage usage="phigros score <song_name>" :params="['song_name=曲名，匹配时忽略标点与大小写']" permission="public" :aliases="['pgr score', 'phi score']" />
 
-此命令用于查询指定曲目各难度的成绩，存在对应曲目封面时会附带发送。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+查询指定曲目各难度的成绩，存在对应曲目封面时会附带发送。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 示例：
 
@@ -244,7 +244,7 @@ hero:
 
 <CommandUsage usage="phigros song <song_name>" :params="['song_name=曲名，匹配时忽略标点与大小写']" permission="public" :aliases="['pgr song', 'phi song']" />
 
-此命令用于查询指定曲目的资料与谱面信息，存在对应曲目封面时会附带发送。
+查询指定曲目的资料与谱面信息，存在对应曲目封面时会附带发送。
 
 示例：
 
@@ -268,7 +268,7 @@ hero:
 
 <CommandUsage usage="phigros random" permission="public" :aliases="['pgr random', 'phi random']" />
 
-此命令用于随机抽取并展示一首曲目，存在对应曲目封面时会附带发送。
+随机抽取并展示一首曲目，存在对应曲目封面时会附带发送。
 
 示例：
 
@@ -293,7 +293,7 @@ hero:
 
 <CommandUsage usage="phigros update [--no-illus]" permission="superuser" :options="[{flag: '--no-illus', desc: '跳过曲绘下载。'}]" :aliases="['pgr update', 'phi update']" />
 
-此命令用于更新曲目信息与曲目封面，传入 `--no-illus` 时仅更新曲目信息。<DocHint label="自动更新" kind="detail" text="除定时自动更新外，超级用户也可以通过此命令手动更新。" />
+更新曲目信息与曲目封面，传入 `--no-illus` 时仅更新曲目信息。<DocHint label="自动更新" kind="detail" text="除定时自动更新外，超级用户也可以通过此命令手动更新。" />
 
 示例：
 

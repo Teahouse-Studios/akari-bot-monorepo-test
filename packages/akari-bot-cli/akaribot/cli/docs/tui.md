@@ -2,9 +2,9 @@
 
 终端界面（TUI）基于 Textual 构建，日常运维中的实例启动与停止、模块与适配器管理、配置编辑、数据库浏览、日志跟踪、环境维护、文档发布与旧项目迁移都可以在 TUI 中完成。
 
-所有写入操作均交由 CLI 子进程执行，参数校验与安全确认逻辑统一维护在命令层（对应命令参见[命令参考](commands.md)）。
+所有写入操作均交由 CLI 子进程执行，参数校验与安全确认统一维护在命令层（对应命令参见[命令参考](commands.md)）。
 
-侧边栏按用途分组列出页面，右侧展示当前页面内容，标题栏显示当前实例名称，页脚显示当前页的高频快捷键。
+侧边栏按用途分组列出页面，右侧展示当前页面内容。标题栏显示当前实例名称，页脚显示当前页的高频快捷键。
 
 ![概览页：左侧为页面分组，右侧为实例清单与当前实例的状态摘要](assets/tui-overview.png)
 
@@ -138,7 +138,7 @@ akaribot tui --mascot-placement floating
 
 - 安装、更新、构建与迁移均在后台执行，进度实时显示在输出区。 <DocHint label="卸载保护" kind="detail" text="页面卸载后返回的结果会被丢弃，避免更新已销毁控件。" />
 - 存在未保存更改或未结束的后台任务时，退出界面或切换实例会先列出影响范围并要求确认。
-- 界面发生未捕获致命异常时，退出备用屏幕后会向标准错误输出完整 Python 调用栈（traceback）并以非零退出码退出。 <DocHint label="崩溃日志" kind="detail" text="程序会将崩溃上下文与调用栈追加写入 `~/.akaribot/tui-crash.log`（所在目录可通过环境变量 `AKARIBOT_HOME` 修改）。" />
+- 运行中若出现未捕获的致命异常，退出备用屏幕后会向标准错误输出完整 Python 调用栈（traceback）并以非零退出码退出。 <DocHint label="崩溃日志" kind="detail" text="上下文与调用栈追加写入 `~/.akaribot/tui-crash.log`（支持 `AKARIBOT_HOME` 覆盖）。" />
 
 ### 安全确认
 
@@ -155,9 +155,9 @@ akaribot tui --mascot-placement floating
 
 ### 与 CLI 的写入边界
 
-所有写入操作统一调用 `akaribot <子命令>` 子进程，需要跳过确认时传入 `--yes`。 <DocHint label="子进程细节" kind="detail" text="用 Nuitka 打包后直接调用二进制文件。\n子进程环境注入 `AKARI_INSTANCE_DIR` 与 `AKARI_CONFIG_PATH`，输出按 UTF-8 解析。" />
+所有写入操作统一调用 `akaribot <子命令>` 子进程，跳过确认时传入 `--yes`。 <DocHint label="子进程细节" kind="detail" text="Nuitka 打包后直接调用二进制文件，环境注入实例路径，输出按 UTF-8 解析。" />
 
-注册表、锁文件与日志文件等本机状态允许在进程内直接读取。配置结构、模块清单、数据库与环境检查均通过子进程读取。
+注册表、锁文件与日志文件等本机状态允许在进程内直接读取。配置结构、模块清单、数据库与环境检查均交由子进程读取。
 
 ### 内容框平铺布局
 
@@ -179,11 +179,11 @@ akaribot tui --mascot-placement floating
 - **浮层操作**：按住标题栏移动并可重新停靠边缘，拖拽右下角或聚焦时按 `+`、`-`、`0` 与滚轮缩放。
 - **渲染方式**：支持 `auto`、`image`、`block` 与 `half` 4 种方式，右键点击、按 `F7` 键或按 `m` 键切换。 <DocHint label="原生协议" kind="detail" text="支持 Kitty、iTerm2 与 Sixel，弹窗时避让，不支持时回退至字符渲染。" />
 - **角色互动**：单击或按 `F6` 键互动，双击或按 `p` 键表演。
-- **显示开关**：按 `Ctrl+B` 键或点击 `×` 启停。 <DocHint label="偏好持久化" kind="detail" text="设置保存在 `~/.akaribot/tui.toml`，启动参数仅覆盖当前会话。" />
+- **显示开关**：按 `Ctrl+B` 键或点击 `×` 启用或停用。 <DocHint label="偏好持久化" kind="detail" text="设置保存在 `~/.akaribot/tui.toml`，启动参数仅覆盖当前会话。" />
 
 ## 相关文档
 
 - [自搭建指南](self-hosting.md)
 - [命令参考](commands.md)
 - [文档引擎](docs-engine.md)
-- [CLI 与 TUI 概览](index.md)
+- [CLI 工具概览](index.md)

@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['chemical-code', 'chemical-code <pcid>']" :params="['pcid=PubChem 化合物编号，0 为随机']" permission="public" :aliases="['chemical_code', 'cc', 'chemicalcode', 'ccode']" />
 
-此命令用于以经典模式开始一局猜分子式游戏。 <DocHint label="奖励规则" kind="rule" text="未指定参数或传入 `0` 时随机出题，答对可获得 1 个花瓣。\n指定正整数 PubChem 化合物编号（CID）时按该编号出题，答对无花瓣奖励。" /> <DocHint label="异常提示" kind="detail" text="传入负数返回 ID 无效的提示，无有效化合物数据或请求超时返回获取题目失败的提示。" />
+以经典模式开始一局猜分子式游戏。 <DocHint label="奖励规则" kind="rule" text="未指定参数或传入 `0` 时随机出题，答对可获得 1 个花瓣。\n指定正整数 PubChem 化合物编号（CID）时按该编号出题，答对无花瓣奖励。" /> <DocHint label="异常提示" kind="detail" text="传入负数返回 ID 无效的提示，无有效化合物数据或请求超时返回获取题目失败的提示。" />
 
 示例：
 
@@ -32,7 +32,7 @@
 
 <CommandUsage usage="chemical-code captcha" permission="public" :aliases="['cca', 'chemical_captcha', 'chemicalcaptcha', 'ccaptcha']" />
 
-此命令用于以验证码模式随机出题。 <DocHint label="模式规则" kind="rule" text="该模式仅接受 1 次作答，答对奖励 2 个花瓣，答错立即公布答案，未复习有机化学时请谨慎挑战。" />
+以验证码模式随机出题。 <DocHint label="模式规则" kind="rule" text="该模式仅接受 1 次作答，答对奖励 2 个花瓣，答错立即公布答案，未复习有机化学时请谨慎挑战。" />
 
 示例：
 
@@ -49,7 +49,7 @@
 
 <CommandUsage usage="chemical-code stop" permission="public" />
 
-此命令用于结束当前对局并公布答案。 <DocHint label="无对局时" kind="detail" text="若当前会话中无运行中的对局，机器人会返回当前无对局的提示。" />
+结束当前对局并公布答案。 <DocHint label="无对局时" kind="detail" text="若当前会话中无运行中的对局，机器人会返回当前无对局的提示。" />
 
 示例：
 

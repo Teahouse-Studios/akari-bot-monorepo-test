@@ -13,7 +13,7 @@ WebRender 通过 `akari-bot-webrender` 客户端将 HTML、网页或页面元素
 
 ## 运行模式选型
 
-部署前可按宿主机环境直接选择模式：
+按宿主机环境直接选定对应模式：
 
 - **无需图片渲染**：保持默认 `enable=false`，帮助菜单等模块自动输出纯文本或表格。
 - **本机可运行浏览器**：设置 `enable=true` 且 `remote_only=false`，由本机 Playwright 浏览器渲染。
@@ -31,7 +31,7 @@ WebRender 通过 `akari-bot-webrender` 客户端将 HTML、网页或页面元素
 
 ## 启用方式
 
-以下示例展示如何通过 CLI 启用并修改渲染配置：
+通过 CLI 启用并修改渲染配置：
 
 ```sh
 akaribot config schema --table webrender
@@ -45,7 +45,7 @@ akaribot config set browser_type firefox --table webrender
 
 ## 在模块中调用
 
-模块通过 `akaribot.core.api` 导入 `web_render` 单例与选项类，调用前建议先检查服务状态。
+模块从 `akaribot.core.api` 导入 `web_render` 单例与选项类，调用前建议先检查服务状态。
 
 示例：
 

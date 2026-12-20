@@ -38,7 +38,7 @@
 
 <CommandUsage usage="mcv mcbv" permission="public" :aliases="['mcbv']" />
 
-此命令用于查询基岩版在 Google Play 商店与 Microsoft Store 中的最新正式版。
+查询基岩版在 Google Play 商店与 Microsoft Store 中的最新正式版。
 
 示例：
 

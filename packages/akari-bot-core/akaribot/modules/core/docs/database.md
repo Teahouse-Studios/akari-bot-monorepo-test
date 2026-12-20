@@ -12,7 +12,7 @@ order: 22
 
 <CommandUsage usage="database model" permission="superuser" :aliases="['db model']" />
 
-此命令用于列出 core 与各模块注册的数据表名。
+列出 core 与各模块注册的数据表名。
 
 ### `database field`
 

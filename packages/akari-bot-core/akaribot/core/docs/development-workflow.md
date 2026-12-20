@@ -13,7 +13,7 @@ tab_label: 基础
 
 仓库采用 uv workspace 结构，根目录的 `pyproject.toml` 仅声明工作区成员包与工具配置。
 
-首次配置开发环境时，请在仓库根目录执行以下命令：
+首次搭建开发环境时，在仓库根目录执行：
 
 ```sh
 export UV_CACHE_DIR="$PWD/.uvcache"
@@ -27,7 +27,7 @@ uv sync --all-extras --dev
 
 ## 常用测试命令
 
-日常测试常用命令如下：
+日常开发最常用这 2 条测试命令：
 
 | 用途 | 命令 |
 | --- | --- |

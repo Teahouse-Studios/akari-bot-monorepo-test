@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['bilibili <bid> [-i]', 'bilibili <bid>']" :params="['bid=视频 BV 号或 AV 号']" permission="public" :options="[{flag: '-i', desc: '获取详细信息。'}]" :aliases="['bili']" />
 
-此命令用于按 BV 号或 AV 号查询单个视频。 <DocHint label="编号规则" kind="rule" text="`<bid>` 必须以 `BV` 或 `AV` 开头，不区分大小写，例如 `av123456`。" /> <DocHint label="平台差异" kind="limit" text="Discord 固定输出含详情的 Embed 卡片，频道会话不支持 `-i`。其余平台输出封面、链接与文本。" />
+按 BV 号或 AV 号查询单个视频。 <DocHint label="编号规则" kind="rule" text="`<bid>` 必须以 `BV` 或 `AV` 开头，不区分大小写，例如 `av123456`。" /> <DocHint label="平台差异" kind="limit" text="Discord 固定输出含详情的 Embed 卡片，频道会话不支持 `-i`。其余平台输出封面、链接与文本。" />
 
 示例：
 

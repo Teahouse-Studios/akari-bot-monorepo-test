@@ -9,7 +9,7 @@ tab_label: 基础
 
 模块开发常用的 `akaribot.core.api` 公开接口按功能归类如下，方便按场景快速查阅。
 
-若需要查看全部导出符号的完整签名与参数清单，参见自动生成的[完整 API 导出清单](api-reference.md)。
+需要查看全部导出符号的完整签名与参数清单时，参见自动生成的[完整 API 导出清单](api-reference.md)。
 
 模块统一从 `akaribot.core.api` 导入所需符号，适配器额外导入 `akaribot.core.api.adapters`。
 
@@ -43,7 +43,7 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 
 ### `Bot`
 
-`Bot` 是运行时主入口，负责保存全局状态、跨场景推送与会话获取：
+`Bot` 是运行时主入口，集中提供全局状态、跨场景推送与会话获取：
 
 - `Bot.MessageSession`：命令处理函数的参数类型，对应当前 `MessageSession` 实例。
 - `Bot.post_message(module_name, message, session_list=None, **kwargs)`：向启用了指定模块的场景推送消息，同一通道仅投递一次，其余会话作为备用。

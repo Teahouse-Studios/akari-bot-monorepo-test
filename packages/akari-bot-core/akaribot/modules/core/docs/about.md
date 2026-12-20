@@ -92,7 +92,7 @@ order: 50
 
 <CommandUsage usage="about ping" permission="public" :aliases="['ping']" />
 
-此命令返回 Pong 以及运行时长、CPU、内存与磁盘占用信息。
+返回 Pong 以及运行时长、CPU、内存与磁盘占用信息。
 
 <ChatExample
   :messages="[

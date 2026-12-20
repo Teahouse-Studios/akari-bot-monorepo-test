@@ -25,7 +25,7 @@ order: 51
 
 <CommandUsage usage="say md <display_msg>" :params="['display_msg=要复述的消息内容']" permission="superuser" />
 
-此命令按照 Markdown 格式复述指定内容，并附加按钮示例。
+按照 Markdown 格式复述指定内容，并附加按钮示例。
 
 <ChatExample
   :messages="[

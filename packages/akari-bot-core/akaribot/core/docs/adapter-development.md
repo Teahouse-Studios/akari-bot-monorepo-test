@@ -13,7 +13,7 @@ tab_label: 基础
 
 入站时，适配器将平台 SDK 收到的消息转换为 `SessionInfo` 并提交给 Server。出站时，适配器将 Server 传递的消息与管理操作交由平台 SDK 执行。
 
-开发新适配器按以下 4 步推进：
+接入新平台大致按这 4 步推进：
 
 1. 创建包结构与 `info.py`，声明平台标识、ID 前缀与 `akaribot.adapters` 入口点。
 2. 在 `features.py` 中声明平台能力，并按需返回机器人权限快照 `BotState`。
@@ -36,7 +36,7 @@ akari-bot-adapter-<平台>/
     manifest.toml   包清单与登录字段声明
 ```
 
-在 `pyproject.toml` 中通过入口点注册平台键，目录名与平台键保持一致。
+在 `pyproject.toml` 中注册平台入口点，目录名与平台键保持一致。
 
 示例：
 
@@ -130,7 +130,7 @@ features = Features(support_image=True, support_delete=True, support_private_msg
 
 ## 绑定平台入口
 
-在 `bot.py` 中注册客户端与上下文管理器，并将平台 SDK 的入站消息与事件转发给 `Bot`。
+在 `bot.py` 中注册客户端与上下文管理器，再将平台 SDK 收到的消息与事件转发给 `Bot`。
 
 示例：
 

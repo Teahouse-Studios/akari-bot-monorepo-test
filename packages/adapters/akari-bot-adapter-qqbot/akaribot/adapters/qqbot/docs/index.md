@@ -10,13 +10,13 @@
 
 ## 安装
 
-请在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-qqbot
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_qqbot.enable = true` 时启动服务。
+将 `bot_qqbot.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -31,7 +31,7 @@ akaribot module add akari-bot-adapter-qqbot
 
 ## 服务监听
 
-仅在 `qq_use_webhook = true` 时启用监听。默认值定义在 `config/global/bot_qqbot.global.toml` 中，可在 `config/bot_qqbot.toml` 中覆盖。
+仅在 `qq_use_webhook = true` 时启动 HTTP 监听。默认值来自 `config/global/bot_qqbot.global.toml`，可在 `config/bot_qqbot.toml` 中覆盖。
 
 相关配置项：
 

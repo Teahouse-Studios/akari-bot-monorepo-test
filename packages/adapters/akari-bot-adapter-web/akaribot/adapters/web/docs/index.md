@@ -12,13 +12,13 @@ Web 控制台适配器会在实例内启动一套 Web 服务，提供浏览器�
 
 ## 安装
 
-在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-web
 ```
 
-适配器的 `enable` 默认为 `true`，安装后随守护进程启动。
+`bot_web.enable` 默认为 `true`，安装后随实例启动。
 
 ## 配置
 
@@ -64,7 +64,7 @@ akaribot module add akari-bot-adapter-web
 
 ## 会话规则
 
-- 目标固定为 `Web|Console|0`，发送者固定为 `Web|0`，会话按私聊处理。 <DocHint label="权限" kind="detail" text="`Web|0` 在服务启动时自动获得超级用户身份，所有控制台消息进入同一会话。" />
+- 目标固定为 `Web|Console|0`，发送者固定为 `Web|0`，按私聊会话处理。 <DocHint label="权限" kind="detail" text="`Web|0` 在服务启动时自动获得超级用户身份，所有控制台消息进入同一会话。" />
 
 ## 外部依赖
 

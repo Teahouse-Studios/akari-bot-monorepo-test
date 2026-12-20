@@ -155,7 +155,7 @@ async def test_greet_default(tester: Tester):
   ]"
 />
 
-若发送 <CommandInline command="greet" /> 后无响应，请按以下顺序排查：
+若发送 <CommandInline command="greet" /> 后没有回复，按下面 3 项逐一确认即可：
 
 - **确认已安装**：在 TUI“模块”页按 `/` 键搜索 `greet`，核对安装与加载状态。
 - **确认已启用**：在会话中发送 <CommandInline command="module list" /> 查看当前场景是否已启用。
@@ -163,9 +163,9 @@ async def test_greet_default(tester: Tester):
 
 ## 第二步：扩展命令语法
 
-本节为 `greet` 模块添加别名，并注册支持指定问候对象与语气的命令。
+接下来给 `greet` 加一个别名 `hi`，并注册带位置参数与可选标志的命令。
 
-首先在 `module()` 中增加别名 `hi`：
+先在 `module()` 中补充 `alias`：
 
 ```python
 from akaribot.core.api import Bot, I18NContext, module
@@ -177,7 +177,7 @@ greet = module(
 )
 ```
 
-再使用 `@greet.command()` 注册包含位置参数与可选标志的命令模板：
+再使用 `@greet.command()` 注册命令模板：
 
 ```python
 @greet.command("<name> [--loud] {{I18N:greet.help.target}}")
@@ -237,7 +237,7 @@ async def _(msg: Bot.MessageSession, token: str):
 
 ## 第三步：基础多轮对话
 
-当命令需要向用户追问确认或补充信息时，可以使用 `MessageSession` 提供的等待方法。本节先演示 `wait_confirm()` 与 `wait_next_message()`，`wait_reply()` 与 `wait_anyone()` 参见[模块开发（进阶）](module-development-advanced.md)。
+命令需要追问确认或补充信息时，使用 `MessageSession` 提供的等待方法。本节先演示 `wait_confirm()` 与 `wait_next_message()`，`wait_reply()` 与 `wait_anyone()` 参见[模块开发（进阶）](module-development-advanced.md)。
 
 | 方法 | 适用场景 | 返回值 |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ async def _(msg: Bot.MessageSession, token: str):
 
 等待方法默认超时 120 秒，超时、取消或重新获取锁失败时抛出 `WaitCancelException`。 <DocHint label="锁行为" kind="detail" text="等待期间释放执行锁，返回前重新获取。" /> <DocHint label="定时暂停" kind="tip" text="仅需定时暂停时调用 `await msg.sleep(3)`。" />
 
-以下示例均需要先导入对应符号：
+下面的示例共用这组导入：
 
 ```python
 from akaribot.core.api import Bot, I18NContext, WaitCancelException

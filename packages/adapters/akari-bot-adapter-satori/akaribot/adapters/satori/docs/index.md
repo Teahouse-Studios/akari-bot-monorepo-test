@@ -12,13 +12,13 @@
 
 ## 安装
 
-请在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-satori
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_satori.enable = true` 时启动服务。
+将 `bot_satori.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -59,7 +59,7 @@ akaribot module add akari-bot-adapter-satori
 - 群聊消息以 `@` 机器人开头时，适配器会将其视为对机器人的命令。是否必须 `@` 机器人由 core 的 `config.mention_required` 控制。
 - 适配器会忽略以 `@` 其他成员开头的群聊消息。
 - 群聊消息以 `@` 机器人开头且无其他内容时，按帮助命令 <CommandInline command="help" /> 处理。
-- 机器人默认忽略自身与其他机器人发送的消息。 <DocHint label="自身消息" kind="detail" text="启用 `satori_enable_listening_self_message` 后处理自身消息。" /> <DocHint label="违规封禁" kind="detail" text="`config.enable_tos` 启用时，被移出服务器会记录违规并封禁场景。" />
+- 机器人默认忽略自身与其他机器人发送的消息。 <DocHint label="自身消息" kind="detail" text="启用 `satori_enable_listening_self_message` 后，自身消息也会进入处理流程。" /> <DocHint label="违规封禁" kind="detail" text="`config.enable_tos` 启用时，被移出服务器会记录违规并封禁场景。" />
 
 ## 外部依赖
 

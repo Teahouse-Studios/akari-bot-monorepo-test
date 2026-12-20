@@ -8,7 +8,7 @@
 
 <CommandUsage usage="github <name>" :params="['name=仓库全名或用户名']" permission="public" :aliases="['gh']" />
 
-此命令用于查询 GitHub 仓库、用户或组织信息，并按参数格式自动识别查询对象。 <DocHint label="自动识别规则" kind="rule">参数 `<name>` 包含 `/` 时按 `所有者/仓库名称` 查询仓库，结果与 <CommandInline command="github repo" /> 相同。未包含 `/` 时按用户名或组织名称查询公开资料，结果与 <CommandInline command="github user" /> 相同。未找到目标时返回目标不存在的提示。</DocHint>
+查询 GitHub 仓库、用户或组织信息，并按参数格式自动识别查询对象。 <DocHint label="自动识别规则" kind="rule">参数 `<name>` 包含 `/` 时按 `所有者/仓库名称` 查询仓库，结果与 <CommandInline command="github repo" /> 相同。未包含 `/` 时按用户名或组织名称查询公开资料，结果与 <CommandInline command="github user" /> 相同。未找到目标时返回目标不存在的提示。</DocHint>
 
 示例：
 
@@ -38,7 +38,7 @@
 
 <CommandUsage usage="github repo <name>" :params="['name=仓库全名，格式为所有者/名称']" permission="public" :aliases="['gh repo']" />
 
-此命令用于查询指定 GitHub 仓库的详细信息并附带 OpenGraph 预览图。
+查询指定 GitHub 仓库的详细信息并附带 OpenGraph 预览图。
 
 示例：
 
@@ -71,7 +71,7 @@
 
 <CommandUsage usage="github user <name>" :params="['name=用户名或组织名']" permission="public" :aliases="['gh user']" />
 
-此命令用于查询指定 GitHub 用户或组织的公开资料。
+查询指定 GitHub 用户或组织的公开资料。
 
 示例：
 
@@ -97,7 +97,7 @@
 
 <CommandUsage usage="github search <keyword>" :params="['keyword=仓库搜索关键词']" permission="public" :aliases="['gh search']" />
 
-此命令用于按关键词搜索 GitHub 仓库。 <DocHint label="结果上限" kind="limit" text="单次最多列出 5 条结果，匹配数量超过 5 条时末尾附带折叠提示。\n无匹配仓库时返回未找到结果的提示。" />
+按关键词搜索 GitHub 仓库。 <DocHint label="结果上限" kind="limit" text="单次最多列出 5 条结果，匹配数量超过 5 条时末尾附带折叠提示。\n无匹配仓库时返回未找到结果的提示。" />
 
 示例：
 

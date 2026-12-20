@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['ai', 'ai [<prompt>] [--ctx <turn_id>] [--llm <llm>] [--no-tools]']" :params="['prompt=发给大语言模型的提问', 'turn_id=要延续的对话轮次 ID', 'llm=要使用的大语言模型']" permission="public" :options="[{flag: '--ctx', desc: '指定要延续的对话轮次 ID。'}, {flag: '--llm', desc: '指定使用的大语言模型。'}, {flag: '--no-tools', desc: '禁止大语言模型调用工具。'}]" />
 
-此命令用于与大语言模型对话，省略提问时机器人会等待下一条消息作为提问。 <DocHint label="调用限制" kind="rule" text="非超级用户的 2 次调用间隔不少于 10 秒。\n超级用户免除花瓣扣除，无调用冷却限制。" />
+与大语言模型对话，省略提问时机器人会等待下一条消息作为提问。 <DocHint label="调用限制" kind="rule" text="非超级用户的 2 次调用间隔不少于 10 秒。\n超级用户免除花瓣扣除，无调用冷却限制。" />
 
 示例：
 
@@ -33,7 +33,7 @@
 
 <CommandUsage usage="ai llm list [--price]" permission="public" :options="[{flag: '--price', desc: '同时显示具体价格信息。'}]" />
 
-此命令用于查看支持的大语言模型列表。
+列出当前支持的大语言模型。
 
 示例：
 
@@ -57,19 +57,19 @@
 
 <CommandUsage usage="ai llm price <llm>" :params="['llm=要查询价格的大语言模型']" permission="public" />
 
-此命令用于查看指定大语言模型的花瓣价格。
+查询指定大语言模型的花瓣价格。
 
 ### `ai llm set`
 
 <CommandUsage usage="ai llm set <llm>" :params="['llm=要设为默认的大语言模型']" permission="admin" />
 
-此命令用于设置当前场景默认的大语言模型。
+为当前场景设置默认大语言模型。
 
 ### `ai llm instruct`
 
 <CommandUsage usage="ai llm instruct [<instructions>]" :params="['instructions=自定义提示词内容']" permission="public" />
 
-此命令用于设置大语言模型的自定义提示词。省略参数时清除已设置的内容。
+为大语言模型设置自定义提示词，省略参数时清除已设置的内容。
 
 示例：
 
@@ -86,7 +86,7 @@
 
 <CommandUsage usage="ai llm persona (true|false)" :params="['true|false=启用或停用人格化']" permission="public" />
 
-此命令用于设置是否启用人格化，效果因模型而异。 <DocHint label="注册条件" kind="rule" text="仅当人格提示词文件存在时才注册此命令。" />
+启用或停用人格化回复，实际效果因模型而异。 <DocHint label="注册条件" kind="rule" text="仅当人格提示词文件存在时才注册此命令。" />
 
 示例：
 

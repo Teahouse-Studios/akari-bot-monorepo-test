@@ -10,13 +10,13 @@
 
 ## 安装
 
-请在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-discord
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_discord.enable = true` 时启动服务。
+将 `bot_discord.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -59,7 +59,7 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 
 消息触发规则：
 
-- 私聊无需 `@` 机器人。频道消息是否必须 `@` 机器人，由 core 的 `config.mention_required` 控制。 <DocHint label="过滤规则" kind="detail" text="机器人忽略自身和其他机器人发送的消息。" />
+私聊无需 `@` 机器人。频道消息是否必须 `@` 机器人，由 core 配置 `config.mention_required` 控制。 <DocHint label="过滤规则" kind="detail" text="机器人忽略自身和其他机器人发送的消息。" />
 
 ## 外部依赖
 

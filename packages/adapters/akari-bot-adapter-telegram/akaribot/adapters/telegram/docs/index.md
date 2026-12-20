@@ -10,13 +10,13 @@
 
 ## 安装
 
-在实例目录中执行以下命令：
+在实例目录中执行：
 
 ```sh
 akaribot module add akari-bot-adapter-telegram
 ```
 
-安装完成后，守护进程按配置加载该适配器，并在 `bot_telegram.enable = true` 时启动服务。
+将 `bot_telegram.enable` 设为 `true` 后，守护进程会在启动时加载并运行它。
 
 ## 配置
 
@@ -44,7 +44,7 @@ akaribot config set telegram_token <令牌> --table bot_telegram_secret
 - `telegram_token`：通过 BotFather 创建机器人后获取。
 - `telegram_api_url`：使用自建 Bot API 服务时填写，作为 API 基础地址。使用官方服务时可不填写。
 
-在群组中使用时，需要将机器人加入目标群组，并授予读取消息、发送消息、删除消息与限制成员的权限。
+在群组中使用前，先将机器人加入目标群组，并授予读取消息、发送消息、删除消息与限制成员的权限。
 
 ## 平台能力
 

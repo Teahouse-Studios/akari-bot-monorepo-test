@@ -8,7 +8,7 @@
 
 <CommandUsage usage="bugtracker <mojiraid>" :params="['mojiraid=Mojira 漏洞编号，含项目前缀']" permission="public" :aliases="['bug']" />
 
-此命令用于查询漏洞编号对应的记录。 <DocHint label="编号格式" kind="rule" text="`<mojiraid>` 的格式必须为 `<项目前缀>-<数字>`，例如 `MCPE-123456`。" />
+按漏洞编号查询对应的 Mojira 记录。 <DocHint label="编号格式" kind="rule" text="`<mojiraid>` 的格式必须为 `<项目前缀>-<数字>`，例如 `MCPE-123456`。" />
 
 示例：
 

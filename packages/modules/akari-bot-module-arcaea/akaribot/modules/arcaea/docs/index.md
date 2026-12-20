@@ -16,7 +16,7 @@ hero:
 
 <CommandUsage usage="arcaea download" permission="public" :aliases="['arc download']" />
 
-此命令用于查询游戏 Android 安装包（APK）的最新版本号与下载地址。
+查询游戏 Android 安装包（APK）的最新版本号与下载地址。
 
 <ChatExample
   :messages="[
@@ -29,7 +29,7 @@ hero:
 
 <CommandUsage usage="arcaea random" permission="public" :aliases="['arc random']" />
 
-此命令用于从官方曲目列表中随机抽取一首曲目，并附上曲目封面。 <DocHint label="缺失回退" kind="detail" text="曲目封面缺失时仅发送曲目名称。" />
+从官方曲目列表中随机抽取一首曲目，并附上曲目封面。 <DocHint label="缺失回退" kind="detail" text="曲目封面缺失时仅发送曲目名称。" />
 
 <ChatExample
   :log="[
@@ -42,7 +42,7 @@ hero:
 
 <CommandUsage usage="arcaea rank free" permission="public" :aliases="['arc rank free']" />
 
-此命令用于查看当前免费曲目的游玩排行榜，输出名次、曲目名称与状态。
+展示当前免费曲目的游玩排行榜，包括名次、曲目名称与状态。
 
 <ChatExample
   :log="[
@@ -57,7 +57,7 @@ hero:
 
 <CommandUsage usage="arcaea rank paid" permission="public" :aliases="['arc rank paid']" />
 
-此命令用于查看当前付费曲目的游玩排行榜，输出名次、曲目名称与状态。
+展示当前付费曲目的游玩排行榜，包括名次、曲目名称与状态。
 
 <ChatExample
   :log="[
@@ -72,7 +72,7 @@ hero:
 
 <CommandUsage usage="arcaea calc <score> <rating>" :params="['score=游玩分数', 'rating=谱面定数']" permission="public" :aliases="['arc calc']" />
 
-此命令用于按分数与谱面定数计算单曲潜力值，结果保留 2 位小数并按 0 作为下限。 <DocHint label="分段公式" kind="rule" text="10000000 起加 2，9800000 至 9999999 线性加 1 至 2，其余按 `(分数-9500000)/300000` 增减。" />
+按分数与谱面定数计算单曲潜力值，结果保留 2 位小数并按 0 作为下限。 <DocHint label="分段公式" kind="rule" text="10000000 起加 2，9800000 至 9999999 线性加 1 至 2，其余按 `(分数-9500000)/300000` 增减。" />
 
 示例：
 

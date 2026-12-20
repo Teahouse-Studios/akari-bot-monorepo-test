@@ -11,7 +11,7 @@ tab_label: 基础
 
 ## 高频操作速查
 
-编写命令处理函数时，最常使用以下 3 类接口：
+编写命令处理函数时，最常用的就是这 3 类操作：
 
 - **读取上下文**：通过 `msg.session_info` 获取平台、场景、发送者、语言、时区与平台能力标志。
 - **发送回复**：调用 `await msg.send_message(...)` 发送中间结果，调用 `await msg.finish(...)` 发送最终结果并结束会话。
@@ -19,7 +19,7 @@ tab_label: 基础
 
 ## 会话对象
 
-模块处理函数接收 `Bot.MessageSession` 实例，用于访问当前会话快照与解析状态。常用字段与属性如下：
+命令处理函数会收到 `Bot.MessageSession` 实例，用于读取会话快照与解析结果。常用字段与属性如下：
 
 | 字段或属性 | 说明 |
 | --- | --- |
@@ -64,7 +64,7 @@ async def show(msg: Bot.MessageSession):
 
 说明：
 
-- `FinishedSession.message_id` 记录已发送的消息 ID 列表，调用 `await sent.delete()` 可撤回该消息。 <DocHint label="空列表" kind="detail" text="平台未返回消息 ID 时，`message_id` 为空列表。" />
+- `FinishedSession.message_id` 保存已发送的消息 ID 列表，需要撤回时调用 `await sent.delete()`。 <DocHint label="空列表" kind="detail" text="平台未返回消息 ID 时，`message_id` 为空列表。" />
 - `callback` 在用户引用回复或点击交互按钮时触发，输入参数为响应的 `MessageSession`。 <DocHint label="回调期限" kind="detail" text="`callback_timeout` 默认 1800 秒，传入 `None` 时不限制有效时间，`callback_once=True` 表示仅触发一次。" /> <DocHint label="回调 ID" kind="detail" text="省略 `callback_id` 时，框架会为无 `reply_id` 的按钮生成虚拟 ID，无按钮时按实际消息 ID 绑定。" />
 
 <NoticeBox type="warning">

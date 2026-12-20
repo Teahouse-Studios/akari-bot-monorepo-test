@@ -37,7 +37,7 @@
 
 <CommandUsage usage="mcmod details <content>" :params="['content=物品、方块或实体的 ID 或名称']" permission="public" :aliases="['moddetails']" />
 
-此命令用于按物品、方块或实体的 ID 或准确名称查询所属的 MC 百科条目，返回首条搜索结果的名称、链接与简介。<DocHint label="结果范围" kind="limit" text="仅返回首条匹配结果。" />
+按物品、方块或实体的 ID 或准确名称查询所属的 MC 百科条目，返回首条搜索结果的名称、链接与简介。<DocHint label="结果范围" kind="limit" text="仅返回首条匹配结果。" />
 
 示例：
 

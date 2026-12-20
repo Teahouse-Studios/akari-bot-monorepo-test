@@ -80,7 +80,7 @@ order: 42
 
 <CommandUsage usage="petal clear [<user>]" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['petals clear']" />
 
-此命令用于将花瓣清零。省略用户参数时，清空发送者自身的花瓣。
+将指定用户的花瓣清零。省略用户参数时，清空发送者自身的花瓣。
 
 <ChatExample
   :messages="[
@@ -110,7 +110,7 @@ order: 42
 
 <CommandUsage usage="petal bud <passcode>" :params="['passcode=领取口令']" permission="public" :aliases="['petals bud']" />
 
-此命令用于通过口令领取红包，返回领取结果与获取的花瓣数量。
+通过口令领取红包，返回领取结果与获取的花瓣数量。
 
 <ChatExample
   :messages="[
@@ -129,7 +129,7 @@ order: 42
 
 <CommandUsage usage="petal bud info <id>" :params="['id=红包 ID']" permission="public" :aliases="['petals bud info']" />
 
-此命令用于查看红包的发送者、口令、总额、份数与领取记录。
+查看红包的发送者、口令、总额、份数与领取记录。
 
 <ChatExample
   :messages="[

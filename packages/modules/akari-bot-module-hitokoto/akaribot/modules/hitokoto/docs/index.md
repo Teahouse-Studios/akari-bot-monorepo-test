@@ -10,7 +10,7 @@
 
 <CommandUsage usage="hitokoto [<msg_type>]" :params="['msg_type=句子类型代码 a 至 l']" permission="public" :aliases="['htkt', 'yiyan']" />
 
-此命令用于获取单条句子。
+获取单条随机句子。
 
 说明：
 
