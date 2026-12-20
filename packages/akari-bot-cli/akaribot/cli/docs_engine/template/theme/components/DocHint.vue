@@ -73,6 +73,8 @@ const coords = ref<{ top: number; left: number }>({ top: 0, left: 0 });
 const dragOffsetY = ref(0);
 const isDragging = ref(false);
 
+const rootEl = ref<HTMLElement | null>(null);
+const alignEnd = ref(false);
 const triggerEl = ref<HTMLButtonElement | null>(null);
 const panelEl = ref<HTMLElement | null>(null);
 
@@ -359,8 +361,57 @@ function closePopover(restoreFocus = false): void {
   }
 }
 
+function updateExpandDirection(): void {
+  if (typeof window === "undefined" || isMobile.value) {
+    alignEnd.value = false;
+    return;
+  }
+  if (isOpen.value) {
+    return;
+  }
+  const root = rootEl.value;
+  if (!root) {
+    return;
+  }
+  const rootRect = root.getBoundingClientRect();
+  const expandInner = triggerEl.value?.querySelector<HTMLElement>(".doc-hint__expand-inner");
+  const extraWidth = expandInner ? expandInner.scrollWidth : 0;
+  const estimatedExtra =
+    extraWidth > 0 ? extraWidth : Math.max(48, resolvedLabel.value.length * 14 + 22);
+  const expandedWidth = rootRect.width + estimatedExtra;
+
+  let boundLeft = VIEWPORT_MARGIN;
+  let boundRight = window.innerWidth - VIEWPORT_MARGIN;
+  let ancestor = root.parentElement;
+  while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
+    const overflowX = window.getComputedStyle(ancestor).overflowX;
+    if (
+      overflowX === "hidden" ||
+      overflowX === "clip" ||
+      overflowX === "auto" ||
+      overflowX === "scroll" ||
+      ancestor.matches(
+        ".akari-prose, .vp-doc, .chat-example, p, li, td, th, blockquote, dd, dt, h1, h2, h3, h4, h5, h6",
+      )
+    ) {
+      const rect = ancestor.getBoundingClientRect();
+      boundLeft = Math.max(boundLeft, rect.left + 4);
+      boundRight = Math.min(boundRight, rect.right - 4);
+    }
+    ancestor = ancestor.parentElement;
+  }
+
+  const isRtl = window.getComputedStyle(root).direction === "rtl";
+  const availableForward = isRtl ? rootRect.right - boundLeft : boundRight - rootRect.left;
+  const availableBackward = isRtl ? boundRight - rootRect.left : rootRect.right - boundLeft;
+  alignEnd.value = availableForward < expandedWidth && availableBackward > availableForward;
+}
+
 function onTriggerClick(): void {
   if (!isOpen.value) {
+    if (!isMobile.value) {
+      updateExpandDirection();
+    }
     openPopover(true);
     return;
   }
@@ -375,6 +426,7 @@ function onTriggerClick(): void {
 
 function onTriggerPointerEnter(event: PointerEvent): void {
   if (isMobile.value || event.pointerType !== "mouse") return;
+  updateExpandDirection();
   if (closeTimer !== null) {
     clearTimeout(closeTimer);
     closeTimer = null;
@@ -529,8 +581,12 @@ onBeforeUnmount(() => {
 
 <template>
   <span
+    ref="rootEl"
     class="doc-hint"
-    :class="[`doc-hint--${resolvedKind}`, { 'is-open': isOpen, 'is-pinned': isPinned }]"
+    :class="[
+      `doc-hint--${resolvedKind}`,
+      { 'is-open': isOpen, 'is-pinned': isPinned, 'is-align-end': alignEnd },
+    ]"
   >
     <button
       ref="triggerEl"
@@ -542,6 +598,7 @@ onBeforeUnmount(() => {
       :aria-describedby="isOpen ? panelId : undefined"
       :aria-label="triggerAriaLabel"
       @click="onTriggerClick"
+      @focus="updateExpandDirection"
       @pointerenter="onTriggerPointerEnter"
       @pointerleave="onTriggerPointerLeave"
     >

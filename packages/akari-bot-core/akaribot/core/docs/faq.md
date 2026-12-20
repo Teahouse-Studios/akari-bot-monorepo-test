@@ -32,13 +32,11 @@ akaribot docs serve
 
 ### 模块无响应
 
-模块生效需要同时满足 3 项状态，缺少任何一项都不会响应。发送命令后没有回复时，按表逐项核对即可定位原因：
+模块生效需要同时满足 3 项状态，缺少任何一项都不会响应。发送命令后没有回复时，按以下内容自查：
 
-| 状态 | 检查命令 | 修改命令 |
-| --- | --- | --- |
-| 已安装 | `akaribot module list` | `akaribot module add <包名>` |
-| 全局加载 | `akaribot module status` | `akaribot module load <模块名称>` |
-| 场景启用 | <CommandInline command="module list" /> | <CommandInline command="module enable <模块名称>" /> |
+- **是否确认模块已安装？** 运行 `akaribot module list` 查看安装列表，未安装时运行 `akaribot module add <包名>`。
+- **是否确认模块已全局加载？** 运行 `akaribot module status` 查看加载状态，未加载时运行 `akaribot module load <模块名称>`。
+- **是否确认模块已在当前场景启用？** 在会话中发送 <CommandInline command="module list" /> 查看启用状态，未启用时发送 <CommandInline command="module enable <模块名称>" />。
 
 说明：
 

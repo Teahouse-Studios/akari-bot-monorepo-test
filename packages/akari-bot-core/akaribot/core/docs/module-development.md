@@ -155,11 +155,11 @@ async def test_greet_default(tester: Tester):
   ]"
 />
 
-若发送 <CommandInline command="greet" /> 后没有回复，按下面 3 项逐一确认即可：
+若发送 <CommandInline command="greet" /> 后没有回复，按以下内容自查：
 
-- **确认已安装**：在 TUI“模块”页按 `/` 键搜索 `greet`，核对安装与加载状态。
-- **确认已启用**：在会话中发送 <CommandInline command="module list" /> 查看当前场景是否已启用。
-- **确认已重载**：修改代码或文案后执行 <CommandInline command="module reload greet" /> 或重启实例。
+- **是否确认模块已安装？** 在 TUI“模块”页按 `/` 键搜索 `greet`，核对安装与加载状态。
+- **是否确认模块已启用？** 在会话中发送 <CommandInline command="module list" /> 查看当前场景的启用状态。
+- **是否确认模块已重载？** 修改代码或文案后，需要执行 <CommandInline command="module reload greet" /> 或重启实例。
 
 ## 第二步：扩展命令语法
 
