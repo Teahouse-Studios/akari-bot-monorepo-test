@@ -1,6 +1,6 @@
 # minecraft-news
 
-此模块用于定时推送 Minecraft 官网新闻与 Minecraft Feedback 更新记录。该包提供 `minecraft-news` 与 `feedback-news` 2 个推送模块。
+定时推送 Minecraft 官网新闻与 Minecraft Feedback 更新记录，包含 `minecraft-news` 与 `feedback-news` 2 个推送模块。
 
 ## 推送
 

@@ -7,7 +7,7 @@ tab_label: 基础
 
 # WebRender
 
-本文介绍 WebRender 的运行模式选型、启用方式与模块调用接口。
+按宿主机环境选好渲染模式后，即可通过 `web_render` 在模块中截取网页或页面元素。
 
 WebRender 通过 `akari-bot-webrender` 客户端将 HTML、网页或页面元素渲染为图片，常用于帮助菜单、Wiki 信息框、图片表格与网页截图。
 

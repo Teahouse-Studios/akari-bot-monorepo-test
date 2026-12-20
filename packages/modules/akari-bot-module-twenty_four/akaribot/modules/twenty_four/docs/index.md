@@ -1,6 +1,6 @@
 # twenty-four
 
-此模块用于运行二十四点算术游戏，并支持算式求解。对局中机器人会随机生成 4 个取值范围为 1 到 13 的整数，你需要通过加、减、乘、除与括号使计算结果为 24。
+运行二十四点算术游戏并支持算式求解。对局中机器人会随机生成 4 个取值范围为 1 到 13 的整数，你需要通过加、减、乘、除与括号使计算结果为 24。
 
 你也可以指定 4 个整数，由机器人列出全部解，或在无解时返回提示。
 
@@ -10,7 +10,7 @@
 
 <CommandUsage usage="twenty-four" permission="public" :aliases="['twenty_four', 'twentyfour', '24']" />
 
-此命令用于开始新游戏，随机生成 4 个取值范围为 1 到 13 的整数并等待作答。<DocHint label="对局限制" kind="limit" text="当前会话已有运行中的对局时提示先结束对局。\n对局按会话隔离，1 小时后过期，服务重启会中断当前对局。" />
+开始新游戏，随机生成 4 个取值范围为 1 到 13 的整数并等待作答。<DocHint label="对局限制" kind="limit" text="当前会话已有运行中的对局时提示先结束对局。\n对局按会话隔离，1 小时后过期，服务重启会中断当前对局。" />
 
 示例：
 
@@ -44,7 +44,7 @@
 
 <CommandUsage usage="twenty-four stop" permission="public" :aliases="['twenty_four stop', 'twentyfour stop', '24 stop']" />
 
-此命令用于结束当前对局。当前会话无运行中的对局时，机器人会返回停止失败的提示。
+结束当前会话中运行中的对局，实在算不出来时可以体面离场。当前会话无运行中的对局时，机器人会返回停止失败的提示。
 
 示例：
 
@@ -59,7 +59,7 @@
 
 <CommandUsage usage="twenty-four solve <num1> <num2> <num3> <num4>" :params="['num1=第一个数，取值 1 到 13', 'num2=第二个数，取值 1 到 13', 'num3=第三个数，取值 1 到 13', 'num4=第四个数，取值 1 到 13']" permission="public" :aliases="['twenty_four solve', 'twentyfour solve', '24 solve']" />
 
-此命令用于列出指定 4 个整数（取值范围为 1 到 13）的全部解。<DocHint label="花瓣费用" kind="limit" text="实例启用花瓣系统时，非超级用户执行会扣除 4 花瓣，余额不足时终止。" /><DocHint label="对局冲突" kind="limit" text="存在运行中的对局时拒绝执行并提示先结束对局。" />
+列出指定 4 个整数（取值范围为 1 到 13）的全部解。<DocHint label="花瓣费用" kind="limit" text="实例启用花瓣系统时，非超级用户执行会扣除 4 花瓣，余额不足时终止。" /><DocHint label="对局冲突" kind="limit" text="存在运行中的对局时拒绝执行并提示先结束对局。" />
 
 示例：
 

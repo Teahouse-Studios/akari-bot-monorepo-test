@@ -1,6 +1,6 @@
 # langconv
 
-此模块用于在简体中文、繁体中文（香港）与繁体中文（台湾）之间转换文本。
+在简体中文、繁体中文（香港）与繁体中文（台湾）之间转换文本。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="langconv <language> <content>" :params="['language=目标语言，如 zh-tw', 'content=待转换文本']" permission="public" :aliases="['lc']" />
 
-此命令用于将文本转换为指定的目标语言，转换结果直接作为消息正文返回。<DocHint label="语言代码格式" kind="rule" text="支持 `zh-cn`、`zh-hk`、`zh-tw`，省略 `zh-` 时自动补全。\n后缀不区分大小写，`zh` 必须小写，分隔符可为 `-` 或 `_`。" />
+将文本转换为指定的目标语言，转换结果直接作为消息正文返回。<DocHint label="语言代码格式" kind="rule" text="支持 `zh-cn`、`zh-hk`、`zh-tw`，省略 `zh-` 时自动补全。\n后缀不区分大小写，`zh` 必须小写，分隔符可为 `-` 或 `_`。" />
 
 示例：
 

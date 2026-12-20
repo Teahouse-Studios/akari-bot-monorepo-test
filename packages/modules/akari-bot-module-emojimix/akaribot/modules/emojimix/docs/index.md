@@ -1,6 +1,6 @@
 # emojimix
 
-此模块用于将 2 个 Emoji 合成为一张 Emoji Kitchen 图片，支持随机组合，也可以查询支持的 Emoji 列表。
+将 2 个 Emoji 合成为一张 Emoji Kitchen 图片，支持随机组合与查询支持的 Emoji 列表。
 
 ## 命令
 

@@ -1,6 +1,6 @@
 # Matrix 适配器
 
-Matrix 适配器以机器人账号登录 Matrix 主服务器（Homeserver），通过客户端同步协议收发房间消息。
+Matrix 适配器使用机器人账号登录 Matrix 主服务器（Homeserver），通过客户端同步协议收发房间消息。
 
 ## 平台概述
 

@@ -1,6 +1,6 @@
 # oba
 
-此模块可以查询 OpenBMCLAPI 的实时仪表盘、节点排行榜与赞助商信息，也可以按名称搜索节点。数据来自公开接口。
+查询 OpenBMCLAPI 的实时仪表盘、节点排行榜与赞助商信息，也可按名称搜索节点。数据来自公开接口。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="oba status" permission="public" />
 
-此命令用于获取 OpenBMCLAPI 实时仪表盘数据与最新版本。
+获取 OpenBMCLAPI 实时仪表盘数据与最新版本。
 
 示例：
 
@@ -41,7 +41,7 @@
 
 <CommandUsage usage="oba node [<rank>]" :params="['rank=节点排名，从 1 开始']" permission="public" />
 
-此命令用于获取指定排名节点的状态，省略排名时默认查询第 1 名。
+获取指定排名节点的状态，省略排名时默认查询第 1 名。
 
 示例：
 
@@ -82,7 +82,7 @@
 
 <CommandUsage usage="oba top [<rank>]" :params="['rank=起始排名，从 1 开始']" permission="public" />
 
-此命令用于从指定排名开始列出最多 10 个节点。<DocHint label="排名处理" kind="rule" text="省略排名时从第 1 名开始，排名小于 1 时按第 1 名处理。" />
+从指定排名开始列出最多 10 个节点。<DocHint label="排名处理" kind="rule" text="省略排名时从第 1 名开始，排名小于 1 时按第 1 名处理。" />
 
 示例：
 
@@ -138,7 +138,7 @@
 
 <CommandUsage usage="oba search <keyword>" :params="['keyword=节点或赞助商名称关键词']" permission="public" />
 
-此命令用于按节点名称或赞助商名称搜索节点，以不区分大小写的正则表达式匹配关键词。<DocHint label="结果上限" kind="limit" text="展示格式与 `oba top` 一致，名次沿用完整排行榜位置。\n匹配结果超过 10 条时仅保留前 10 条并附带折叠提示。" />
+按节点名称或赞助商名称搜索节点，以不区分大小写的正则表达式匹配关键词。<DocHint label="结果上限" kind="limit" text="展示格式与 `oba top` 一致，名次沿用完整排行榜位置。\n匹配结果超过 10 条时仅保留前 10 条并附带折叠提示。" />
 
 示例：
 
@@ -171,7 +171,7 @@
 
 <CommandUsage usage="oba sponsor" permission="public" />
 
-此命令用于获取随机节点赞助商，发送赞助商名称、网站与横幅图片。
+获取随机节点赞助商，发送赞助商名称、网站与横幅图片。
 
 示例：
 

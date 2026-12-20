@@ -1,6 +1,6 @@
 # coin
 
-此模块可以抛掷 1 枚或多枚硬币。每次抛掷的结果为正面、反面或立起，各结果的出现概率由管理员配置。
+抛掷 1 枚或多枚硬币，结果可能为正面、反面或立起，各结果概率由管理员配置。
 
 ## 命令
 
@@ -15,7 +15,7 @@
 <ChatExample
   :messages="[
     { role: 'user', text: '~coin' },
-    { role: 'bot', parts: [{ key: 'coin.message.single.prompt' }, { key: 'coin.message.single.head' }], hint: { label: '单枚结果', kind: 'detail', text: '仅抛掷 1 枚时，直接返回该枚硬币的结果。' } },
+    { role: 'bot', parts: [{ key: 'coin.message.single.prompt' }, { key: 'coin.message.single.head' }], hint: { label: '单枚结果', kind: 'detail', text: '仅抛掷 1 枚时直接返回结果。极小概率会出现硬币立起，遇到时建议自行决定。' } },
     { role: 'user', text: '~coin 3' },
     {
       role: 'bot',

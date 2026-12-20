@@ -1,6 +1,6 @@
 # chemical-code
 
-此模块用于生成化合物结构图供玩家猜测分子式。经典模式下玩家答错时，机器人按元素组成提供提示。玩家答对后，机器人按对局模式发放花瓣。
+生成化合物结构图供玩家猜测分子式。经典模式下答错时会按元素组成提供提示，答对后按对局模式发放花瓣。
 
 ## 命令
 
@@ -32,7 +32,7 @@
 
 <CommandUsage usage="chemical-code captcha" permission="public" :aliases="['cca', 'chemical_captcha', 'chemicalcaptcha', 'ccaptcha']" />
 
-此命令用于以验证码模式随机出题。 <DocHint label="模式规则" kind="rule" text="该模式仅接受 1 次作答。\n玩家答对可获得 2 个花瓣，答错时机器人直接结束对局并公布答案。" />
+此命令用于以验证码模式随机出题。 <DocHint label="模式规则" kind="rule" text="该模式仅接受 1 次作答，答对奖励 2 个花瓣，答错立即公布答案，未复习有机化学时请谨慎挑战。" />
 
 示例：
 

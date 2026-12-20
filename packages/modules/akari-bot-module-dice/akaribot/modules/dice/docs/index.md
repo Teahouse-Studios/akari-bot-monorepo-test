@@ -1,6 +1,10 @@
 # dice
 
-此模块用于按照表达式投掷骰子，并可按目标值（DC）判定成功或失败。支持的骰子类型包括标准骰、奖励骰与惩罚骰、FATE 骰（Fudge 骰），以及 World of Darkness 与 Double Cross 骰池。
+> “上帝不掷骰子。”——阿尔伯特·爱因斯坦
+>
+> 不过机器人会。所有掷骰结果均由随机数生成器计算得出，连续大失败时请勿迁怒机器人。
+
+按表达式投掷骰子，并可按目标值（DC）判定成功或失败。支持标准骰、奖励骰、惩罚骰、FATE 骰（Fudge 骰），以及 World of Darkness 与 Double Cross 骰池。
 
 ## 命令
 
@@ -8,7 +12,7 @@
 
 <CommandUsage :usage="['dice', 'dice <dices> [<dc>]']" :params="['dices=骰子投掷表达式', 'dc=判定成功的目标值']" permission="public" :aliases="['rd', 'roll']" />
 
-此命令用于按表达式投掷骰子，并可按目标值 `<dc>` 判定成功或失败。<DocHint label="无参数默认骰" kind="detail" text="未提供参数时投掷 1 枚当前会话的默认骰子。\n使用前需要先由管理员执行 `dice set` 设置默认面数。" /> 完整语法与输出标记参见[表达式详解](expressions.md)。
+按表达式投掷骰子，并可按目标值 `<dc>` 判定成功或失败。<DocHint label="无参数默认骰" kind="detail" text="未提供参数时投掷 1 枚当前会话的默认骰子。\n使用前需要先由管理员执行 `dice set` 设置默认面数。" /> 完整语法与输出标记参见[表达式详解](expressions.md)。
 
 支持的表达式类型如下：
 
@@ -48,7 +52,7 @@
 
 <CommandUsage usage="dice set <sides>" :params="['sides=会话默认骰子的面数']" permission="admin" :aliases="['rd set', 'roll set']" />
 
-此命令用于设置当前会话的默认骰子面数。<DocHint label="取值规则" kind="rule" text="大于 1 的整数会保存为默认面数，传入 `0` 会清除设置，其他数值会返回面数无效的提示。" />
+设置当前会话的默认骰子面数。<DocHint label="取值规则" kind="rule" text="大于 1 的整数会保存为默认面数，传入 `0` 会清除设置，其他数值会返回面数无效的提示。" />
 
 示例：
 
@@ -66,7 +70,7 @@
 
 <CommandUsage usage="dice rule (forward|reverse)" :params="['forward|reverse=DC 判定方向，forward 为正向，reverse 为反向']" permission="admin" :aliases="['rd rule', 'roll rule']" />
 
-此命令用于切换当前会话的 DC 判定方向。<DocHint label="默认规则" kind="detail" text="默认规则为 `forward`，投掷结果大于或等于 DC 判定为成功。" />
+切换当前会话的 DC 判定方向。<DocHint label="默认规则" kind="detail" text="默认规则为 `forward`，投掷结果大于或等于 DC 判定为成功。" />
 
 示例：
 

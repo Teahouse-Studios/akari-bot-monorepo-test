@@ -1,6 +1,6 @@
 # tweet
 
-此模块可以根据推文 ID 或消息中的推文链接获取推文内容，渲染为摘要图片并附带原推文链接。
+根据推文 ID 或消息中的推文链接获取推文内容，渲染为摘要图片并附带原推文链接。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="tweet <tweet>" :params="['tweet=推文 ID，纯数字']" permission="public" :aliases="['x']" />
 
-此命令用于根据纯数字推文 ID 发送摘要图片，并在随后附带原推文链接。<DocHint label="链接自动识别" kind="tip" text="自动识别 `twitter.com` 与 `x.com` 的 `/<用户>/status/<推文 ID>` 链接，跳过“正在输入”状态。" />
+根据纯数字推文 ID 发送摘要图片，并在随后附带原推文链接。<DocHint label="链接自动识别" kind="tip" text="自动识别 `twitter.com` 与 `x.com` 的 `/<用户>/status/<推文 ID>` 链接，跳过“正在输入”状态。" />
 
 示例：
 

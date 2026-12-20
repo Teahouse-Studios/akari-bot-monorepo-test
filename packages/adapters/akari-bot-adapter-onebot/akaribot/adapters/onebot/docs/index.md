@@ -1,6 +1,6 @@
 # OneBot 适配器
 
-OneBot 适配器通过 OneBot 反向 WebSocket 接入 QQ，处理群聊、私聊、请求和通知事件。
+通过 OneBot 适配器，机器人可以借助反向 WebSocket 接入 QQ，处理群聊、私聊、好友请求与群内通知事件。
 
 ## 平台概述
 

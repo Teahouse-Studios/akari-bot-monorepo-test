@@ -1,6 +1,6 @@
 # 3dsdb
 
-此模块可以在 Nintendo 3DS 应用清单中按名称或 Title ID 搜索应用信息，返回应用名称、应用唯一标识（UID）、Title ID、版本、大小、产品编号与发行商信息。
+在 Nintendo 3DS 应用清单中按名称或 Title ID 搜索应用信息，返回应用名称、应用唯一标识（UID）、Title ID、版本、大小、产品编号与发行商信息。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="3dsdb <keywords>" :params="['keywords=应用名称或 Title ID']" permission="public" />
 
-此命令用于在 3DS 应用清单中按关键词搜索应用信息，匹配的条目按原始字段逐行展示。<DocHint label="匹配规则" kind="rule" text="关键词全部为数字时按 `TitleID` 匹配子串，包含非数字字符时按应用名称匹配子串（不区分大小写）。\n清单覆盖日版、台版、韩版、美版与欧版。" /><DocHint label="输出字段" kind="detail" text="按原始值展示 `Name`、`UID`、`TitleID`、`Version`、`Size`、`Product Code`、`Publisher`。" />
+在 3DS 应用清单中按关键词搜索应用信息，匹配的条目按原始字段逐行展示。<DocHint label="匹配规则" kind="rule" text="关键词全部为数字时按 `TitleID` 匹配子串，包含非数字字符时按应用名称匹配子串（不区分大小写）。\n清单覆盖日版、台版、韩版、美版与欧版。" /><DocHint label="输出字段" kind="detail" text="按原始值展示 `Name`、`UID`、`TitleID`、`Version`、`Size`、`Product Code`、`Publisher`。" />
 
 示例：
 

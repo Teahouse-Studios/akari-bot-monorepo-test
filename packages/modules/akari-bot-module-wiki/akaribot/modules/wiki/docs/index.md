@@ -9,7 +9,7 @@ hero:
 
 # wiki
 
-此模块用于查询 MediaWiki 页面、模板与魔术字，并支持站点审核、日志监控与周报订阅。<DocHint label="默认站点范围" kind="detail" text="`wiki`、`ab`、`rc`、`newbie` 与 `user` 默认查询当前会话绑定的站点。\n`wiki-audit` 与 `wiki-bot` 支持直接指定目标 Wiki 地址。" />
+查询 MediaWiki 页面、模板与魔术字，并支持站点审核、日志监控与周报订阅。<DocHint label="默认站点范围" kind="detail" text="`wiki`、`ab`、`rc`、`newbie` 与 `user` 默认查询当前会话绑定的站点。\n`wiki-audit` 与 `wiki-bot` 支持直接指定目标 Wiki 地址。" />
 
 - **页面查询**：使用 [`wiki`](#wiki-1) 查询页面、模板、魔术字与跨站条目。
 - **行内触发**：启用 [`wiki-inline`](#wiki-inline) 后，在消息中直接输入 `[[标题]]` 即可查询。

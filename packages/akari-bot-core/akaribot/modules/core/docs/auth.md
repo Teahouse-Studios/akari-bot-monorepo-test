@@ -4,7 +4,7 @@ order: 13
 
 # auth
 
-此模块用于将指定模块的超级用户权限授予其他用户，模块级权限为超级用户。<DocHint kind="rule" label="生效范围" text="授权仅对声明了 `required_superuser` 的模块生效。" />
+将指定模块的超级用户权限授予其他用户，命令仅限超级用户执行。<DocHint kind="rule" label="生效范围" text="授权仅对声明了 `required_superuser` 的模块生效。" />
 
 ## 权限转授
 

@@ -74,6 +74,10 @@ async def bind(union_id: str, username: str) -> bool:
 
 ## 数据库迁移
 
+> “人不能两次踏进同一条河流。”——赫拉克利特
+>
+> 数据表结构会随版本演进，但生产数据不会自动回滚。编写与执行迁移脚本前，请先完成数据库备份。
+
 成员包将迁移脚本存放于 `migrations/` 目录（或 `manifest.toml` 的 `migrations` 字段指定路径），每个脚本对应一条迁移记录（revision）。
 
 示例：

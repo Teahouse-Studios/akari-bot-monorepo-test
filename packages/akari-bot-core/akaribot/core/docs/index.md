@@ -5,7 +5,7 @@ order: 0
 
 # 核心运行时
 
-本文介绍 AkariBot 核心运行时的阅读路径、文档结构与整体定位。
+本页汇总 AkariBot 核心运行时的阅读路径、文档地图与包级定位，帮助你按目标找到对应文档。
 
 `akaribot.core` 是 AkariBot 的核心运行时框架，由 `akari-bot-core` 包提供。
 

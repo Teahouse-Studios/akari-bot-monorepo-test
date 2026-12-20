@@ -1,6 +1,6 @@
 # mojang-status
 
-此模块用于查询 Minecraft 玩家信息、正版验证与 Mojang 服务 3 项接口的在线状态。
+查询 Minecraft 玩家信息、正版验证与 Mojang 服务 3 项接口的在线状态。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mojang-status" permission="public" :aliases="['mojang_status', 'mcstatus', 'mjs', 'mjsb']" />
 
-此命令按固定顺序输出以下 3 项服务的在线状态：
+按固定顺序输出以下 3 项服务的在线状态：
 
 - 玩家信息
 - 正版验证

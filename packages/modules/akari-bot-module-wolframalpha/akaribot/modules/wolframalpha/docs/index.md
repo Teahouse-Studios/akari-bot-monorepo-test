@@ -1,6 +1,6 @@
 # wolframalpha
 
-此模块用于将问题或公式提交至 WolframAlpha，以结果图片或简短文本返回解答。返回结果采用公制单位。
+将问题或公式提交至 WolframAlpha，以结果图片或简短文本返回解答。返回结果采用公制单位。
 
 ## 命令
 
@@ -8,13 +8,13 @@
 
 <CommandUsage usage="wolframalpha <query>" :params="['query=要检索的问题或公式']" permission="public" :aliases="['wolfram', 'wa']" />
 
-此命令用于将问题或公式提交至 WolframAlpha，以结果图片形式返回解答。<DocHint label="敏感拦截" kind="limit" text="查询涉及 IP 地址、地理位置或身份等敏感内容时直接拦截并返回彩蛋回复。" />
+将问题或公式提交至 WolframAlpha，以结果图片形式返回解答。<DocHint label="敏感拦截" kind="limit" text="查询涉及 IP 地址、地理位置或身份等敏感内容时直接拦截并返回彩蛋回复。" />
 
 ### `wolframalpha ask`
 
 <CommandUsage usage="wolframalpha ask <question>" :params="['question=需要以简短文本回答的问题']" permission="public" :aliases="['wolfram ask', 'wa ask']" />
 
-此命令用于将问题提交至 WolframAlpha，以简短文本形式返回解答。<DocHint label="异常处理" kind="detail"><CommandInline command="wolframalpha" /> 与此命令共用敏感查询拦截与无法理解问题时的提示逻辑。</DocHint>
+将问题提交至 WolframAlpha，以简短文本形式返回解答。<DocHint label="异常处理" kind="detail"><CommandInline command="wolframalpha" /> 与此命令共用敏感查询拦截与无法理解问题时的提示逻辑。</DocHint>
 
 示例：
 

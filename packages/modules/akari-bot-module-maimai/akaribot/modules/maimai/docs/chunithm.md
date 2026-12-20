@@ -6,7 +6,7 @@ description: CHUNITHM 的命令、数据源与相对舞萌 DX 的差异。
 
 # CHUNITHM
 
-此模块用于查询 CHUNITHM 的曲目资料、谱面详情与 B30 成绩。除 <CommandInline command="chunithm update" /> 外，所有命令对所有用户开放。
+查询 CHUNITHM 的曲目资料、谱面详情与 B30 成绩。除 <CommandInline command="chunithm update" /> 外，所有命令对所有用户开放。
 
 <NoticeBox type="info">
 

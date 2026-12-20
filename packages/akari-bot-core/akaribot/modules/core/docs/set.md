@@ -4,7 +4,7 @@ order: 16
 
 # set
 
-此模块可以直接修改目标场景或用户的数据，模块级权限为超级用户。<DocHint kind="rule" label="前缀要求" text="参数中的 ID 必须包含平台前缀。" /><DocHint kind="detail" label="自动建档" text="目标场景不存在时，机器人会先请求确认再创建记录。" />
+直接修改指定场景或用户的数据，命令仅限超级用户执行。<DocHint kind="rule" label="前缀要求" text="参数中的 ID 必须包含平台前缀。" /><DocHint kind="detail" label="自动建档" text="目标场景不存在时，机器人会先请求确认再创建记录。" />
 
 ## 场景模块管理
 

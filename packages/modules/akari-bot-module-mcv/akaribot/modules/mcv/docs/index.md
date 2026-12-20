@@ -1,6 +1,6 @@
 # mcv
 
-此模块可以查询 Minecraft：Java 版在启动器中的最新正式版与最新快照，以及基岩版在 Google Play 商店与 Microsoft Store 中的最新正式版。
+查询 Minecraft：Java 版在启动器中的最新正式版与最新快照，以及基岩版在 Google Play 商店与 Microsoft Store 中的最新正式版。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mcv" permission="public" />
 
-此命令用于查询 Java 版在启动器中的最新正式版、最新快照及两者的发布时间。
+查询 Java 版在启动器中的最新正式版、最新快照及两者的发布时间。
 
 示例：
 

@@ -7,7 +7,7 @@ tab_label: 基础
 
 # 适配器开发
 
-本文介绍平台适配器的包结构、平台身份、能力声明、`ContextManager` 实现与入口注册。阅读前建议先通过[架构](architecture.md)了解平台进程与 Server 之间的消息收发流程。
+接入新聊天平台仅需声明包结构、平台身份与能力，再实现 `ContextManager` 并绑定入口事件。阅读前建议先通过[架构](architecture.md)了解平台进程与 Server 之间的消息收发流程。
 
 适配器负责连接第三方聊天平台与 `core`。
 

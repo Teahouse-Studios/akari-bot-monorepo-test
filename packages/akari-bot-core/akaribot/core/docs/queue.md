@@ -7,7 +7,7 @@ tab_label: 基础
 
 # JobQueue
 
-本文介绍 JobQueue 的常用通信接口与传输后端选型。阅读前建议先通过[架构](architecture.md)了解平台进程与 Server 的多进程关系。
+跨进程通信通过 JobQueue 完成，本页覆盖常用 RPC 接口、广播信号与传输后端选型。阅读前建议先通过[架构](architecture.md)了解平台进程与 Server 的多进程关系。
 
 不同角色对本页的关注点如下：
 

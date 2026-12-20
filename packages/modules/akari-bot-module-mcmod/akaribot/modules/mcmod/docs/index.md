@@ -1,6 +1,6 @@
 # mcmod
 
-此模块用于查询 MC 百科（mcmod.cn）的 Mod 条目，返回首条搜索结果的名称、链接与简介。
+查询 MC 百科（mcmod.cn）的 Mod 条目，返回首条搜索结果的名称、链接与简介。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mcmod <mod_name>" :params="['mod_name=Mod 名称或无歧义缩写']" permission="public" />
 
-此命令用于按 Mod 名称或无歧义缩写查询 MC 百科条目，返回首条搜索结果的名称、链接与简介。<DocHint label="结果范围" kind="limit" text="仅返回首条匹配结果。" />
+按 Mod 名称或无歧义缩写查询 MC 百科条目，返回首条搜索结果的名称、链接与简介。<DocHint label="结果范围" kind="limit" text="仅返回首条匹配结果。" />
 
 示例：
 

@@ -1,6 +1,6 @@
 # ncmusic
 
-此模块用于搜索网易云音乐歌曲并查询歌曲详情。在支持的平台中，机器人还可以直接发送音乐卡片。
+搜索网易云音乐歌曲并查询歌曲详情。在支持的平台中，机器人还可以直接发送音乐卡片。
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage usage="ncmusic search <keyword> [--legacy]" :params="['keyword=搜索关键词']" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于搜索网易云音乐歌曲并引导选择详情，最多返回前 10 首匹配结果。<DocHint label="展示模式" kind="detail" text="支持图片且未加 `--legacy` 时输出表格图片。\n指定 `--legacy`、不支持图片或渲染失败时改用文本列表。" /><DocHint label="交互分支" kind="rule" text="仅 1 首结果时询问是否查看详情，多首结果时等待回复编号。\n超过 10 首时附带折叠提示。\n无匹配结果时返回未找到结果的提示。" />
+搜索网易云音乐歌曲并引导选择详情，最多返回前 10 首匹配结果。<DocHint label="展示模式" kind="detail" text="支持图片且未加 `--legacy` 时输出表格图片。\n指定 `--legacy`、不支持图片或渲染失败时改用文本列表。" /><DocHint label="交互分支" kind="rule" text="仅 1 首结果时询问是否查看详情，多首结果时等待回复编号。\n超过 10 首时附带折叠提示。\n无匹配结果时返回未找到结果的提示。" />
 
 示例：
 
@@ -56,13 +56,13 @@
 
 <CommandUsage usage="ncmusic <sid>" :params="['sid=网易云音乐歌曲 ID']" permission="public" platforms="QQ 群聊 / QQ 私聊" />
 
-此命令用于按歌曲 ID 获取音乐，仅在 QQ 群聊与 QQ 私聊中可用。<DocHint label="卡片开关" kind="detail">未启用音乐卡片时返回与 <CommandInline command="ncmusic info" /> 一致的歌曲详情，已启用时直接发送音乐卡片。</DocHint>
+按歌曲 ID 获取音乐，仅在 QQ 群聊与 QQ 私聊中可用。<DocHint label="卡片开关" kind="detail">未启用音乐卡片时返回与 <CommandInline command="ncmusic info" /> 一致的歌曲详情，已启用时直接发送音乐卡片。</DocHint>
 
 ### `ncmusic info <sid>`
 
 <CommandUsage usage="ncmusic info <sid>" :params="['sid=网易云音乐歌曲 ID']" permission="public" />
 
-此命令用于查询歌曲详细信息，返回封面图片、歌曲链接、歌曲名称、歌曲 ID、歌手、专辑名称与专辑 ID。
+查询歌曲详细信息，返回封面图片、歌曲链接、歌曲名称、歌曲 ID、歌手、专辑名称与专辑 ID。
 
 示例：
 

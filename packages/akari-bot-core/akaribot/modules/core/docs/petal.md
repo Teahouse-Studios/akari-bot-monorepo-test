@@ -4,7 +4,7 @@ order: 42
 
 # petal
 
-此模块用于管理跨平台积分“花瓣”的查询、每日签到、转账与红包发放。<DocHint kind="limit" label="加载条件" text="仅在 `enable_petal` 为 `true` 时加载。" />
+查询跨平台积分“花瓣”，支持每日签到、转账与红包发放。<DocHint kind="limit" label="加载条件" text="仅在 `enable_petal` 为 `true` 时加载。" />
 
 ## 余额查询
 

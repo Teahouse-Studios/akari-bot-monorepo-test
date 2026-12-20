@@ -1,6 +1,6 @@
 # Telegram 适配器
 
-Telegram 适配器以机器人身份接入 Telegram 私聊、群组、超级群组与频道。
+通过 Telegram 适配器，机器人可以接入 Telegram 的私聊、群组、超级群组与频道。
 
 ## 平台概述
 
