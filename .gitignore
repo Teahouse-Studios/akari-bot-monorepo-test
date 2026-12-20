@@ -154,3 +154,4 @@ registry.json
 /.dsh-tmp
 /generated-images
 /node_modules
+/.gemini-task

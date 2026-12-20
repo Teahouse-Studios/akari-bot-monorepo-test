@@ -6,7 +6,7 @@
 
 该库接收 HTML 字符串并输出 Markdown 风格的纯文本，仅依赖 Python 标准库，可完全离线运行。
 
-以下为基本调用示例：
+基本调用示例：
 
 ```python
 from html2text import HTML2Text, html2text
@@ -26,7 +26,7 @@ text = parser.handle("<p><a href=\"https://example.com\">链接</a></p>")
 
 ## 命令行调用
 
-以下为命令行调用示例：
+命令行调用示例：
 
 ```sh
 python -m html2text page.html

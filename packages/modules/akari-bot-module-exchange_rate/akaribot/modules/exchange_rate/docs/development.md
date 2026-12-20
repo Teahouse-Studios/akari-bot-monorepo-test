@@ -8,7 +8,7 @@ title: 安装与开发
 
 ## 安装
 
-以下为安装此模块的命令：
+使用以下命令安装此模块：
 
 ```bash
 akaribot module add akari-bot-module-exchange_rate

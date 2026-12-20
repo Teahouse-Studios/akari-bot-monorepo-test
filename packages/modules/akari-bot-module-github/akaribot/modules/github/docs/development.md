@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-github
 
 <ModuleConfig table="module_github_secret" />
 
-以下为该配置表包含的配置项：
+该配置表包含的配置项如下：
 
 <ModuleConfigFields table="module_github_secret" />
 

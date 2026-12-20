@@ -37,7 +37,7 @@ class MyModuleData(DBModel):
 说明：
 
 - 继承 `DBModel` 后，可直接调用 `get_by_target_id()` 与 `get_by_sender_id()` 按会话或 Union 查询记录。
-- 新增数据表必须在所属成员包 `manifest.toml` 的 `owned_tables` 中登记。 <DocHint label="自动发现" kind="detail">框架启动时自动收集各成员包的 `DBModel` 并注册至 `models` 应用，供数据清理与 <CommandInline command="database" /> 命令识别所属包及表结构。</DocHint>
+- 新增数据表必须在所属成员包 `manifest.toml` 的 `owned_tables` 中声明。 <DocHint label="自动发现" kind="detail">启动时自动注册各包 `DBModel` 至 `models`，供 <CommandInline command="database" /> 识别表归属。</DocHint>
 
 ## 进阶阅读
 

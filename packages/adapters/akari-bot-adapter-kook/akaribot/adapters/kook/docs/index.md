@@ -30,7 +30,7 @@ akaribot module add akari-bot-adapter-kook
 
 <ModuleConfigFields table="bot_kook_secret" />
 
-以下为启用适配器并设置机器人令牌的命令示例：
+启用适配器并设置机器人令牌的命令示例：
 
 ```sh
 akaribot config set enable true --table bot_kook

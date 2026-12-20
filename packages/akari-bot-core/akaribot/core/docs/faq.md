@@ -34,14 +34,14 @@ akaribot docs serve
 
 模块生效需要同时满足 3 项状态，缺少任何一项都不会响应。发送命令后没有回复时，按以下内容自查：
 
-- **是否确认模块已安装？** 运行 `akaribot module list` 查看安装列表，未安装时运行 `akaribot module add <包名>`。
-- **是否确认模块已全局加载？** 运行 `akaribot module status` 查看加载状态，未加载时运行 `akaribot module load <模块名称>`。
-- **是否确认模块已在当前场景启用？** 在会话中发送 <CommandInline command="module list" /> 查看启用状态，未启用时发送 <CommandInline command="module enable <模块名称>" />。
+- **确认模块已安装**：运行 `akaribot module list` 查看安装列表，未安装时运行 `akaribot module add <包名>`。
+- **确认模块已全局加载**：运行 `akaribot module status` 查看加载状态，未加载时运行 `akaribot module load <模块名称>`。
+- **确认模块已在当前场景启用**：在会话中发送 <CommandInline command="module list" /> 查看启用状态，未启用时发送 <CommandInline command="module enable <模块名称>" />。
 
 说明：
 
 - 声明 `base=True` 的基础模块始终启用，常规模块需要由场景管理员执行 <CommandInline command="module enable" />。 <DocHint label="特权模块" kind="rule">声明 `required_superuser` 的模块仅允许超级用户启用，<CommandInline command="module enable all" /> 会跳过此类模块。</DocHint>
-- 若模块已启用仍无响应，请核对平台能力与机器人权限。 <DocHint label="能力限制" kind="limit">`rss` 需要 `support_rss`，`regex`/`event` 需要 `read_all_messages`，缺少对应能力时执行 <CommandInline command="module enable" /> 会返回提示。</DocHint> <DocHint label="静默拒绝" kind="limit" text="机器人被禁止发言或发送者处于封禁状态时，模块会静默拒绝响应。" />
+- 若模块已启用仍无响应，请核对平台能力与机器人权限。 <DocHint label="能力限制" kind="limit">`rss` 依赖 `support_rss`，`regex`/`event` 依赖 `read_all_messages`，缺少能力时启用会返回提示。</DocHint> <DocHint label="静默拒绝" kind="limit" text="机器人被禁止发言或发送者处于封禁状态时，模块会静默拒绝响应。" />
 
 ### 提示权限不足
 

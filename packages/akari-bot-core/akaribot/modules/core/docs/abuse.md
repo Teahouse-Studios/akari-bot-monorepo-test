@@ -153,7 +153,7 @@ order: 15
 
 <CommandUsage usage="abuse unblock <target>" :params="['target=带 QQ|Group| 前缀的场景 ID']" permission="superuser" platforms="QQ" :aliases="['ae unblock']" />
 
-此命令仅在 QQ 平台可用，用于解除对指定场景的屏蔽。
+解除对指定 QQ 群聊场景的屏蔽。<DocHint kind="limit" label="限制" text="仅在 QQ 平台可用。" />
 
 <ChatExample
   scope="qq.group"

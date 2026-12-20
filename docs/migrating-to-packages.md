@@ -11,7 +11,7 @@
 | 获取更新 | `git pull` + `uv sync`（机器人内的 `~update`） | `akaribot module update --all`（机器人内的 `~update` 转由 CLI 执行） |
 | 模块 | 随仓库内置，全部可用 | 通过 `akaribot module add <名>` 按需安装，代码仅存在于实例虚拟环境（venv） |
 | 依赖 | 整个仓库统一声明 | 每个包各自声明，实例 venv 内统一解析 |
-| 配置与数据 | 仓库根目录下的 `config/`、`database/`、`data/` | 实例根目录下的同名目录，位置不变 |
+| 持久化目录 | 仓库根目录下的 `config/`、`database/`、`data/` | 实例根目录下的同名目录，位置不变 |
 | 多账号 | 每个平台 1 份配置 | 同一平台可通过 `akaribot adapter instance add <平台> <实例 ID>` 创建多个实例 |
 
 ## 自动迁移
@@ -24,7 +24,8 @@ akaribot migrate legacy <旧项目路径> --workspace-root <仓库路径>
 
 迁移过程会保持旧项目原样，执行流程与注意事项如下：
 
-- **校验与映射**：检查旧项目是否包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`，并按多对一规则映射模块包（例如 `wikilog`、`weekly`、`weekly_rss` 归入 `akari-bot-module-wiki`）。
+- **源目录校验**：检查旧项目是否包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`。
+- **模块包映射**：按多对一规则映射模块包（例如 `wikilog`、`weekly`、`weekly_rss` 归入 `akari-bot-module-wiki`）。
 - **生成默认实例**：创建新实例、迁移配置与数据、安装对应包、转换数据库版本号，并生成 `migration-report.md`。由于默认实例 ID 为空、`client_name` 不变，历史 `target_id` 前缀与场景数据无需改写。
 - **常用选项**：
   - `--dry-run`：试运行，仅输出迁移报告。
@@ -36,7 +37,8 @@ akaribot migrate legacy <旧项目路径> --workspace-root <仓库路径>
 
 - **SQLite 数据**：迁移程序会持有源目录的 `.bot.lock`，通过快照复制数据库与预写日志（WAL）并更新配置。缺少锁文件时需要先正常启动并停止 1 次（试运行除外），其他写入进程也必须停止。
 - **外部数据库**：MySQL 等外部数据库不支持自动复制，需要先导出至独立目标并按手动步骤迁移。
-- **目录与保护**：复制根目录 `data/`，历史 `assets/` 仅补充缺失项。未指定 `--force` 时保留已有配置与数据库，路径包含符号链接或存在绑定冲突时拒绝继续。
+- **目录复制**：复制根目录 `data/`，历史 `assets/` 仅补充缺失项。
+- **覆盖保护**：未指定 `--force` 时保留已有配置与数据库，路径包含符号链接或存在绑定冲突时拒绝继续。
 
 ## 手动迁移步骤
 

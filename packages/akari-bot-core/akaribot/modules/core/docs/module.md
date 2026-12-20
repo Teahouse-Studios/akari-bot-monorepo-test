@@ -102,7 +102,7 @@ order: 12
 
 <CommandUsage usage="module load <module>..." :params="['module=要加载的模块名，可给出多个']" permission="superuser" :aliases="['load']" />
 
-此命令加载已卸载的模块，对所有场景生效。
+加载已卸载的模块，对所有场景生效。
 
 <ChatExample
   :messages="[

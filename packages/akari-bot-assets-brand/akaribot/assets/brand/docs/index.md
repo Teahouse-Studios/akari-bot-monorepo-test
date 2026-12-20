@@ -74,7 +74,7 @@ TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出�
 
 ### 由品牌包提供
 
-品牌包在包内 `docs/config/global/docs.global.toml` 中声明 `brand = true`、各品牌插槽字段以及可选的像素预览运行时字段，字段值为相对包根目录的文件路径。以下为配置示例：
+品牌包在包内 `docs/config/global/docs.global.toml` 中声明 `brand = true`、各品牌插槽字段以及可选的像素预览运行时字段，字段值为相对包根目录的文件路径。配置示例：
 
 ```toml
 brand = true
@@ -94,7 +94,7 @@ pixel_worker = "pixel/review/pyodide-worker.js"
 
 ### 由实例覆盖
 
-实例可以在 `docs.toml` 的 `[site]` 中逐项覆盖插槽，相对路径按实例根目录解析。以下为覆盖配置示例：
+实例可以在 `docs.toml` 的 `[site]` 中逐项覆盖插槽，相对路径按实例根目录解析。覆盖配置示例：
 
 ```toml
 [site]
@@ -115,7 +115,7 @@ credits = "assets/credits.txt"
 
 ### 主题接口
 
-生成器将最终结果写入 `themeConfig.akari.brand`，自定义主题与页面组件可以直接读取该对象。以下为生成的对象结构示例：
+生成器将最终结果写入 `themeConfig.akari.brand`，自定义主题与页面组件可以直接读取该对象。生成的对象结构示例：
 
 ```json
 {
