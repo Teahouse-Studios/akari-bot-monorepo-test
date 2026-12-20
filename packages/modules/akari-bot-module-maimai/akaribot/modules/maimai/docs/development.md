@@ -34,7 +34,7 @@ akaribot module add akari-bot-module-maimai
 
 <ModuleConfigFields table="module_maimai_secret" />
 
-<DocHint label="落雪配置说明" kind="rule" text="未填写落雪的 `lxns_client_id` 时，落雪数据源不可用，CHUNITHM 的默认数据源为水鱼。\n开发者令牌 `lxns_developer_token` 用于按照好友码查询任意玩家的成绩。" />
+<DocHint label="落雪配置说明" kind="rule" text="未填写 `lxns_client_id` 时 CHUNITHM 回退至水鱼。\n好友码查询他人成绩需要配置 `lxns_developer_token`。" />
 
 ## 权限
 

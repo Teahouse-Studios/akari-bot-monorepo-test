@@ -86,7 +86,7 @@ report = await invalidate_cache.gather(PeerSelector.service("Server"), version=8
 配置要点：
 
 - **内置模式（`embedded`）**：通过 `jobqueue_websocket_mode` 启用，从 `jobqueue_websocket_url` 解析监听地址。 <DocHint label="监听限制" kind="limit" text="内置模式仅接受回环地址的 `ws` 连接。" />
-- **外部模式（`external`）**：连接独立部署的 Hub，必须使用 `wss` 并配置共享令牌。 <DocHint label="自动生成" kind="detail" text="`jobqueue_node_id` 与 `jobqueue_websocket_token` 为空时，系统会在 `pre-init` 阶段自动生成并写回配置文件。" />
+- **外部模式（`external`）**：连接独立部署的 Hub，必须使用 `wss` 并配置共享令牌。 <DocHint label="自动生成" kind="detail" text="节点 ID 与 WebSocket 令牌为空时，在 `pre-init` 阶段自动生成。" />
 
 ## 底层机制
 

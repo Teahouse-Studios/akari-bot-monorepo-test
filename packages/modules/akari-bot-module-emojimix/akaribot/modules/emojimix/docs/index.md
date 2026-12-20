@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['emojimix', 'emojimix <emoji1> [<emoji2>]']" :params="['emoji1=参与合成的第一个 Emoji', 'emoji2=可省略，参与合成的另一个 Emoji']" permission="public" />
 
-此命令用于将 2 个 Emoji 合成为一张图片，第一行为 `+` 连接的 2 个 Emoji，下方为合成后的图片。 <DocHint label="参数写法" kind="rule" text="省略参数时随机选取一对可合成的 Emoji，仅提供 1 个参数时随机选取能够与它合成的 Emoji。\n提供 2 个参数时可用空格分隔、连写为 `emoji1+emoji2` 或直接连续输入 2 个 Emoji。\n每个参数为单个 Emoji，支持多码位 Emoji（例如带有肤色修饰的 Emoji）。" />
+此命令用于将 2 个 Emoji 合成为一张图片，第一行为 `+` 连接的 2 个 Emoji，下方为合成后的图片。 <DocHint label="参数写法" kind="rule" text="省略参数随机组合，仅传 1 个时随机匹配可合成对象。\n传入 2 个时支持空格分隔、`+` 连接或连写，支持多码位 Emoji。" />
 
 示例：
 

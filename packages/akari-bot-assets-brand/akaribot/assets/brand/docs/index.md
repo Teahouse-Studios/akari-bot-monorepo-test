@@ -64,7 +64,7 @@ core 的 `find_brand_asset(name)` 按先资源包、后实例 `assets/` 目录�
 
 该包在 `pyproject.toml` 的 `[project.entry-points."akaribot.tui.slots"]` 中声明 `mascot` 入口，指向 `akaribot.assets.brand.tui_slot:create_mascot_slot`。元数据与动作响应配置保存在同目录的 `tui_slot.toml` 中。
 
-TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动与页面状态反应。 <DocHint label="入场演出" kind="detail" text="入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。" /> <DocHint label="画布规格" kind="detail" text="画布边长的取值范围为 25 到 100 像素，默认尺寸为 28 像素。\n像素渲染依赖可选安装的 Pillow，缺失时 `create_mascot_slot()` 返回 `None`，TUI 自动隐藏该装饰区域。" />
+TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动与页面状态反应。 <DocHint label="入场演出" kind="detail" text="入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。" /> <DocHint label="画布规格" kind="detail" text="边长 25–100 px（默认 28 px）。缺失 Pillow 时 TUI 自动隐藏装饰区域。" />
 
 ## 文档站点的品牌插槽
 
@@ -131,7 +131,7 @@ credits = "assets/credits.txt"
 }
 ```
 
-内置顶栏、侧边栏、页脚与首页通过 `useBrandAsset()` 读取插槽，外部组件直接读取 `themeConfig.akari.brand` 即可。 <DocHint label="兼容字段" kind="detail" text="兼容字段 `akari.appBar.logo`、`akari.appBar.logoDark` 与 `akari.chatAvatar` 分别映射自 `logo`、`logoDark` 与 `avatar`。" /> <DocHint label="明暗配色" kind="detail" text="切换明暗模式时，首页、顶栏、侧边栏与页脚会重新选择 `logo` 或 `logoDark`，主题配色也会从当前标志重新采样。" />
+内置顶栏、侧边栏、页脚与首页通过 `useBrandAsset()` 读取插槽，外部组件直接读取 `themeConfig.akari.brand` 即可。 <DocHint label="兼容字段" kind="detail" text="`akari.appBar.logo`、`logoDark` 与 `akari.chatAvatar` 为映射兼容字段。" /> <DocHint label="明暗配色" kind="detail" text="切换明暗模式时，首页、顶栏、侧边栏与页脚会重新选择 `logo` 或 `logoDark`，主题配色也会从当前标志重新采样。" />
 
 ### 内置回退
 

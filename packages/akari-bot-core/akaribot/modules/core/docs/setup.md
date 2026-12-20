@@ -190,7 +190,7 @@ order: 21
 
 <CommandUsage usage="setup locale reload" permission="superuser" :aliases="['locale reload', 'lang reload', 'toggle locale reload']" />
 
-重新加载语言文件。<DocHint kind="detail" label="失败处理" text="加载失败时返回错误提示，并列出出错的文件。" />
+重新加载语言文件。<DocHint kind="detail" label="失败处理" text="加载失败时列出出错的文件。" />
 
 <ChatExample
   :messages="[
@@ -264,7 +264,7 @@ order: 21
 
 <CommandUsage usage="setup timeoffset <offset>" :params="['offset=时区偏移，如 8、-5:30，reset 恢复默认值']" permission="admin" :aliases="['toggle timeoffset']" />
 
-设置当前场景的时区偏移。<DocHint kind="rule" label="格式范围" text="支持 `8`、`-5:30` 等格式，总偏移取值范围为 -12 到 +14 小时。\n分钟达到 60 或总偏移超出范围时返回格式错误提示。" />
+设置当前场景的时区偏移。<DocHint kind="rule" label="格式范围" text="支持 `8`、`-5:30` 等格式，总偏移取值范围为 -12 到 +14 小时，分钟小于 60。" />
 
 <ChatExample
   scope="qq.group"

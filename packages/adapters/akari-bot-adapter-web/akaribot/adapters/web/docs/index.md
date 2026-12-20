@@ -28,7 +28,7 @@ akaribot module add akari-bot-adapter-web
 
 ## 服务监听
 
-- 默认监听 `127.0.0.1:6485`，WebUI 地址为 `http://127.0.0.1:6485/webui`。 <DocHint label="端口分配" kind="detail" text="端口被占用时，服务从 `web_port` 开始向后逐个尝试，最多尝试 100 个端口，无可用端口时进程退出。\n将 `web_port` 设为 `0` 时禁用服务。" /> <DocHint label="HTTPS 协议" kind="detail" text="将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。" />
+- 默认监听 `127.0.0.1:6485`，WebUI 地址为 `http://127.0.0.1:6485/webui`。 <DocHint label="端口分配" kind="detail" text="端口占用时自动顺延尝试，设为 `0` 时禁用服务。" /> <DocHint label="HTTPS 协议" kind="detail" text="`enable_https` 仅切换协议标识，TLS 加密由反向代理处理。" />
 
 ## 认证
 

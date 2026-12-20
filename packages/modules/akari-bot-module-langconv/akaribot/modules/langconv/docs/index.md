@@ -8,7 +8,7 @@
 
 <CommandUsage usage="langconv <language> <content>" :params="['language=目标语言，如 zh-tw', 'content=待转换文本']" permission="public" :aliases="['lc']" />
 
-此命令用于将文本转换为指定的目标语言，转换结果直接作为消息正文返回。<DocHint label="语言代码格式" kind="rule" text="支持 `zh-cn`（简体中文）、`zh-hk`（繁体中文，香港）与 `zh-tw`（繁体中文，台湾）。\n仅传入 `cn`、`hk` 或 `tw` 时自动补全 `zh-` 前缀。\n地区后缀不区分大小写，使用完整写法时 `zh` 前缀必须为小写，分隔符可使用 `-` 或 `_`。" />
+此命令用于将文本转换为指定的目标语言，转换结果直接作为消息正文返回。<DocHint label="语言代码格式" kind="rule" text="支持 `zh-cn`、`zh-hk`、`zh-tw`，省略 `zh-` 时自动补全。\n后缀不区分大小写，`zh` 必须小写，分隔符可为 `-` 或 `_`。" />
 
 示例：
 

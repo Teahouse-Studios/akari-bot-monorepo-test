@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mod-dl <mod_name> [<version>]" :params="['mod_name=Mod 名称，作为搜索关键词', 'version=游戏版本号，如 1.20.1']" permission="public" :aliases="['mod_dl', 'moddl']" />
 
-此命令按 Mod 名称同时搜索 CurseForge 与 Modrinth，以编号列表引导选择目标 Mod 与游戏版本后返回下载链接与文件名。<DocHint label="版本参数规则" kind="rule" text="`<version>` 符合 `x.y.z`、`x.y` 或快照格式（例如 `24w14a`）时按该版本筛选，否则并入 Mod 名称一同搜索。" /><DocHint label="列表上限" kind="limit" text="2 个站点各获取最多 10 条结果，CurseForge 在前，Modrinth 在后。\n其中一站点无结果时展示为“无”，均无结果时返回未找到结果的提示。" />
+此命令按 Mod 名称同时搜索 CurseForge 与 Modrinth，以编号列表引导选择目标 Mod 与游戏版本后返回下载链接与文件名。<DocHint label="版本参数规则" kind="rule" text="`<version>` 符合 `x.y.z`、`x.y` 或快照格式（例如 `24w14a`）时按该版本筛选，否则并入 Mod 名称一同搜索。" /><DocHint label="列表上限" kind="limit" text="2 个站点各取最多 10 条，CurseForge 在前，Modrinth 在后。\n单站点无结果时显示“无”。" />
 
 示例：
 

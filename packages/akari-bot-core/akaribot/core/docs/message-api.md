@@ -95,7 +95,7 @@ async def choose(msg: Bot.MessageSession):
 
 - **超时控制**：默认超时 120 秒，超时或取消时抛出 `WaitCancelException`。 <DocHint label="无限等待" kind="detail" text="传入 `None` 时不限制等待时间。" />
 - **锁行为**：等待期间释放执行锁并在返回前重新获取，重新获取锁失败时抛出 `WaitCancelException`。
-- **确认模式（`wait_confirm`）**：未传入 `confirm_token` 时接受常规确认词，传入时要求原样回复这个口令。 <DocHint label="全局开关" kind="detail" text="回复 `no` 返回 `False`。\n启用全局 `no_confirm` 时直接返回 `no_confirm_action`。\n设置 `consume_any_message=True` 时，任意消息都会结束等待。" />
+- **确认模式（`wait_confirm`）**：未传入 `confirm_token` 时接受常规确认词，传入时要求原样回复这个口令。 <DocHint label="全局开关" kind="detail" text="启用 `no_confirm` 返回 `no_confirm_action`。\n`consume_any_message=True` 时任意消息结束等待。" />
 - **引用回复回退（`wait_reply`）**：平台不支持引用回复时，自动转为 `wait_next_message()`。 <DocHint label="回退参数" kind="detail" text="传入 `all_=True` 时转为 `wait_anyone()`，并以 `quote=False` 发送提示。" />
 - **匹配消息处理**：`wait_confirm()` 与 `wait_reply()` 会直接取走匹配消息。 <DocHint label="解析穿透" kind="rule" text="`wait_next_message()` 与 `wait_anyone()` 收到的消息仍会经过常规解析器，命令消息不会结束等待。" />
 
@@ -209,7 +209,7 @@ await msg.send_message(nodes)
 | `Button` / `ButtonFrame` | `support_button` | 过滤移除 |
 | `MessageNodes` | `support_handle_message_nodes` | 合成渲染为图片 |
 
-发送路径还内置空消息链与安全检查回退。 <DocHint label="回退键名" kind="detail" text="空消息链会替换为 `error.message.chain.empty`，未通过 `is_safe` 检查的整条消息链会替换为 `error.message.chain.unsafe`。" />
+发送路径还内置空消息链与安全检查回退。 <DocHint label="回退键名" kind="detail" text="空消息链替换为 `error.message.chain.empty`，敏感内容替换为 `error.message.chain.unsafe`。" />
 
 ## 相关文档
 

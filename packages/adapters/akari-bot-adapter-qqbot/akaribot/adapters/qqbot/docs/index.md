@@ -22,7 +22,7 @@ akaribot module add akari-bot-adapter-qqbot
 
 <ModuleConfig table="bot_qqbot" secret instance="qqbot" />
 
-完整配置字段与默认值参见[配置项](config.md)。 <DocHint label="可选补充字段" kind="detail" text="`qq_bot_openid` 用于在群聊中识别 `@` 机器人的消息。\n`qq_bot_certified` 标注机器人是否已通过企业或个人认证，未认证时主动消息配额更低。\n`qq_bot_uid` 与 `qq_bot_qqnum` 分别为会话数据中携带的机器人用户唯一标识（UID）与 QQ 号，按平台提供的信息填写。" />
+完整配置字段与默认值参见[配置项](config.md)。
 
 ## 必填信息
 
@@ -57,7 +57,7 @@ Webhook 模式下由平台通过 HTTP 回调推送事件。 <DocHint label="HTTP
 ## 会话规则
 
 - 群聊的目标前缀是 `QQBot|Group`，C2C 单聊是 `QQBot|C2C`，服务器频道是 `QQBot|Guild`，频道私聊是 `QQBot|Direct`。
-- 机器人始终会处理群聊中 `@` 机器人的消息。 <DocHint label="消息权限" kind="detail" text="未获得“读取全部消息”权限时，平台仅推送 `@` 机器人的群消息。获得该权限后，机器人也会处理常规群消息。\n群聊 `@` 消息仅启用部分能力，其中 RSS 订阅推送与全量消息读取处于停用状态。\n将 `qq_private_bot` 设为 `true` 时，适配器以私域机器人身份订阅服务器全量消息事件。" /> <DocHint label="消息去重" kind="detail" text="适配器按目标与消息 ID 对重复投递的消息去重。" />
+- 机器人始终会处理群聊中 `@` 机器人的消息。 <DocHint label="消息权限" kind="detail" text="仅 `@` 模式禁用 RSS 与全量读取。`qq_private_bot = true` 可订阅频道全量消息。" /> <DocHint label="消息去重" kind="detail" text="适配器按目标与消息 ID 对重复投递的消息去重。" />
 
 ## 外部依赖
 

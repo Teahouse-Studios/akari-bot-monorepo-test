@@ -202,7 +202,7 @@ async def _(msg: Bot.MessageSession, name: str, loud: bool = False):
 - `<name>`：位置参数，映射至同名函数参数，未传入时使用默认值或 `None`。
 - `[flag]`：标志选项，标注为 `bool` 时解析为布尔值。
 - `[-b]`、`[--foo <bar>]`：以连字符开头的选项，`-l` 与 `--l` 等价，名称中的下划线自动按连字符匹配。 <DocHint label="参数绑定" kind="detail" text="仅包含单个子参数时可直接以子参数名接收，无法作为标识符的元素使用 `Annotated[类型, Param('<名字>')]` 标注。" />
-- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。 <DocHint label="类型标注" kind="detail" text="处理函数使用 `Annotated[T, Choice()]` 标注参数类型（例如 `status: Annotated[bool, Choice()]`），解析后自动按类型 `T` 转换。" /> <DocHint label="旧版兼容" kind="detail" text="解析器仍兼容旧的 `Choice(T)` 与 `Param('<名字>', 类型)` 标注，新代码请使用 `Annotated` 写法。" />
+- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。 <DocHint label="类型标注" kind="detail" text="使用 `Annotated[T, Choice()]` 标注参数类型，解析后自动按类型 `T` 转换。" /> <DocHint label="旧版兼容" kind="detail" text="仍兼容旧版 `Choice(T)` 与 `Param('<名字>', 类型)`，新代码请用 `Annotated`。" />
 - `{{I18N:key}}`：置于模板末尾的帮助文案键，仅由帮助系统读取。
 
 ### 参数规则
@@ -631,7 +631,7 @@ async def _(msg: Bot.MessageSession):
 | --- | --- | --- |
 | `CoolDown` | 按用户或整个场景限制触发频率 | `CoolDown(key, msg, delay, whole_target=False)`、`CoolDown.for_command(command, msg, default=0.0)`（优先读取场景命令级冷却覆盖），`check()` 返回剩余秒数 |
 | 花瓣工具 | 查询、签到获取或增减用户的花瓣余额并发送提示 | `gained_petal()`、`lost_petal()`、`cost_petal()`、`sign_get_petal()`、`reset_petals_if_due()` |
-| `PlayState` | 按会话保存小游戏的运行状态（默认 3600 秒过期） <DocHint label="保留键" kind="limit" text="调用 `PlayState.update()` 写入自定义字段时，禁止覆盖 `_status`、`_generation` 与 `_session` 这 3 个保留键。" /> | `PlayState(game, msg)`，`running()` 标记运行中，`disable()` 取消等待中的交互 |
+| `PlayState` | 按会话保存小游戏的运行状态（默认 3600 秒过期） <DocHint label="保留键" kind="limit" text="`PlayState.update()` 禁止覆盖 `_status`、`_generation` 与 `_session`。" /> | `PlayState(game, msg)`，`running()` 标记运行中，`disable()` 取消等待中的交互 |
 
 ### 管理运行时资源
 

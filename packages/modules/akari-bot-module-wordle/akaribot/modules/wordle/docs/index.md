@@ -8,7 +8,9 @@
 
 <CommandUsage usage="wordle [--hard] [--trial]" permission="public" :options="[{flag: '--hard', desc: '使用困难模式。'}, {flag: '--trial', desc: '使用挑战模式。'}]" />
 
-此命令用于开始新游戏。<DocHint label="模式选项" kind="rule" text="普通模式下会话内任意成员均可提交猜测。\n`--hard` 要求后续单词保留上回合绿色字母位置并满足黄色字母数量要求。\n`--trial` 仅接受发起者本人猜测，猜中可获花瓣奖励（前 3 次奖 2 枚，第 4 至 6 次奖 1 枚，叠加困难模式额外奖 1 枚）。\n2 个选项可同时使用。" />开局后在会话中直接发送 5 个字母的英文单词即可提交猜测（不区分大小写）。<DocHint label="冷却时间" kind="limit" text="非超级用户 2 次开局间隔至少 180 秒，对局结束或停止后重置。" /><DocHint label="对局状态" kind="limit" text="对局按会话隔离，1 小时后过期，服务重启会中断对局。" />
+此命令用于开始新游戏，可组合使用 `--hard` 与 `--trial` 选项。<DocHint label="模式选项" kind="rule" text="`--hard` 必须保留上回合绿黄字母约束。\n`--trial` 仅限发起者，猜中奖花瓣（前 3 次 2、后 3 次 1，困难 +1）。" />
+
+开局后直接发送 5 个字母的英文单词即可提交猜测（不区分大小写）。<DocHint label="冷却时间" kind="limit" text="非超级用户间隔至少 180 秒，对局结束或停止后重置。" /><DocHint label="对局状态" kind="limit" text="按会话隔离，1 小时后过期，服务重启会中断对局。" />
 
 示例：
 

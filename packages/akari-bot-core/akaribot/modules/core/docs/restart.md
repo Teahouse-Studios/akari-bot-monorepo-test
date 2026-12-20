@@ -12,7 +12,7 @@ order: 56
 
 <CommandUsage usage="restart [--force]" permission="superuser" excluded="Web" :options="[{flag: '--force', desc: '跳过确认与等待强制重启'}]" />
 
-通知守护进程重启机器人的全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="detail" label="重启流程" text="执行前将发起会话写入 `data/private/<client>/.cache_restart_author`。\nServer 返回退出码 33 后由守护进程重启全部子进程，完成后在原场景发送提示。" />
+通知守护进程重启机器人的全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="detail" label="重启流程" text="Server 返回退出码 33 后由守护进程重启全部子进程，完成后在原场景发送提示。" />
 
 <ChatExample
   :messages="[

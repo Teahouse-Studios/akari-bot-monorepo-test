@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-captcha
 
 <ModuleConfig />
 
-表情题目由 core 全局配置与当前会话数据共同控制。 <DocHint label="表情开关" kind="rule" text="是否使用表情题目取决于 core 全局配置中的 `use_emote` 与当前会话数据中的 `use_emote`，仅当两者均启用时生效。\n若当前会话数据未设置该项，则默认按启用处理。" />
+表情题目由 core 全局配置与当前会话数据共同控制。 <DocHint label="表情开关" kind="rule" text="需要同时启用 core 全局与当前会话的 `use_emote` 才生效。会话未设置时默认启用。" />
 
 ## 平台权限
 
@@ -33,7 +33,7 @@ akaribot module add akari-bot-module-captcha
 
 ## 运行约束
 
-禁止发言、发送消息等平台操作均在 Union 变更锁之外执行。 <DocHint label="异常状态" kind="detail" text="发送验证消息失败时，机器人会立即尝试解除禁止发言。\n解除成功后，验证记录会标记为 `error`。\n若禁止发言或解除禁止发言失败，验证记录会保留 `failed` 状态，便于管理员后续清理。" />
+禁止发言、发送消息等平台操作均在 Union 变更锁之外执行。 <DocHint label="异常状态" kind="detail" text="发送验证消息失败时立即尝试解除禁止发言。解除成功则记录为异常，失败则保留待清理状态。" />
 
 ## 数据表
 

@@ -71,7 +71,7 @@ description: 自然语言句式的触发方式、查询内容与账号要求。
 
 <CommandUsage usage="<等级> <目标>进度" :params="['等级=等级，如 14+', '目标=评价目标，如 SSS+']" permission="public" type="regex" />
 
-查看已绑定账号在指定等级的目标评价进度并返回文本摘要，例如 `14+ SSS+进度`。<DocHint label="参数范围" kind="detail" text="等级取值范围为 `1` 到 `15`。\n目标支持评级（`A` 至 `SSS+`）、连击标记（`FC`/`FC+`/`AP`/`AP+`）或同步标记（`SYNC`/`FS`/`FS+`/`FDX`/`FDX+`）。" />
+查看已绑定账号在指定等级的目标评价进度并返回文本摘要，例如 `14+ SSS+进度`。<DocHint label="参数范围" kind="detail" text="等级为 `1`–`15`。\n目标支持 `A`–`SSS+`、`FC`/`AP` 或 `SYNC`/`FDX+`。" />
 
 ### `<等级> <目标>完成表`
 
@@ -97,7 +97,7 @@ description: 自然语言句式的触发方式、查询内容与账号要求。
 
 <CommandUsage usage="随个[dx|标准][颜色]<等级>" :params="['等级=等级，如 14+']" permission="public" type="regex" />
 
-按照条件随机抽取一首歌曲。<DocHint label="可选前缀" kind="rule" text="类型支持 `dx`、`sd`、`标准` 或 `標準`，颜色支持绿、黄、红、紫、白，均可省略。\n必须指定等级参数，常见写法包括 `随个14+`、`随个dx紫14+` 与 `随个标准13`。" /> <DocHint label="限制" kind="limit"><CommandInline command="maimai random" /> 支持的 `*` 无条件写法在此句式中不支持。</DocHint>
+按照条件随机抽取一首歌曲。<DocHint label="可选前缀" kind="rule" text="类型与颜色均可省略，必须指定等级（如 `随个dx紫14+`）。" /> <DocHint label="限制" kind="limit"><CommandInline command="maimai random" /> 支持的 `*` 无条件写法在此句式中不支持。</DocHint>
 
 示例：
 

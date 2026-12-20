@@ -87,7 +87,7 @@ order: 62
 
 <CommandUsage usage="url-audit allowlist list" permission="superuser" />
 
-以图片表格列出全部允许规则的来源、类型与内容。<DocHint kind="detail" label="空列表" text="列表为空时返回提示信息。" />
+以图片表格列出全部允许规则的来源、类型与内容。
 
 <ChatExample
   :messages="[
@@ -193,7 +193,7 @@ order: 62
 
 <CommandUsage usage="url-audit blocklist list" permission="superuser" />
 
-以图片表格列出全部阻止规则的来源、类型与内容。<DocHint kind="detail" label="空列表" text="列表为空时返回提示信息。" />
+以图片表格列出全部阻止规则的来源、类型与内容。
 
 <ChatExample
   :messages="[

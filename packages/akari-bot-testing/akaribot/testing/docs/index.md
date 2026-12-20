@@ -104,13 +104,13 @@ CI=1 PYTHONIOENCODING=UTF-8 .venv/bin/python -m akaribot.testing.run_one package
 CI=1 PYTHONIOENCODING=UTF-8 .venv/bin/python -m akaribot.testing.run_one packages/akari-bot-core/tests/test_message.py test_message_chain
 ```
 
-第二个参数为入口函数名称，省略时运行该文件中全部以 `test_` 开头的入口函数。 <DocHint label="运行限制" kind="limit" text="该模块强制启用 CI 模式并跳过 JUnit 报告生成，结束时调用 `os._exit` 退出以避免后台任务阻塞。\n需要 `expected=None` 人工复核的用例请使用完整运行器。" />
+第二个参数为入口函数名称，省略时运行该文件中全部以 `test_` 开头的入口函数。 <DocHint label="运行限制" kind="limit" text="强制启用 CI 模式且跳过 JUnit 报告，人工复核用例请使用完整运行器。" />
 
 ## 环境隔离
 
 运行器在导入阶段建立隔离环境，这一步必须先于任何 `akaribot.core` 导入：
 
-- 环境变量 `AKARI_CONFIG_PATH` 指向临时目录，测试结束后自动清理。 <DocHint label="默认配置覆盖" kind="detail" text="运行器生成最小配置并补全模板默认值，同时覆盖 `config.enable_petal=True`、`config.enable_tos=False` 与 `jobqueue.jobqueue_backend` 为 `database`。" />
+- 环境变量 `AKARI_CONFIG_PATH` 指向临时目录，测试结束后自动清理。 <DocHint label="默认配置覆盖" kind="detail" text="运行器自动启用 `enable_petal`、停用 `enable_tos`，并将队列后端设为 `database`。" />
 - 环境变量 `AKARI_UNION_MERGE_LOGS_PATH` 默认指向临时目录，用于保存 Union 合并日志，测试结束后自动清理。外部明确设置该环境变量时优先采用外部值。
 - 环境变量 `AKARI_BOT_I18N_CACHE_DIR` 默认指向临时目录，用于保存语言快照缓存，测试结束后自动清理。外部明确设置该环境变量时优先采用外部值。
 - 数据库使用内存 SQLite，在每个测试函数执行前重新构建。

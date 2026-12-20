@@ -20,7 +20,7 @@
 - **[uv](https://docs.astral.sh/uv/)**：用于创建实例虚拟环境（venv）并安装包。
 - **Node.js**（含 `npm`，可选）：仅在本机构建文档站点时需要，具体版本以主题的 `docs-theme.json` 为准。
 
-默认数据库为 SQLite（`sqlite://database/save.db`）。 <DocHint label="改用 MySQL" kind="detail" text="需要改用 MySQL 时，请将密钥表中的 `db_path` 替换为 MySQL 连接字符串。\n默认初始化的实例已包含 `mysql` 可选依赖组（extra），初始化时指定 `--minimal` 则需要单独补充安装。" />
+默认数据库为 SQLite（`sqlite://database/save.db`）。 <DocHint label="改用 MySQL" kind="detail" text="将密钥表 `db_path` 替换为 MySQL 连接字符串。使用 `--minimal` 时需要补充安装 `mysql`。" />
 
 ### 安装 CLI
 

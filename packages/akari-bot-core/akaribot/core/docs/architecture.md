@@ -55,7 +55,7 @@ packages/
 - `akaribot.core.services` 集中存放冷却、花瓣、小游戏、图像媒体、敏感词、会话与存储等核心业务服务，`akaribot.core.utils` 仅保留通用工具函数。
 - `akaribot.core.runtime` 提供基于 `ContextVar` 的 `CoreRuntime` 运行时容器，以及按当前运行事件循环隔离的 `LoopLocalLock` 与 `LoopLocalEvent` 同步原语。
 - 包发现以 `pyproject.toml` 声明的入口点为准，仅在入口点缺失时才扫描目录。
-- 执行 `akaribot <子命令>` 时，命令行工具（CLI）通过子进程调用 `python -m akaribot.core.entrypoints.{run,registry,config,db,peers,modules,rpc,data,docs}`。 <DocHint label="工作进程" kind="detail" text="数据查询与 TUI 浏览场景可通过 `python -m akaribot.core.entrypoints.data worker` 启动短期驻留的 NDJSON 工作进程，复用数据库连接并在空闲超时后自动退出。" /> <DocHint label="兼容入口" kind="detail" text="仓库根目录保留 `bot.py` 与 `tester.py` 等兼容入口，通过 `sys.modules` 映射至当前实现。" />
+- 执行 `akaribot <子命令>` 时，命令行工具（CLI）通过子进程调用 `python -m akaribot.core.entrypoints.{run,registry,config,db,peers,modules,rpc,data,docs}`。 <DocHint label="工作进程" kind="detail" text="数据查询与 TUI 可启动驻留工作进程复用数据库连接，空闲后自动退出。" /> <DocHint label="兼容入口" kind="detail" text="仓库根目录保留 `bot.py` 与 `tester.py` 映射至当前实现。" />
 
 ## 消息收发流程
 
@@ -82,38 +82,26 @@ packages/
 
 ### Server 初始化
 
-`akaribot.core.server.run.main()` 按以下顺序初始化运行环境：
+Server 启动时依次构建并启用语言快照、初始化数据库与模块、注册队列节点并等待就绪，最后在后台投递重启提示（不阻塞停机信号响应）。
 
-```text
-build_locale_snapshot(...)             构建语言快照
-connect_locale_snapshot("akari-bot")   启用语言快照
-init_async(send_prompt=False)          初始化数据库、模块、计划任务与密钥
-JobQueueServer.check_job_queue()       注册节点并开始认领任务
-JobQueueServer.wait_ready()            等待本实例注册完成
-load_prompt(...)                       后台投递重启提示，不阻塞主循环响应停机
-```
-
-说明：
-
-- `init_async()` 会注册每小时执行一次的 `hourly-background` 核心任务，用于清理过期队列记录与临时缓存。
-- 主循环监听关闭事件与队列轮询任务。轮询器异常退出时，Server 进程立即退出并交由守护进程处理。
+主循环同时监听关闭事件与队列轮询任务。轮询器异常退出时，Server 进程立即退出并交由守护进程重启。
 
 ### 计划任务
 
-`SchedulerLifecycle` 统一管理模块任务（ID 为 `module:<模块>:<序号>`）与核心任务（ID 为 `core:<名称>`）：
+`SchedulerLifecycle` 统一管理模块任务与核心任务：
 
-- `CronTrigger` 与 `DateTrigger` 按设定时间触发，`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔。 <DocHint label="并发限制" kind="limit" text="每个任务同时仅允许运行单一实例（`max_instances=1`），错过触发时限后最多延迟 30 秒补充执行。" />
-- 卸载、重载或关闭前，调度器进入维护时段并停止接收新任务，等待启动中的任务就绪并终止运行中的任务。 <DocHint label="维护拦截" kind="rule" text="维护期间，调度器会在启动前直接拒绝新提交的任务。" />
+- `CronTrigger` 与 `DateTrigger` 按设定时间触发，`IntervalTrigger` 按 `schedule_interval_multiplier` 缩放间隔。 <DocHint label="并发限制" kind="limit" text="同一任务同时仅运行 1 个实例（`max_instances=1`）。" />
+- 卸载、重载或关闭前，调度器进入维护时段，停止接收并拒绝新任务，同时等待启动中任务就绪并终止运行中任务。
 
 ## 生命周期
 
 ### 启动顺序
 
-1. 守护进程确定语言并生成初始 `config.toml`（首次运行仅包含 `default_locale` 与 `config_version`）。
-2. `pre-init` 子进程加载配置模板并补充缺失项，调用 `init_db(generate_schemas=True)` 创建数据表并执行启动迁移。
-3. 守护进程检查同一平台的适配器实例是否存在重复登录信息或端口冲突，校验通过后逐个启动平台进程。
-4. 若 JobQueue 使用内置 `websocket` 后端（`embedded` 模式），守护进程先启动 Hub 并等待其就绪。 <DocHint label="等待上限" kind="limit" text="Hub 就绪阶段最长等待 10 秒。" />
-5. 守护进程启动 Server 进程，此后每秒检查一次各子进程的运行状态。
+1. 守护进程确定语言并生成初始 `config.toml`（首次运行仅含 `default_locale` 与 `config_version`）。
+2. `pre-init` 子进程补全配置默认值，调用 `init_db(generate_schemas=True)` 建表并执行启动迁移。
+3. 守护进程校验同平台适配器实例无重复登录信息与端口冲突后，逐个启动平台进程。
+4. 若使用内置 `websocket` 后端（`embedded` 模式），守护进程先启动 Hub 并等待其就绪。
+5. 守护进程启动 Server 进程，此后持续监控各子进程状态。
 
 ### 退出码
 
@@ -121,9 +109,9 @@ load_prompt(...)                       后台投递重启提示，不阻塞主�
 
 ### 重启机制
 
-执行 <CommandInline command="restart" /> 时，系统调用 `akaribot.core.server.terminate.restart()` 通知主循环清理资源，随后以退出码 `33` 退出。 <DocHint label="会话记录" kind="detail" text="退出前，系统会将发起重启的会话写入 `data/private/<client>/.cache_restart_author`。\n模块加载失败的详情记录在 `.cache_loader` 中。" /> <DocHint label="WebUI 发起" kind="detail" text="Web 进程优先调用 `ServerAPI.request_restart` 由 Server 统一执行。\n无法连接 Server 时，Web 进程直接以退出码 `33` 退出。" />
+执行 <CommandInline command="restart" /> 时，Server 通知主循环清理资源并以退出码 `33` 退出。 <DocHint label="WebUI 发起" kind="detail" text="Web 进程优先请求 Server 执行重启，连接失败时直接以退出码 `33` 退出。" />
 
-守护进程收到退出码 `33` 后，按“平台进程 → Server → Hub”的顺序停止各子进程并重启。 <DocHint label="POSIX" kind="detail" text="通过 `os.execv` 原地替换自身，保持 PID 不变并加载最新代码、重建 `forkserver`。" /> <DocHint label="Windows" kind="detail" text="刷新导入缓存，随后重新启动子进程。" /> <DocHint label="完成提示" kind="detail" text="新 Server 在后台任务中等待目标平台进程以新 `peer_id` 注册为 `ready`（最长 60 秒）后发送重启完成提示，等待期间主循环仍可响应关闭信号。" />
+守护进程收到退出码 `33` 后，按“平台进程 → Server → Hub”顺序停止子进程并重启。 <DocHint label="完成提示" kind="detail" text="新 Server 会在后台等待目标平台就绪后发送重启完成提示。" />
 
 ### 关闭顺序
 

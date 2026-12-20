@@ -24,11 +24,11 @@
 
 字段类型与默认值规则：
 
-- 支持 `bool`、`datetime`、`date`、`float`、`int`、`list`、`str`，列表默认值写为 `[]`。 <DocHint label="占位符规则" kind="detail" text="未提供默认值的必填项生成 `<Replace me with <type> value>` 占位符（读取时返回 `None`）。\n包含不受支持成员的联合类型（例如 `str | None`）生成 `<Replace me>`。\n键名统一转换为小写后再读写。" />
+- 支持 `bool`、`datetime`、`date`、`float`、`int`、`list`、`str`，列表默认值写为 `[]`。 <DocHint label="占位符规则" kind="detail" text="无默认值生成 `<Replace me ...>`（读取返回 `None`）。键名统一转为小写。" />
 
 ### 读取配置值
 
-在业务代码中直接读取模板类属性。 <DocHint label="读取异常" kind="rule" text="访问未声明字段会抛出 `AttributeError`。\n若读取到的值为模板占位符，框架返回 `None`。\n若值类型与模板声明不符，框架记录警告并返回原始值。" />
+在业务代码中直接读取模板类属性。 <DocHint label="读取异常" kind="rule" text="未声明字段抛 `AttributeError`，占位符返回 `None`，类型不符记警告并返回原值。" />
 
 示例：
 
@@ -100,11 +100,11 @@ command_prefix = ["!"]  # 仅覆盖这一项，其余键沿用全局值
 
 ### 只读约束
 
-守护进程启动子进程前设置 `AKARI_CONFIG_READONLY=1`，平台进程与 Server 仅可读取配置。 <DocHint label="写入授权" kind="rule">缺失项仅在初始化前阶段（`pre-init`）自动补充。<br />在只读进程中调用 `write()` 或 `save()` 会抛出 `ConfigOperationError`。<br />`edit_write()` 与 `edit_delete()` 仅限 <CommandInline command="config" /> 命令与启动密钥初始化等明确授权场景调用。</DocHint>
+守护进程启动子进程前设置 `AKARI_CONFIG_READONLY=1`，平台进程与 Server 仅可读取配置。 <DocHint label="写入授权" kind="rule">缺失项仅在 `pre-init` 补全，只读写入抛 `ConfigOperationError`。<br />授权编辑仅限 <CommandInline command="config" /> 与启动密钥初始化。</DocHint>
 
 ### 文件锁
 
-写入前必须获取文件锁 `config/.config.lock` 并通过原子替换写入磁盘。 <DocHint label="锁期限" kind="limit" text="文件锁最长等待 10 秒，超过 60 秒未更新视为过期。\n写入时先写临时文件再调用 `os.replace` 替换。" /> <DocHint label="热加载" kind="detail" text="文件修改时间变化后最多延迟 1 秒重新加载，磁盘文件被清空时保留有效内存缓存。" />
+写入前必须获取文件锁 `config/.config.lock` 并通过原子替换写入磁盘。 <DocHint label="锁期限" kind="limit" text="锁最长等待 10 秒，写入先写临时文件再调用 `os.replace` 替换。" /> <DocHint label="热加载" kind="detail" text="文件变更后最多延迟 1 秒重新加载，文件被清空时保留有效内存缓存。" />
 
 ### 版本迁移
 

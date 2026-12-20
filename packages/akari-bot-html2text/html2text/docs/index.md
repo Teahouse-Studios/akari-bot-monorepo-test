@@ -41,14 +41,13 @@ python -m html2text --ignore-links --body-width 0 page.html
 
 ## 与上游的差异
 
-该分支的以下行为与上游 2020.1.16 版本不同，使用时需要留意：
+该分支基于上游 2020.1.16 版本，调用方需要留意以下 3 点差异：
 
-- **省略行内链接的 `title`**：`link_url()` 仅输出 `](url)`，不包含 `](url "标题")` 中的 `title` 属性。启用行内链接输出时，无法基于 `title` 生成引用或脚注。
-- **`</script>` 处理**：`feed()` 会直接将 `</script>` 替换为 `</ignore>`，使 `HTMLParser` 停留在 `script` 的字符数据（CDATA）模式，第一个 `<script>` 之后的正文会丢失。包含脚本的 HTML 需要先移除 `<script>` 块，再传入该库。
-- **自定义 URL 处理**：`HTML2Text` 与 `html2text()` 新增 `url_formatter` 参数用于传入 URL 处理函数，默认值为 `str`。行内链接、图片 `alt` 文本、图片 URL 与引用式链接定义均会调用该函数。
-- **异常处理差异**：内部移除了上游的 `assert ... is not None` 检查。遇到异常输入时，会抛出 `TypeError` 或 `AttributeError` 而非 `AssertionError`。
-- **类型标注**：类型标注使用 Python 内置泛型。
-- **实现细节**：`OutCallback.__call__` 的方法体为 `raise NotImplementedError`，部分辅助函数采用与上游语义等价的写法。 <DocHint label="版本边界" kind="limit" text="该分支基于上游 2020.1.16 版本，未包含上游后续版本的变更。\n需要上游新版行为（例如保留链接 `title`）时，请直接使用上游 `html2text` 包。" />
+- **省略行内链接的 `title`**：`link_url()` 仅输出 `](url)`，不包含 `title` 属性。
+- **需要预先移除 `<script>`**：包含 `<script>` 的 HTML 必须先移除脚本块，否则后续正文可能丢失。
+- **新增 `url_formatter` 参数**：`HTML2Text` 与 `html2text()` 支持自定义 URL 处理函数，默认保持原样。
+
+需要上游新版行为（例如保留链接 `title`）时，请直接使用上游 `html2text` 包。
 
 ## 使用边界
 

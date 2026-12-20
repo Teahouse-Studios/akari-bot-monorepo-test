@@ -26,7 +26,7 @@ demo = module("demo", required_admin=True)
 
 说明：
 
-- 非基础模块仍需要在场景内执行 <CommandInline command="module enable" /> 后才可使用。 <DocHint label="启用例外" kind="rule" text="声明 `required_superuser=True` 的模块仅允许超级用户启用。\n声明 `available_without_enable=True` 的命令不受场景启用状态限制。" />
+- 非基础模块仍需要在场景内执行 <CommandInline command="module enable" /> 后才可使用。 <DocHint label="启用例外" kind="rule" text="`required_superuser=True` 仅允许超级用户启用。\n`available_without_enable=True` 免启用。" />
 
 ### 命令级权限
 

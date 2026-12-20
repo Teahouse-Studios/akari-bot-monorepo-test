@@ -50,7 +50,7 @@ order: 42
 
 <CommandUsage usage="petal give <petal> <user>" :params="['petal=转账的花瓣数量', 'user=带平台前缀的用户完整 ID']" permission="public" :aliases="['petals give']" />
 
-向同一实例内的其他用户转账花瓣。<DocHint kind="rule" label="参数限制" text="目标 ID 必须包含平台前缀且与当前会话的 `client_name` 一致。\n目标不可为发送者自身，数量小于或等于 0 时返回错误提示。" />
+向同一实例内的其他用户转账花瓣。<DocHint kind="rule" label="参数限制" text="目标 ID 必须带平台前缀并与当前 `client_name` 一致，目标不可为自身，数量必须大于 0。" />
 
 <ChatExample
   :messages="[
@@ -149,7 +149,7 @@ order: 42
 
 <CommandUsage usage="petal bud release" permission="superuser" :aliases="['petals bud release']" />
 
-强制释放全部过期的花瓣红包（花苞）。<DocHint kind="detail" label="无过期项" text="无可释放的过期红包时返回提示信息。" />
+强制释放全部过期的花瓣红包（花苞）。
 
 <ChatExample
   :messages="[

@@ -33,7 +33,7 @@ order: 50
 
 <CommandUsage usage="about version" permission="public" :aliases="['version']" />
 
-输出机器人当前版本号。<DocHint kind="detail" label="链接规则" text="版本号未知时返回提示信息。\n从源码运行时附带提交链接，正式发布版本附带发行标签链接，由 `enable_commit_url` 配置项控制。" />
+输出机器人当前版本号。<DocHint kind="detail" label="链接规则" text="源码运行附提交链接，正式版附发行标签链接，由 `enable_commit_url` 控制。" />
 
 <ChatExample
   :messages="[

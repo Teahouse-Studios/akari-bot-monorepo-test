@@ -8,7 +8,7 @@
 
 <CommandUsage usage="ncmusic search <keyword> [--legacy]" :params="['keyword=搜索关键词']" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于搜索网易云音乐歌曲并引导选择详情，最多返回前 10 首匹配结果。<DocHint label="展示模式" kind="detail" text="平台支持图片且未指定 `--legacy` 时以表格图片展示编号、歌曲名称、歌手、专辑名称与 ID。\n指定 `--legacy`、平台不支持图片或图片生成失败时展示为文本列表。" /><DocHint label="交互分支" kind="rule" text="仅 1 首结果时询问是否查看详情，多首结果时等待回复编号。\n超过 10 首时附带折叠提示。\n无匹配结果时返回未找到结果的提示。" />
+此命令用于搜索网易云音乐歌曲并引导选择详情，最多返回前 10 首匹配结果。<DocHint label="展示模式" kind="detail" text="支持图片且未加 `--legacy` 时输出表格图片。\n指定 `--legacy`、不支持图片或渲染失败时改用文本列表。" /><DocHint label="交互分支" kind="rule" text="仅 1 首结果时询问是否查看详情，多首结果时等待回复编号。\n超过 10 首时附带折叠提示。\n无匹配结果时返回未找到结果的提示。" />
 
 示例：
 

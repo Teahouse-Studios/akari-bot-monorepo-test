@@ -16,7 +16,7 @@
 | `2D8` | 2 枚 8 面骰 | `2D8=[3+4]=7` |
 | `D%` | 1 枚百分骰，等同于 `D100` | `D%=42` |
 
-仅填写 `D` 或 `nD` 时会使用当前会话的默认面数。<DocHint label="未设置时" kind="rule"><CommandInline command="dice set" /> 用于设置默认面数。若尚未设置，机器人会返回面数无效的错误提示。解析时会自动补全默认面数，因此输出明细显示具体面数，例如 `D20=17`。</DocHint>
+仅填写 `D` 或 `nD` 时会使用当前会话的默认面数。<DocHint label="默认面数" kind="rule"><CommandInline command="dice set" /> 可设置默认面数。明细中会展开具体面数。</DocHint>
 
 ## 优劣势骰
 
@@ -134,7 +134,7 @@ Q 表示选取最低的 n 枚。
 
 ## DC 判定
 
-命令语法为 <CommandInline command="dice <表达式> [<dc>]" />，提供 `<dc>` 时每行结果末尾会追加 `/<dc>` 与判定文本。<DocHint label="判定规则" kind="rule"><CommandInline command="dice rule reverse" /> 用于切换为反向规则。默认规则下结果大于或等于 DC 判定为成功，反向规则下小于或等于 DC 判定为成功。</DocHint> <DocHint label="结果汇总" kind="detail" text="使用 `N#` 且 N 大于 1 时，末尾汇总成功与失败的次数。" />
+命令语法为 <CommandInline command="dice <表达式> [<dc>]" />，提供 `<dc>` 时每行结果末尾会追加 `/<dc>` 与判定文本。<DocHint label="判定规则" kind="rule">反向规则下小于或等于 DC 为成功（<CommandInline command="dice rule reverse" />）。</DocHint> <DocHint label="结果汇总" kind="detail" text="使用 `N#` 且 N 大于 1 时，末尾汇总成功与失败的次数。" />
 
 示例：
 

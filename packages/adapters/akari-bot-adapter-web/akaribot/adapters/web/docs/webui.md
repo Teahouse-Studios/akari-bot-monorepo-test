@@ -22,7 +22,7 @@ akaribot module add akari-bot-adapter-web
 
 ## 访问地址
 
-服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`。服务启动时将实际地址写入日志。 <DocHint label="端口回退" kind="detail" text="`web_host` 为 `0.0.0.0` 时，服务还会列出本机网络地址。\n`web_port` 被占用时，服务从该端口开始在 `127.0.0.1` 上依次向后尝试，最多尝试 100 个端口，无可用端口时记录 `API port is disabled.` 并结束进程。\n将 `web_port` 设为 `0` 表示禁用服务。切换至其他端口后，请按日志中的实际端口访问。" />
+服务默认监听 `127.0.0.1:6485`，控制台地址为 `http://127.0.0.1:6485/webui`。启动日志会打印实际访问地址。 <DocHint label="端口回退" kind="detail" text="端口被占用时自动顺延尝试，设为 `0` 时禁用服务。" />
 
 将 `enable_https` 设为 `true` 仅使日志与 `/api/init` 返回的访问协议变为 `https`，HTTPS/TLS 加密仍由反向代理处理。
 
@@ -30,25 +30,19 @@ akaribot module add akari-bot-adapter-web
 
 <ModuleConfig table="bot_web" secret />
 
-完整配置字段与默认值参见 [Web 控制台配置项](config.md)。修改监听地址、端口、启用开关、跨源资源共享（CORS）来源、可信代理或登录失败上限后，需要重启实例才能生效。 <DocHint label="JWT 密钥" kind="detail" text="`jwt_secret` 为空时，Web 服务在首次启动期间会生成 32 字节随机值并写回 `bot_web_secret`。\n修改该值会使已签发的令牌全部失效。" />
+完整配置字段与默认值参见 [Web 控制台配置项](config.md)。修改监听地址、端口、启用开关、跨源资源共享（CORS）来源、可信代理或登录失败上限后，需要重启实例才能生效。 <DocHint label="JWT 密钥" kind="detail" text="`jwt_secret` 为空时自动生成，修改后会令已签发令牌失效。" />
 
 ## 登录验证
 
-未设置密码时，`POST /api/login` 无需口令，直接签发令牌。首次登录后应立即在控制台设置高强度密码。对外开放公网访问前必须先设置密码。
+未设置密码时，`POST /api/login` 直接签发令牌。对外开放公网访问前必须先设置密码。
 
-登录与令牌校验接口的防护策略如下：
+服务具备登录失败封禁与限流保护。令牌有效期为 24 小时，修改密码或删除 `.password` 会令旧令牌失效。
 
-- 按来源 IP 统计 10 分钟内的登录失败次数，超过 `login_max_attempt` 后会将该 IP 封禁 1 小时。
-- 同一 10 分钟窗口内失败达到 3 次后，响应延迟逐次增加，最多 5 秒。
-- 登录与令牌校验接口另有每分钟 10 次的频率限制。
-
-令牌有效期为 24 小时。修改密码会更新密码文件的 `last_updated`，已签发的令牌随即失效。
-
-控制台支持基于时间的一次性密码（TOTP）两步验证。 <DocHint label="恢复代码" kind="rule" text="启用两步验证时会生成 8 个一次性恢复代码。\n启用两步验证后，必须先停用两步验证才能通过 API 清除密码。" />
+控制台支持基于时间的一次性密码（TOTP）两步验证。 <DocHint label="恢复代码" kind="rule" text="启用后生成 8 个一次性恢复代码，清除密码前必须先停用两步验证。" />
 
 ## 密码管理
 
-密码以 Argon2 哈希保存在 `data/private/web/.password` 中。删除该文件即可重置密码，两步验证与恢复代码也会同时失效。 <DocHint label="文件监测" kind="detail" text="运行中的服务每 30 秒检查一次密码文件，检测到文件被删除时会记录告警并触发安全事件通知。\n控制台随后恢复为无密码状态，你可以重新登录并配置新密码。" />
+密码以 Argon2 哈希保存在 `data/private/web/.password` 中。删除该文件即可重置密码，两步验证与恢复代码也会同时失效。 <DocHint label="文件监测" kind="detail" text="运行时会定期检测文件是否被删除并记录安全告警。" />
 
 <NoticeBox type="danger">
 
@@ -91,4 +85,4 @@ akaribot module add akari-bot-adapter-web
 - WebRender：查看服务状态，启动、停止或重启服务，并测试渲染。
 - 更新与重启：通过 `/api/update` 与 `/api/restart` 触发实例更新与重启。
 
-内置 API 调用 CLI 时按固定顺序定位 `akaribot` 命令，同一时刻仅允许 1 项写入操作。 <DocHint label="CLI 定位" kind="detail" text="定位顺序依次为 `AKARIBOT_CLI_PATH`、当前 Python 解释器所在目录与 `PATH`，未找到时返回 503。\n并发写入请求返回 409。" /> <DocHint label="开发模式" kind="detail" text="设置环境变量 `DEV_MODE=true` 后，服务会额外开放 `/api/dev/database/*` 的数据库模型浏览与 SQL 执行接口，以及 `/api/dev/files/*` 的开发文件接口。" />
+内置 API 调用 CLI 时按固定顺序定位 `akaribot` 命令，同一时刻仅允许 1 项写入操作。 <DocHint label="CLI 定位" kind="detail" text="依次查找 `AKARIBOT_CLI_PATH`、Python 目录与 `PATH`。并发写入返回 409。" /> <DocHint label="开发模式" kind="detail" text="`DEV_MODE=true` 额外开放 `/api/dev/database/*` 与 `/api/dev/files/*`。" />

@@ -203,7 +203,7 @@ hero:
 
 <CommandUsage usage="maimai chart <id_or_alias>" :params="['id_or_alias=歌曲 ID 或歌名、别名']" permission="public" :aliases="['mai chart']" />
 
-查询各难度谱面的物量、定数与谱师。<DocHint label="解析规则" kind="detail"><CommandInline command="maimai song" /> 与此命令采用相同的 `<id_or_alias>` 解析方式。匹配到多首歌曲时返回候选列表并提示补充 ID 重新查询。</DocHint> <DocHint label="宴会场谱面" kind="detail" text="宴会场曲目会输出评语、推荐玩家数量与物量（双人谱面同时列出左右物量）。" />
+查询各难度谱面的物量、定数与谱师。<DocHint label="解析规则" kind="detail">解析规则同 <CommandInline command="maimai song" />，多首匹配时返回候选列表。</DocHint> <DocHint label="宴会场谱面" kind="detail" text="宴会场曲目额外输出评语、推荐玩家数与物量。" />
 
 示例：
 
@@ -262,7 +262,7 @@ hero:
 
 <CommandUsage usage="maimai random <diff+level> [<dx_type>]" :params="['diff+level=难度与等级组合，如紫14+，* 为不限', 'dx_type=谱面类型 dx 或 sd，也可写中文']" permission="public" :aliases="['mai random']" />
 
-按照难度、等级与类型随机抽取曲目。<DocHint label="参数格式" kind="rule" text="`<diff+level>` 连续书写（例如 `紫14+`、`14+`），输入 `*` 表示不限制难度与等级。\n`<dx_type>` 取值为 `dx`、`sd`、`标准` 或 `標準`，未填写时不筛选类型。" />
+按照难度、等级与类型随机抽取曲目。<DocHint label="参数格式" kind="rule" text="`<diff+level>` 连写（如 `紫14+`），`*` 表示不限。\n`<dx_type>` 可选 `dx`/`sd`/`标准`/`標準`。" />
 
 示例：
 
@@ -278,7 +278,7 @@ hero:
 
 <CommandUsage usage="maimai scoreline <id_or_alias> <diff>" :params="['id_or_alias=歌曲 ID 或歌名、别名', 'diff=谱面难度全称、缩写或中文']" permission="public" :aliases="['mai scoreline']" />
 
-查询谱面分数线，输出 101% 目标分数表以及单个 BREAK 取值为 2550 与 2000 时的换算关系。<DocHint label="难度格式" kind="detail" text="`<diff>` 接受难度全称、3 字母缩写与中文名称。" /> <DocHint label="未找到时" kind="detail" text="谱面不存在时返回未找到谱面的提示。" />
+查询谱面分数线，输出 101% 目标分数表以及单个 BREAK 取值为 2550 与 2000 时的换算关系。<DocHint label="难度格式" kind="detail" text="`<diff>` 接受难度全称、3 字母缩写与中文名称。" />
 
 示例：
 
@@ -358,7 +358,7 @@ hero:
 
 <CommandUsage usage="maimai process <level> <goal> [-l]" :params="['level=等级，如 13+ 或 15', 'goal=目标评价，如 AP 或 FDX+']" permission="public" :options="[{flag: '-l', desc: '输出完成表图片。'}]" :aliases="['mai process']" />
 
-查看玩家在指定等级的目标评价完成进度，指定 `-l` 时输出完成表图片。<DocHint label="可选参数" kind="detail" text="`<level>` 可选 `1` 至 `15`，带加号的等级为 `7+` 至 `14+`。\n`<goal>` 支持评级（`A` 至 `SSS+`）、连击标记（`FC`/`FC+`/`AP`/`AP+`）或同步标记（`SYNC`/`FS`/`FS+`/`FDX`/`FDX+`）。" />
+查看玩家在指定等级的目标评价完成进度，指定 `-l` 时输出完成表图片。<DocHint label="可选参数" kind="detail" text="等级为 `1`–`15`（`7+`–`14+`）。\n目标支持 `A`–`SSS+`、`FC`/`AP` 或 `SYNC`/`FDX+`。" />
 
 ### `maimai scorelist`
 

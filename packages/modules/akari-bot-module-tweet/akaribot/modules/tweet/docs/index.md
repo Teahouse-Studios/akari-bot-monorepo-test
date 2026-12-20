@@ -8,7 +8,7 @@
 
 <CommandUsage usage="tweet <tweet>" :params="['tweet=推文 ID，纯数字']" permission="public" :aliases="['x']" />
 
-此命令用于根据纯数字推文 ID 发送摘要图片，并在随后附带原推文链接。<DocHint label="链接自动识别" kind="tip" text="消息中包含 `twitter.com/<用户>/status/<推文 ID>` 或 `x.com/<用户>/status/<推文 ID>`（兼容 `http://`、`https://` 与 `www.` 前缀）时也会自动解析，返回内容与此命令一致，且跳过“正在输入”状态。" />
+此命令用于根据纯数字推文 ID 发送摘要图片，并在随后附带原推文链接。<DocHint label="链接自动识别" kind="tip" text="自动识别 `twitter.com` 与 `x.com` 的 `/<用户>/status/<推文 ID>` 链接，跳过“正在输入”状态。" />
 
 示例：
 

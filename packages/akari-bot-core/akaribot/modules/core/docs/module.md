@@ -4,7 +4,7 @@ order: 12
 
 # module
 
-此模块用于查看模块清单，以及控制模块的场景内启用、停用与全局加载。<DocHint kind="rule" label="权限分层" text="`list` 对所有用户开放，`enable` 与 `disable` 需要场景管理员权限，`load`、`reload` 与 `unload` 需要超级用户权限。" />
+此模块用于查看模块清单，以及控制模块的场景内启用、停用与全局加载。<DocHint kind="rule" label="权限分层" text="`list` 公开，`enable`/`disable` 需场景管理员，`load`/`reload`/`unload` 需超级用户。" />
 
 ## 模块列表
 

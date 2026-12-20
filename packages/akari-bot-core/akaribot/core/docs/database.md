@@ -93,7 +93,7 @@ async def bind(union_id: str, username: str) -> bool:
 
 说明：
 
-- `default` 连接字符串由 `CoreSecretConfig.db_path` 提供。 <DocHint label="SQLite 参数" kind="detail" text="SQLite 相对路径始终以实例根目录为基准解析，独立于进程当前目录。\n连接默认设置 `busy_timeout=30000` 并启用预写日志（WAL）模式，降低并发启动时的锁等待冲突。" />
+- `default` 连接字符串由 `CoreSecretConfig.db_path` 提供。 <DocHint label="SQLite 参数" kind="detail" text="相对路径按实例根目录解析，默认启用预写日志（WAL）并设置 `busy_timeout=30000`。" />
 
 ## 数据库迁移
 

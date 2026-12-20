@@ -1,6 +1,6 @@
 # bilibili
 
-此模块可以按 BV 号、AV 号或短链接查询哔哩哔哩视频，也支持在聊天消息中自动识别并查询。 <DocHint label="返回字段" kind="detail" text="默认结果包含标题、分区、UP 主与发布时间。\n指定 `-i` 选项时还会补充 UP 主粉丝数、视频简介，以及播放、弹幕、评论、点赞、投币、收藏与分享数。" />
+此模块可以按 BV 号、AV 号或短链接查询哔哩哔哩视频，也支持在聊天消息中自动识别并查询。 <DocHint label="返回字段" kind="detail" text="默认返回标题、分区、UP 主与发布时间。指定 `-i` 时补充粉丝数、简介与互动数据。" />
 
 ## 命令
 
@@ -8,7 +8,7 @@
 
 <CommandUsage :usage="['bilibili <bid> [-i]', 'bilibili <bid>']" :params="['bid=视频 BV 号或 AV 号']" permission="public" :options="[{flag: '-i', desc: '获取详细信息。'}]" :aliases="['bili']" />
 
-此命令用于按 BV 号或 AV 号查询单个视频。 <DocHint label="编号规则" kind="rule" text="`<bid>` 必须以 `BV` 或 `AV` 开头，不区分大小写，例如 `av123456`。" /> <DocHint label="平台差异" kind="limit" text="在 Discord 平台中，此命令固定以包含详细信息的 Embed 卡片形式输出，且频道会话不支持 `-i` 选项。\n在其他平台中，此命令输出封面图片、视频链接与文本信息。" />
+此命令用于按 BV 号或 AV 号查询单个视频。 <DocHint label="编号规则" kind="rule" text="`<bid>` 必须以 `BV` 或 `AV` 开头，不区分大小写，例如 `av123456`。" /> <DocHint label="平台差异" kind="limit" text="Discord 固定输出含详情的 Embed 卡片，频道会话不支持 `-i`。其余平台输出封面、链接与文本。" />
 
 示例：
 

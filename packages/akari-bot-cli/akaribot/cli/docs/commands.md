@@ -14,7 +14,7 @@ akaribot --version
 ```
 
 - **界面语言**：`--lang zh_cn|en_us` 仅影响本次调用的提示文案，实例默认语言保持不变。 <DocHint label="位置限制" kind="rule" text="将该选项置于子命令之后会被视为未知选项。" />
-- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="路径解析优先级依次为明确指定的路径、环境变量 `AKARI_INSTANCE_DIR`，以及从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。" />
+- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="依次取明确路径、`AKARI_INSTANCE_DIR` 与向上查找的 `akaribot.toml`。" />
 - **机器可读输出**：指定 `--json` 时，命令向标准输出（stdout）输出 JSON，日志统一写入标准错误（stderr）。 <DocHint label="流式命令" kind="detail" text="常规命令输出单行 JSON，`docs dev` 与 `docs serve` 逐行输出事件。\n进度与警告统一写入 stderr。" />
 - **跳过确认**：删除、卸载等破坏性操作支持通过 `--yes` / `-y` 跳过交互确认。
 - **试运行**：指定 `--dry-run` 时仅输出执行计划，保持实例文件与环境不变。
@@ -99,7 +99,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="run" />
 
-<DocHint label="互斥选项" kind="rule" text="`--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。" /> <DocHint label="日志位置" kind="detail" text="后台控制台输出写入 `logs/RunConsole_<日期>.log`，进程号记录于 `.bot.lock`。\n同时指定 `--status --json` 时，返回运行状态、锁文件路径与日志路径。" />
+<DocHint label="互斥选项" kind="rule" text="`--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。" /> <DocHint label="日志位置" kind="detail" text="输出写入 `logs/RunConsole_<日期>.log`，进程号写入 `.bot.lock`。" />
 
 ## service
 
@@ -135,7 +135,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="test" />
 
-<DocHint label="运行环境" kind="detail" text="测试使用临时配置目录与内存 SQLite。\n运行单个测试文件时传入包内路径，例如 `packages/akari-bot-core/tests/test_registry.py`。\n仓库根目录的 `tester.py` 为同一运行器的兼容入口。" />
+<DocHint label="运行环境" kind="detail" text="使用临时配置与内存 SQLite。单个测试可传入包内测试路径。" />
 
 ## module
 
@@ -315,7 +315,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ## adapter
 
-管理平台适配器实例。 <DocHint label="实例 ID 规则" kind="rule" text="实例 ID 仅限使用小写字母、数字与下划线，长度为 1 到 24 个字符，省略时表示默认实例。\n该 ID 是 `target_id` 前缀的一部分，创建后不可修改或重命名。" />
+管理平台适配器实例。 <DocHint label="实例 ID 规则" kind="rule" text="仅限小写字母、数字与下划线，长度 1–24 个字符，创建后不可修改。" />
 
 ### `adapter list`
 
@@ -383,7 +383,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ## workspace
 
-移动克隆的源码仓库目录后，同步实例记录的工作区根目录，并将虚拟环境中的可编辑安装指针更新至新路径。 <DocHint label="改写范围" kind="detail" text="同步操作会改写 `[dev] workspace_root`、`_editable_impl_*.pth`、`direct_url.json` 以及 `RECORD` 中对应行的哈希与字节数。\n若工作区缺少同名包，则保持原指针不变并标记为 `unknown`。" />
+移动克隆的源码仓库目录后，同步实例记录的工作区根目录，并将虚拟环境中的可编辑安装指针更新至新路径。 <DocHint label="改写范围" kind="detail" text="更新 `[dev] workspace_root` 与可编辑安装元数据，缺少同名包则标记为 `unknown`。" />
 
 ### `workspace show`
 
@@ -483,7 +483,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="tui" />
 
-<DocHint label="临时覆盖选项" kind="detail" text="启动界面时可传入 `--mascot` / `--no-mascot`、`--mascot-size`、`--mascot-render`（支持 `auto`、`image`、`block` 与 `half`）与 `--mascot-placement`（支持 `shell`、`page`、`floating` 与 `pet`），仅对当前会话生效。\n未指定时读取 `~/.akaribot/tui.toml`，所在目录可通过环境变量 `AKARIBOT_HOME` 修改。" />
+<DocHint label="临时覆盖" kind="detail">偏好保存在 `~/.akaribot/tui.toml`，启动选项参见[终端界面](tui.md)或 `akaribot tui --help`。</DocHint>
 
 ## logs
 

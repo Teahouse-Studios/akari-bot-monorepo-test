@@ -8,7 +8,7 @@
 
 <CommandUsage usage="whois <domain>" :params="['domain=要查询的域名']" permission="public" />
 
-此命令用于查询域名的 WHOIS 注册信息，仅输出响应中实际存在的字段。<DocHint label="返回字段" kind="detail" text="按实际响应展示域名（小写）、注册商、WHOIS 服务器（小写）、更新日期、注册日期、截止日期（均按会话时区格式化）、DNS 服务器（去重、小写并以英文逗号分隔）、邮箱（去重）、DNSSEC、名称、组织、位置（由地址、城市、州或省、国家拼接生成）与邮编。" />
+此命令用于查询域名的 WHOIS 注册信息，仅输出响应中实际存在的字段。<DocHint label="字段格式" kind="detail" text="日期按会话时区格式化，域名与服务器字段转为小写，DNS 与邮箱去重。\n位置由地址、城市、州或省与国家拼接。" />
 
 示例：
 

@@ -51,5 +51,5 @@ akaribot module add akari-bot-adapter-matrix
 ## 外部依赖
 
 - Matrix 主服务器。
-- 端到端加密（可选）。 <DocHint label="加密启用" kind="detail" text="运行环境安装 `olm` 后才会启用端到端加密。" /> <DocHint label="密钥备份" kind="detail" text="设置 `matrix_megolm_backup_passphrase` 后，客户端关闭时会将 Megolm 密钥备份导出至 `data/private/matrix/matrix_store/megolm_backup/`。" />
+- 端到端加密（可选）。 <DocHint label="加密启用" kind="detail" text="运行环境安装 `olm` 后才会启用端到端加密。" /> <DocHint label="密钥备份" kind="detail" text="设置备份口令后，关闭时将 Megolm 密钥导出至 `data/private/matrix/matrix_store/`。" />
 <!-- @include: @/_snippets/adapter-proxy.md -->

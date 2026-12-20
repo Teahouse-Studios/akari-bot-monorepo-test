@@ -16,7 +16,7 @@ uv sync --all-extras --dev
 说明：
 
 - 依赖缓存与虚拟环境 `.venv` 均保留在工作区目录内。
-- 新增依赖必须通过 `--package` 指定具体成员包，例如 `uv add --package akari-bot-core <包名>`。 <DocHint label="锁文件校验" kind="rule" text="依赖版本以 `uv.lock` 为准。\nCI 使用 `--locked --all-extras --dev` 安装，锁文件与依赖声明不一致时安装会直接失败。" />
+- 新增依赖必须通过 `--package` 指定具体成员包，例如 `uv add --package akari-bot-core <包名>`。 <DocHint label="锁文件校验" kind="rule" text="CI 使用 `--locked` 安装，`uv.lock` 不一致时会直接失败。" />
 
 ## 运行测试
 
@@ -31,7 +31,7 @@ uv sync --all-extras --dev
 
 `python -m akaribot.testing` 与 `akaribot test` 均支持 `-j` / `--workers <N|auto>` 参数，按 `@func_case` 入口为单位在多个独立工作进程间并行调度测试。具体规则如下：
 
-- **默认策略**：非交互终端或 `CI=1` 且任务数超过 1 时默认启用 `auto`。 <DocHint label="并发上限" kind="detail" text="`auto` 采用 CPU 核心数与任务数中的较小值。\n交互模式或单任务（例如 `python -m akaribot.testing.run_one`）自动回退至 `1`。" />
+- **默认策略**：非交互终端或 `CI=1` 且任务数超过 1 时默认启用 `auto`。 <DocHint label="并发上限" kind="detail" text="进程数取 CPU 核数与任务数较小值，交互模式或单任务回退为 `1`。" />
 - **手动控制**：传入正整数可指定工作进程数，传入 `-j 1` 可强制单进程串行执行。
 - **环境隔离**：每个工作进程均独立隔离实例、配置、缓存与覆盖率目录。
 - **报告汇总**：全部进程结束后，主进程按原始收集顺序汇总标准 `junit.xml`。
@@ -66,7 +66,7 @@ uv sync --all-extras --dev
 
 ## 代码风格
 
-- **格式化配置**：Ruff 行宽 120、双引号、目标版本 `py312`，忽略 `E402`、`F405`、`F403`、`E741`、`E721`。导入按标准库、第三方库、项目内部分组。
+- **格式化配置**：Ruff 行宽 120、双引号、目标版本 `py312`，忽略规则以根目录 `pyproject.toml` 为准。导入按标准库、第三方库、项目内部分组。
 - **分层导入**：模块与适配器仅从 `akaribot.core.api` 或 `akaribot.core.api.adapters` 导入公开接口。核心内部遇到循环依赖时，在函数内延迟导入或通过专用访问器获取。
 - **注释规范**：注释用于解释设计意图与边界约束，连续行注释不超过 3 行，单条不超过 120 个字符。逻辑清晰的代码无需额外注释，非公开 API 无需添加 docstring。
 
@@ -84,7 +84,7 @@ uv sync --all-extras --dev
 
 - 提交信息使用英文书面语，正文附带实际运行的测试结果、失败用例对比或检查输出。
 - 移动文件必须使用 `git mv`。 <DocHint label="兼容入口拆分" kind="tip" text="当根目录保留同名兼容入口导致 git 无法识别重命名时，请拆分为 2 次提交，先仅移动文件，再修改内容。" />
-- 修改成员包源码时，必须递增该包 `pyproject.toml` 中的 `version`。 <DocHint label="豁免尾注" kind="rule" text="CI 在拉取请求（PR）阶段通过 `.agents/scripts/check_versions.py` 校验。\n无需升级版本时，在提交信息最后一段声明 `Skip-Version: true`（豁免全部包）或 `Skip-Version: <包名>[, <包名>]`（仅豁免指定包）。" />
+- 修改成员包源码时，必须递增该包 `pyproject.toml` 中的 `version`。 <DocHint label="豁免尾注" kind="rule" text="无需升版时，在提交末尾加 `Skip-Version: true` 或 `Skip-Version: <包名>`。" />
 
 ## 文档构建工具链
 

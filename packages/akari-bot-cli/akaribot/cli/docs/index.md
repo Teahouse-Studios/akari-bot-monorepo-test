@@ -41,7 +41,7 @@ CLI 独立于实例环境运行。实例所需的 core、适配器与模块，�
 2. 环境变量 `AKARI_INSTANCE_DIR`。
 3. 从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。
 
-若 3 种方式均未找到实例，命令会输出异常提示，要求先初始化实例或指定实例目录。 <DocHint label="例外" kind="detail" text="直接运行 `akaribot` 或 `akaribot tui` 时，若当前路径下未找到实例，界面会改用注册表中的默认实例。\n注册表位于 `~/.akaribot/instances.toml`，由 `akaribot instance` 子命令维护。" />
+若 3 种方式均未找到实例，命令会输出异常提示，要求先初始化实例或指定实例目录。 <DocHint label="例外" kind="detail" text="直接运行 `akaribot` 或 `akaribot tui` 时默认回退至注册表中的默认实例。" />
 
 ## 实例目录结构
 
@@ -74,7 +74,7 @@ CLI 与 core 通过子进程隔离。需要 core 参与的读写操作均由实�
 CLI 向子进程注入 `AKARI_INSTANCE_DIR` 与 `AKARI_CONFIG_PATH`，由命令层解析标准输出与退出码。读写职责划分如下：
 
 - **进程内直接读取**：目录结构、锁文件、日志文件与注册表等本机状态。
-- **交由子进程执行**：配置结构、模块清单、数据库读写与环境检查。 <DocHint label="解释器解析" kind="detail" text="使用 Nuitka 打包后，`sys.executable` 指向二进制文件本身，因此 CLI 始终通过实例记录的虚拟环境解释器或系统 Python 解释器启动实例子进程。\n未启用托管虚拟环境时，CLI 通过 `system_python()` 解析系统 Python 解释器，并支持通过 `AKARIBOT_PYTHON` 覆盖。" />
+- **交由子进程执行**：配置结构、模块清单、数据库读写与环境检查。 <DocHint label="解释器解析" kind="detail" text="始终使用实例记录的解释器。未托管环境可通过 `AKARIBOT_PYTHON` 覆盖。" />
 
 ### TUI 命令调度
 

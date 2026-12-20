@@ -72,7 +72,7 @@ order: 40
 
 <CommandUsage usage="bind whoami" permission="public" :aliases="['whoami']" />
 
-此命令显示发送者与当前场景的平台 ID、Union ID 及权限身份。<DocHint kind="detail" label="权限标注" text="输出结果分别标注场景管理员、平台原生管理员与超级用户身份。" />
+此命令显示发送者与当前场景的平台 ID、Union ID 及权限身份。
 
 <ChatExample
   scope="qq.group"

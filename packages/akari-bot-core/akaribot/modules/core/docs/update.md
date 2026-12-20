@@ -12,7 +12,7 @@ order: 58
 
 <CommandUsage usage="update [--force]" permission="superuser" :options="[{flag: '--force', desc: '强制重置与更新源代码'}]" />
 
-调用 CLI 子进程更新机器人及其依赖包，并返回成功、失败与跳过的执行报告。<DocHint kind="detail" label="执行方式" text="内部执行 `akaribot module update --all --non-interactive --defer-runtime --json`。\n机器人与 Server 进程仅以只读方式读取配置，配置写入与数据库迁移由 CLI 子进程完成。" /><DocHint kind="limit" label="环境限制" text="在使用 Nuitka 打包的运行环境下，此命令会拒绝执行并提示手动下载新版本完成替换。" />
+调用 CLI 子进程更新机器人及其依赖包，并返回成功、失败与跳过的执行报告。<DocHint kind="detail" label="执行方式" text="通过 CLI 子进程执行 `akaribot module update`，配置写入与迁移均由 CLI 完成。" /><DocHint kind="limit" label="环境限制" text="在使用 Nuitka 打包的运行环境下，此命令会拒绝执行并提示手动下载新版本完成替换。" />
 
 <ChatExample
   :messages="[

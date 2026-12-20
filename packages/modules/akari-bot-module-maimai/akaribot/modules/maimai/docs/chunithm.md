@@ -43,7 +43,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm level <level> [-p <page>]" :params="['level=等级，如 14+', 'page=页码']" permission="public" :options="[{flag: '-p <page>', desc: '指定页数，默认为 1。'}]" :aliases="['chu level']" />
 
-按照等级搜索谱面，例如 `14` 或 `14+`。<DocHint label="输出格式" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。</DocHint> <DocHint label="未找到时" kind="detail" text="未找到匹配曲目时返回未找到曲目的提示。" />
+按照等级搜索谱面，例如 `14` 或 `14+`。<DocHint label="输出格式" kind="detail">分页与输出格式同 <CommandInline command="chunithm base" />。</DocHint>
 
 示例：
 
@@ -58,7 +58,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm search <keyword> [-p <page>]" :params="['keyword=歌名或其一部分', 'page=页码']" permission="public" :options="[{flag: '-p <page>', desc: '指定页数，默认为 1。'}]" :aliases="['chu search']" />
 
-按照歌曲名称搜索曲目，关键词可以为歌曲名称的一部分，仅匹配歌曲名称。<DocHint label="输出格式" kind="detail"><CommandInline command="chunithm base" /> 与此命令采用相同的分页与输出格式。</DocHint> <DocHint label="未找到时" kind="detail" text="未找到匹配曲目时返回未找到曲目的提示。" />
+按照歌曲名称搜索曲目，关键词可以为歌曲名称的一部分，仅匹配歌曲名称。<DocHint label="输出格式" kind="detail">分页与输出格式同 <CommandInline command="chunithm base" />。</DocHint>
 
 示例：
 
@@ -137,7 +137,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm song <song>" :params="['song=歌曲 ID 或完整歌名']" permission="public" :aliases="['chu song']" />
 
-按照歌曲 ID 或完整歌曲名称查询歌曲资料。<DocHint label="解析规则" kind="detail"><CommandInline command="chunithm id" /> 与此命令采用相同的查询结果和输出格式。纯数字或带 `id` 前缀时按 ID 解析，其余输入按完整歌曲名称匹配。</DocHint>
+按照歌曲 ID 或完整歌曲名称查询歌曲资料。<DocHint label="解析规则" kind="detail">格式同 <CommandInline command="chunithm id" />，纯数字或 `id` 前缀按 ID 解析。</DocHint>
 
 示例：
 
@@ -167,7 +167,7 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
 
 <CommandUsage usage="chunithm random [<diff+level>]" :params="['diff+level=难度与等级连写，如 紫14+']" permission="public" :aliases="['chu random']" />
 
-按条件随机抽取一首 CHUNITHM 曲目，未提供参数时从全部曲目中抽取。<DocHint label="筛选语法" kind="rule" text="`<diff+level>` 连续书写（例如 `紫14+`、`14+`）。\n难度接受全称、3 字母缩写与中文名称（绿、黄、红、紫、黑，包含 Ultima），不区分大小写。" /> <DocHint label="筛选限制" kind="limit" text="不支持 DX / 标准类型筛选与 `*` 无条件写法。\n仅指定难度而未指定等级或无法解析时返回抽取失败提示，无匹配曲目时返回未找到曲目的提示。" />
+按条件随机抽取一首 CHUNITHM 曲目，未提供参数时从全部曲目中抽取。<DocHint label="筛选语法" kind="rule" text="`<diff+level>` 连写（如 `紫14+`），难度支持全称、缩写与中文（含 Ultima）。" /> <DocHint label="筛选限制" kind="limit" text="不支持 DX / 标准类型筛选与 `*` 通配，必须同时指定等级。" />
 
 示例：
 

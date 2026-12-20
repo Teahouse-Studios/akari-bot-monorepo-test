@@ -31,7 +31,7 @@ order: 15
 
 <CommandUsage usage="abuse warn <user> [<count>]" :params="['user=带平台前缀的用户完整 ID', 'count=增加的警告次数，默认为 1']" permission="superuser" :aliases="['ae warn']" />
 
-增加指定用户的警告次数，`<count>` 默认为 1。<DocHint kind="rule" label="联动规则">累计次数超过 `tos_warning_counts` 且用户未处于白名单时，机器人会将其加入黑名单。临时封禁时长由 `tos_temp_ban_time` 控制，封禁操作由 `tos` Hook 执行，参见 [tos](tos.md)。</DocHint>
+增加指定用户的警告次数，`<count>` 默认为 1。<DocHint kind="rule" label="联动规则">累计超过 `tos_warning_counts` 且不在白名单时加入黑名单。临时封禁由 `tos` Hook 执行，参见 [tos](tos.md)。</DocHint>
 
 <ChatExample
   :messages="[

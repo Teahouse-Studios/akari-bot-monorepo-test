@@ -299,12 +299,12 @@ hero:
 
 <CommandUsage usage="wiki style (text|card)" :params="['text|card=消息样式']" permission="admin" platforms="QQ（官方）机器人" />
 
-此命令用于切换 Wiki 消息样式，默认样式为 `text`。<DocHint label="card 样式规则" kind="rule" text="卡片标题使用页面标题，摘要使用页面描述，配图使用代表图的 100 像素缩略图。\n页面无代表图、包含修订号或属于差异对比时展示无图卡片。" />
+此命令用于切换 Wiki 消息样式，默认样式为 `text`。<DocHint label="card 样式规则" kind="rule" text="卡片展示标题、摘要与页面代表图缩略图。\n无代表图、指定修订号或差异对比时展示无图卡片。" />
 
 示例：
 
 <ChatExample
-  caption="切换后页面查询改用卡片消息。卡片消息不支持按钮，button 预览模式改用 auto。"
+  caption="切换后页面查询改用卡片消息。"
   :messages="[
     { role: 'user', text: '~wiki style card' },
     {
@@ -331,7 +331,7 @@ hero:
 
 <CommandUsage usage="wiki set <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="admin" :aliases="['wiki_start_site']" />
 
-此命令用于设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="覆盖规则" kind="rule" text="每个会话仅保存 1 个默认 Wiki，再次设置会覆盖原有设置。" /> <DocHint label="地址校验" kind="limit" text="地址无法解析时返回失败详情，已列入全局阻止列表时拒绝设置。" />
+此命令用于设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="地址限制" kind="limit" text="已列入全局阻止列表的地址会拒绝设置。" />
 
 示例：
 
@@ -346,7 +346,7 @@ hero:
 
 <CommandUsage usage="wiki iw add <interwiki> <wikiurl>" :params="['interwiki=InterWiki 前缀名', 'wikiurl=站点地址，解析为 API 地址']" permission="admin" :aliases="['wiki iw set']" />
 
-此命令用于添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="覆盖规则" kind="detail" text="前缀已存在时覆盖原有设置，地址无法解析时返回失败详情。" /> <DocHint label="命令别名" kind="tip" text="所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
+此命令用于添加自定义 InterWiki，`<wikiurl>` 会先解析为 API 地址再保存。<DocHint label="命令别名" kind="tip" text="所有 `wiki iw` 子命令前缀均可替换为 `interwiki`，例如 `interwiki list`。" />
 
 示例：
 
@@ -420,7 +420,7 @@ hero:
 
 <CommandUsage usage="wiki headers show" permission="public" />
 
-此命令用于列出当前会话设置的自定义请求标头，以 JSON 对象形式返回。<DocHint label="为空时" kind="detail" text="未设置任何自定义请求标头时返回空对象 `{}`。" />
+此命令用于列出当前会话设置的自定义请求标头，以 JSON 对象形式返回。
 
 示例：
 
@@ -546,7 +546,7 @@ hero:
 
 <CommandUsage usage="wiki-audit trust <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit trust', 'wau trust']" />
 
-此命令用于从 Wiki 页面、站点或 API 地址解析 API 地址，并将其添加至全局 URL 允许列表。<DocHint label="失败条件" kind="rule" text="地址无法解析或已列入阻止列表时返回失败提示。" />
+此命令用于从 Wiki 页面、站点或 API 地址解析 API 地址，并将其添加至全局 URL 允许列表。<DocHint label="阻止列表" kind="limit" text="已列入阻止列表的地址无法添加。" />
 
 示例：
 
@@ -622,7 +622,7 @@ hero:
 
 <CommandUsage usage="wiki-audit query <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="superuser" :aliases="['wiki_audit query', 'wau query']" />
 
-此命令用于解析 API 地址并查询匹配的全局允许列表规则及来源。<DocHint label="未匹配时" kind="detail" text="未匹配到任何规则时返回未授权提示。" />
+此命令用于解析 API 地址并查询匹配的全局允许列表规则及来源。
 
 示例：
 
@@ -652,7 +652,7 @@ hero:
 
 <CommandUsage usage="wiki-bot login <apilink> <account> <password>" :params="['apilink=页面、站点或 API 地址', 'account=机器人账号用户名', 'password=账号密码']" permission="superuser" :aliases="['wiki_bot login', 'wbot login']" />
 
-此命令用于登录 Wiki 机器人账号并保存账号信息。<DocHint label="异常处理" kind="rule" text="站点账号已存在时提示先登出，登录失败时返回具体原因。" />
+此命令用于登录 Wiki 机器人账号并保存账号信息。<DocHint label="重复登录" kind="rule" text="站点账号已存在时需要先登出。" />
 
 ### `wiki-bot logout`
 
@@ -681,7 +681,7 @@ hero:
 
 <CommandUsage usage="ab [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近滥用日志。<DocHint label="展示方式" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。" /> <DocHint label="权限限制" kind="limit" text="获取失败或日志受查看权限限制时返回错误提示。" />
+此命令用于获取默认 Wiki 的最近滥用日志。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
 
 示例：
 
@@ -717,7 +717,7 @@ hero:
 
 <CommandUsage usage="rc [--legacy]" permission="public" :options="[{flag: '--legacy', desc: '强制使用文本模式。'}]" />
 
-此命令用于获取默认 Wiki 的最近更改。<DocHint label="展示方式" kind="detail" text="在 QQ 平台具备合并转发或渲染能力时，优先返回合并转发消息或渲染图片，否则返回纯文本。" /> <DocHint label="权限限制" kind="limit" text="获取失败或日志受查看权限限制时返回错误提示。" />
+此命令用于获取默认 Wiki 的最近更改。<DocHint label="展示方式" kind="detail" text="QQ 平台优先返回合并转发消息或渲染图片，否则返回纯文本。" />
 
 示例：
 
@@ -786,7 +786,7 @@ hero:
 
 <CommandUsage usage="wikilog add wiki <apilink>" :params="['apilink=页面、站点或 API 地址']" permission="superuser" />
 
-此命令用于将指定的 Wiki 添加至监控列表。<DocHint label="失败条件" kind="detail" text="地址无法解析时返回失败原因，已列入监控列表时返回操作失败的提示。" />
+此命令用于将指定的 Wiki 添加至监控列表。
 
 示例：
 
@@ -869,7 +869,7 @@ hero:
 
 <CommandUsage usage="wikilog filter set <apilink> <logtype> ..." :params="['apilink=页面、站点或 API 地址', 'logtype=日志类型，ab、rc 或全名']" permission="superuser" />
 
-此命令用于为指定类型的日志设置条件过滤器，`...` 处可以填写 1 条或多条正则表达式。<DocHint label="空条件" kind="detail" text="未指定条件时提示条件为空。" />
+此命令用于为指定类型的日志设置条件过滤器，`...` 处可以填写 1 条或多条正则表达式。
 
 示例：
 
