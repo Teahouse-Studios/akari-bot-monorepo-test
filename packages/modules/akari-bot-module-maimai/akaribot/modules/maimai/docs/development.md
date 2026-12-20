@@ -34,7 +34,7 @@ akaribot module add akari-bot-module-maimai
 
 <ModuleConfigFields table="module_maimai_secret" />
 
-<DocHint label="落雪配置说明" kind="rule" text="未填写 `lxns_client_id` 时 CHUNITHM 回退至水鱼。\n好友码查询他人成绩需要配置 `lxns_developer_token`。" />
+<DocHint label="落雪配置说明" kind="rule" text="未填写 `lxns_client_id` 时 CHUNITHM 回退至水鱼。\n按好友码查询他人成绩时需要配置 `lxns_developer_token`。" />
 
 ## 权限
 
@@ -67,7 +67,11 @@ B50、B30、名牌板与进度图片由 Pillow 生成，平台需要支持图片
 
 ## 外部服务
 
-此包从水鱼查分器（`https://www.diving-fish.com`）获取曲目数据、成绩、排行榜与曲目封面资源，通过落雪咖啡屋（`https://maimai.lxns.net` 与 `https://lxns.org`）获取 CHUNITHM 曲目数据与封面并完成成绩查询与 OAuth 授权，并从 `https://www.yuzuchan.moe` 获取曲目别名数据。
+此包访问以下 3 个外部服务：
+
+- **水鱼查分器**（`https://www.diving-fish.com`）：提供曲目数据、成绩、排行榜与曲目封面资源。
+- **落雪咖啡屋**（`https://maimai.lxns.net` 与 `https://lxns.org`）：提供 CHUNITHM 曲目数据与封面，并完成成绩查询与 OAuth 授权。
+- **`https://www.yuzuchan.moe`**：提供曲目别名数据。
 
 ## 本地资源
 

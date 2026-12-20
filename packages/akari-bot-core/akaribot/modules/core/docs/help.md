@@ -90,4 +90,4 @@ Markdown 表格不可用、图片渲染失败或指定 `--legacy` 时，模块�
   ]"
 />
 
-模块顺序与启用状态读取自场景的 `modules` 列，基础模块始终显示为已启用。<DocHint kind="detail" label="启用方式">未启用的模块可通过清单按钮或 <CommandInline command="module enable <module>" /> 启用。</DocHint><DocHint kind="detail" label="文案来源" text="帮助取自 `I18N:key`，简介取自 `module(desc=...)`，存在 `docs/index.md` 时附文档链接。" />
+模块顺序与启用状态读取自场景的 `modules` 列，基础模块始终显示为已启用。<DocHint kind="detail" label="启用方式">未启用的模块可通过清单按钮或 <CommandInline command="module enable <module>" /> 启用。</DocHint><DocHint kind="detail" label="文案来源" text="帮助取自 `I18N:key`，简介取自 `module(desc=...)`，存在 `docs/index.md` 时附带文档链接。" />

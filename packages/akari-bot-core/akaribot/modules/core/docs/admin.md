@@ -12,7 +12,7 @@ order: 10
 
 <CommandUsage usage="admin add <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" />
 
-将指定用户加入当前场景的机器人管理员名单。<DocHint kind="rule" label="ID 规则"><CommandInline command="bind whoami" /> 可查完整 ID。原生管理员与已在名单中的用户无需重复添加。</DocHint>
+将指定用户加入当前场景的机器人管理员名单。<DocHint kind="rule" label="ID 规则">执行 <CommandInline command="bind whoami" /> 可以查看完整 ID。原生管理员与已在名单中的用户无需重复添加。</DocHint>
 
 <ChatExample
   :messages="[

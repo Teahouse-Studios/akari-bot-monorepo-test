@@ -38,7 +38,7 @@ core 中的 `find_font(name)` 按以下 3 级顺序查找字体：
 2. 实例的 `data/fonts/` 目录，用于存放自定义字体。
 3. 系统字体，按已知字体族候选列表查找。
 
-以上 3 级均未找到时，`find_font` 抛出 `FontNotFoundError`。异常消息会列出 3 种解决方案，包括安装该资源包、将字体放入实例目录以及安装系统字体。 <DocHint label="系统字体" kind="detail" text="Docker 已安装中文字体，第 3 级可匹配。候选列表仅收录含汉字字形字体。" />
+以上 3 级均未找到时，`find_font` 抛出 `FontNotFoundError`。异常消息会列出 3 种解决方案，包括安装该资源包、将字体放入实例目录以及安装系统字体。 <DocHint label="系统字体" kind="detail" text="Docker 已安装中文字体，第 3 级可匹配。候选列表仅收录包含汉字字形的字体。" />
 
 ## 维护约定
 

@@ -8,7 +8,10 @@
 
 <CommandUsage usage="github <name>" :params="['name=仓库全名或用户名']" permission="public" :aliases="['gh']" />
 
-查询 GitHub 仓库、用户或组织信息，并按参数格式自动识别查询对象。 <DocHint label="自动识别规则" kind="rule">参数 `<name>` 包含 `/` 时按 `所有者/仓库名称` 查询仓库，结果与 <CommandInline command="github repo" /> 相同。未包含 `/` 时按用户名或组织名称查询公开资料，结果与 <CommandInline command="github user" /> 相同。未找到目标时返回目标不存在的提示。</DocHint>
+查询 GitHub 仓库、用户或组织信息，并按参数格式自动识别查询对象：
+
+- 参数 `<name>` 包含 `/` 时，按 `所有者/仓库名称` 查询仓库（结果与 <CommandInline command="github repo" /> 相同）。
+- 参数 `<name>` 未包含 `/` 时，按用户名或组织名称查询公开资料（结果与 <CommandInline command="github user" /> 相同）。 <DocHint label="未找到目标" kind="detail" text="目标不存在时返回对应提示。" />
 
 示例：
 

@@ -72,7 +72,7 @@ target_prefix_list = [f"{client_name}|Private", f"{client_name}|Group"]
 说明：
 
 - `platform_name` 为平台展示名称，`client_name` 在多实例部署时附带实例后缀（例如 `Telegram-alt`）。
-- 2 个前缀列表传入 `client_init()`，用于校验会话 ID 与建立平台路由映射。 <DocHint label="启动控制" kind="detail" text="守护进程在导入适配器前设置 `instance_id`，当 `bot_<平台>.toml` 中 `enable = true` 时启动该实例。" />
+- 调用 `client_init()` 时传入这 2 个前缀列表，用于校验会话 ID 并建立平台路由映射。 <DocHint label="启动控制" kind="detail" text="守护进程在导入适配器前设置 `instance_id`，当 `bot_<平台>.toml` 中 `enable = true` 时启动该实例。" />
 
 ## 声明平台能力
 

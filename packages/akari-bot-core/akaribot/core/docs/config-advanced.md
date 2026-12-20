@@ -50,7 +50,7 @@ command_prefix = ["!"]  # 仅覆盖这一项，其余键沿用全局值
 
 ### 只读约束
 
-守护进程启动子进程前设置 `AKARI_CONFIG_READONLY=1`，平台进程与 Server 仅可读取配置。 <DocHint label="写入授权" kind="rule">缺失项仅在 `pre-init` 补全，只读写入抛 `ConfigOperationError`。<br />授权编辑仅限 <CommandInline command="config" /> 与启动密钥初始化。</DocHint>
+守护进程启动子进程前设置 `AKARI_CONFIG_READONLY=1`，平台进程与 Server 仅可读取配置。 <DocHint label="写入授权" kind="rule">缺失项仅在 `pre-init` 阶段补全，只读模式下写入会抛出 `ConfigOperationError`，仅 <CommandInline command="config" /> 与启动密钥初始化具备写入授权。</DocHint>
 
 ### 文件锁
 

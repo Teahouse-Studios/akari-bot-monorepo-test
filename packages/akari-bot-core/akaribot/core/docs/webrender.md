@@ -72,7 +72,7 @@ if await check_web_render_status():
 
 ## 下一步
 
-配置字段、文本回退、远程回退、运维命令与进程生命周期参见[WebRender（进阶）](webrender-advanced.md)。
+配置字段、文本回退、远程回退、运维命令与进程生命周期参见 [WebRender（进阶）](webrender-advanced.md)。
 
 ## 相关文档
 

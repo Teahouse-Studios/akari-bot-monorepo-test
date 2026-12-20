@@ -33,7 +33,7 @@ order: 50
 
 <CommandUsage usage="about version" permission="public" :aliases="['version']" />
 
-输出机器人当前版本号。<DocHint kind="detail" label="链接规则" text="源码运行附提交链接，正式版附发行标签链接，由 `enable_commit_url` 控制。" />
+输出机器人当前版本号。<DocHint kind="detail" label="链接规则" text="从源码运行时附带提交链接，正式版附带发行标签链接，由 `enable_commit_url` 控制。" />
 
 <ChatExample
   :messages="[
@@ -77,7 +77,7 @@ order: 50
 
 <CommandUsage usage="about permissions [<qq_group_id>]" :params="['qq_group_id=QQ 群号，用于生成权限链接']" permission="public" platforms="QQBot" />
 
-生成 QQ 群聊的权限配置链接。<DocHint kind="limit" label="适用平台" text="仅在 QQBot 平台可用。" /><DocHint kind="detail" label="参数校验" text="省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效提示。" />
+生成 QQ 群聊的权限配置链接。<DocHint kind="limit" label="适用平台" text="仅在 QQBot 平台可用。" /><DocHint kind="detail" label="参数校验" text="省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效的提示。" />
 
 <ChatExample
   :messages="[

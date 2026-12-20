@@ -22,7 +22,11 @@ akaribot module add akari-bot-adapter-kook
 
 <ModuleConfig table="bot_kook" secret instance="kook" />
 
+公开配置表 `bot_kook` 包含以下字段：
+
 <ModuleConfigFields table="bot_kook" />
+
+密钥配置表 `bot_kook_secret` 包含以下字段：
 
 <ModuleConfigFields table="bot_kook_secret" />
 

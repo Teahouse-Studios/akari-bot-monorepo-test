@@ -331,7 +331,7 @@ hero:
 
 <CommandUsage usage="wiki set <wikiurl>" :params="['wikiurl=页面、站点或 API 地址']" permission="admin" :aliases="['wiki_start_site']" />
 
-设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="地址限制" kind="limit" text="已列入全局阻止列表的地址会拒绝设置。" />
+设置当前会话的默认 Wiki，参数支持页面地址、站点地址或 API 地址。<DocHint label="地址限制" kind="limit" text="目标地址已列入全局阻止列表时，机器人会拒绝设置。" />
 
 示例：
 

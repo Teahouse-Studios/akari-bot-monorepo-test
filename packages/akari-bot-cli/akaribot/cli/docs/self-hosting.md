@@ -16,7 +16,7 @@
 
 - **Python**：版本要求以包内 `pyproject.toml` 的 `requires-python` 字段为准。
 - **[uv](https://docs.astral.sh/uv/)**：用于创建实例虚拟环境（venv）并安装包。
-- **Node.js**（含 `npm`，可选）：仅在本机构建文档站点时需要，具体版本以主题的 `docs-theme.json` 为准。
+- **Node.js**（包含 `npm`，可选）：仅在本机构建文档站点时需要，具体版本以主题的 `docs-theme.json` 为准。
 
 默认数据库为 SQLite（`sqlite://database/save.db`）。 <DocHint label="改用 MySQL" kind="detail" text="将密钥表 `db_path` 替换为 MySQL 连接字符串。使用 `--minimal` 时需要补充安装 `mysql`。" />
 
@@ -40,7 +40,7 @@ uv sync --all-extras --dev
 
 在可交互终端中运行 `akaribot`（或 `akaribot tui`）进入界面。若本机尚无实例，CLI 会先询问是否在当前目录初始化。
 
-启动后默认进入概览页，左侧按用途分组列页面，右侧展示本机实例清单与状态摘要。
+启动后默认进入概览页，左侧按用途分组列出页面，右侧展示本机实例清单与状态摘要。
 
 ![概览页：左侧为按用途分组的页面列表，右侧为实例清单与当前实例的状态摘要](assets/tui-overview.png)
 

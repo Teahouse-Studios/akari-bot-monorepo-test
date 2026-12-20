@@ -18,6 +18,8 @@ hero:
 
 查询游戏 Android 安装包（APK）的最新版本号与下载地址。
 
+示例：
+
 <ChatExample
   :messages="[
     { role: 'user', text: '~arcaea download' },
@@ -31,6 +33,8 @@ hero:
 
 从官方曲目列表中随机抽取一首曲目，并附上曲目封面。 <DocHint label="缺失回退" kind="detail" text="曲目封面缺失时仅发送曲目名称。" />
 
+示例：
+
 <ChatExample
   :log="[
     '用户：~arcaea random',
@@ -43,6 +47,8 @@ hero:
 <CommandUsage usage="arcaea rank free" permission="public" :aliases="['arc rank free']" />
 
 展示当前免费曲目的游玩排行榜，包括名次、曲目名称与状态。
+
+示例：
 
 <ChatExample
   :log="[
@@ -58,6 +64,8 @@ hero:
 <CommandUsage usage="arcaea rank paid" permission="public" :aliases="['arc rank paid']" />
 
 展示当前付费曲目的游玩排行榜，包括名次、曲目名称与状态。
+
+示例：
 
 <ChatExample
   :log="[

@@ -14,7 +14,7 @@ akaribot --version
 ```
 
 - **界面语言**：`--lang zh_cn|en_us` 仅影响本次调用的提示文案，实例默认语言保持不变。 <DocHint label="位置限制" kind="rule" text="将该选项置于子命令之后会被视为未知选项。" />
-- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="依次取明确路径、`AKARI_INSTANCE_DIR` 与向上查找的 `akaribot.toml`。" />
+- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="依次采用明确指定的路径、`AKARI_INSTANCE_DIR` 与向上查找的 `akaribot.toml`。" />
 - **机器可读输出**：指定 `--json` 时，命令向标准输出（stdout）输出 JSON，日志统一写入标准错误（stderr）。 <DocHint label="流式命令" kind="detail" text="常规命令输出单行 JSON，`docs dev` 与 `docs serve` 逐行输出事件。\n进度与警告统一写入 stderr。" />
 - **跳过确认**：删除、卸载等破坏性操作支持通过 `--yes` / `-y` 跳过交互确认。
 - **试运行**：指定 `--dry-run` 时仅输出执行计划，保持实例文件与环境不变。

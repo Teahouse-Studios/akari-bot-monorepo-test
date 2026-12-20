@@ -4,7 +4,7 @@
 
 ## 平台概述
 
-适配器通过 Discord Bot Gateway 建立长连接。消息按频道划分场景，私聊会话标记为私密场景。
+适配器通过 Discord 机器人网关建立长连接。消息按频道划分场景，私聊会话标记为私密场景。
 
 机器人启动时注册斜杠命令。用户在频道或私聊中使用斜杠命令时，机器人会按常规命令处理。
 
@@ -22,7 +22,11 @@ akaribot module add akari-bot-adapter-discord
 
 <ModuleConfig table="bot_discord" secret instance="discord" />
 
+公开配置表 `bot_discord` 包含以下字段：
+
 <ModuleConfigFields table="bot_discord" />
+
+密钥配置表 `bot_discord_secret` 包含以下字段：
 
 <ModuleConfigFields table="bot_discord_secret" />
 
@@ -63,5 +67,5 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 
 ## 外部依赖
 
-- Discord API 与 Gateway。
+- Discord API 与网关。
 <!-- @include: @/_snippets/adapter-proxy.md -->

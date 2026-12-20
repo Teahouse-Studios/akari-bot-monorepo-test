@@ -7,7 +7,7 @@ tab_label: 基础
 
 # 公开 API
 
-模块开发常用的 `akaribot.core.api` 公开接口按功能归类如下，方便按场景快速查阅。
+模块开发常用的 `akaribot.core.api` 公开接口按功能归类如下，便于按场景快速查阅。
 
 需要查看全部导出符号的完整签名与参数清单时，参见自动生成的[完整 API 导出清单](api-reference.md)。
 

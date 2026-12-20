@@ -297,7 +297,7 @@ provides_modules = ["greet"]
 
 ### 常用业务工具
 
-核心库内置了冷却、花瓣积分与小游戏状态 3 个高频工具，可直接在命令中调用。例如，为 <CommandInline command="greet" /> 加上 30 秒冷却：
+核心框架内置了冷却、花瓣积分与小游戏状态 3 个高频工具，可直接在命令中调用。例如，为 <CommandInline command="greet" /> 添加 30 秒冷却：
 
 ```python
 from akaribot.core.api import Bot, CoolDown, I18NContext

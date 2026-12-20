@@ -8,7 +8,7 @@
 
 <CommandUsage usage="mcplayer <username_or_uuid>" :params="['username_or_uuid=玩家名或 UUID']" permission="public" :aliases="['namemc']" />
 
-按玩家名称或 UUID 查询玩家的名称、UUID、NameMC 链接，以及全身渲染图与原始皮肤图片。<DocHint label="UUID 解析" kind="rule" text="参数长度为 32 个字符时按无连字符 UUID 处理，长度为 36 个字符且含 4 个连字符时移除连字符后查询，其余输入按玩家名称解析。" />拥有披风时还会附带披风图片。<DocHint label="图片回退" kind="detail" text="图片获取失败时仅返回名称、UUID 与 NameMC 链接。" />
+按玩家名称或 UUID 查询玩家的名称、UUID、NameMC 链接，以及全身渲染图与原始皮肤图片。<DocHint label="UUID 解析" kind="rule" text="参数长度为 32 个字符时按无连字符 UUID 处理，长度为 36 个字符且包含 4 个连字符时移除连字符后查询，其余输入按玩家名称解析。" />拥有披风时还会附带披风图片。<DocHint label="图片回退" kind="detail" text="图片获取失败时仅返回名称、UUID 与 NameMC 链接。" />
 
 示例：
 

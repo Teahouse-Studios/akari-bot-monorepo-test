@@ -11,7 +11,7 @@ order: 40
 日常使用通常对应 3 种场景：
 
 - **跨平台合并个人数据**：在私聊中执行 [<CommandInline command="bind start" />](#bind-start) 生成绑定码，再前往另一个平台的私聊执行 [<CommandInline command="bind token <绑定码>" />](#bind-token)。
-- **多机器人同群去重**：先合并场景组，再通过 [<CommandInline command="bind channel set <编号>" />](#bind-channel-set) 将同一现实群聊归入相同消息通道，使命令与推送仅执行一次。
+- **多机器人同群去重**：先合并场景组，再通过 [<CommandInline command="bind channel set <编号>" />](#bind-channel-set) 将同一现实群聊归入相同消息通道，使命令与推送仅执行 1 次。
 - **查看当前身份**：执行 [<CommandInline command="bind whoami" />](#bind-whoami) 查看完整用户 ID、场景 ID 与权限角色。
 
 示例：
@@ -309,7 +309,7 @@ order: 40
 
 <CommandUsage usage="bind channel confirm <token>" :params="['token=一次性握手口令']" permission="public" />
 
-由 <CommandInline command="bind auto" /> 自动触发以结束握手的内部命令。<DocHint kind="detail" label="合并动作" text="双方确认处于同一场景后，机器人将 2 个场景合并至同一条消息通道。" />
+由 <CommandInline command="bind auto" /> 自动触发以结束握手的内部命令。<DocHint kind="detail" label="合并操作" text="双方确认处于同一场景后，机器人将 2 个场景合并至同一条消息通道。" />
 
 ## 绑定码规则
 

@@ -163,7 +163,7 @@ async def test_greet_default(tester: Tester):
 
 ## 第二步：扩展命令语法
 
-接下来给 `greet` 加一个别名 `hi`，并注册带位置参数与可选标志的命令。
+接下来为 `greet` 添加别名 `hi`，并注册带位置参数与可选标志的命令。
 
 先在 `module()` 中补充 `alias`：
 

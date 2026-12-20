@@ -28,7 +28,7 @@ akaribot module add akari-bot-module-ncmusic
 
 <ModuleConfigFields table="module_ncmusic_secret" />
 
-`ncmusic_api` 为空时，所有需要访问接口的命令都会抛出 `ConfigValueError`，提示密钥配置缺失。`manifest.toml` 将该字段列入 `credential_fields`，用于检查多实例重复配置。
+`ncmusic_api` 为空时，所有需要访问接口的命令都会抛出 `ConfigValueError`，提示密钥配置缺失。该字段已列入 `manifest.toml` 的 `credential_fields`，用于检查多实例重复配置。
 
 模块调用的外部接口如下：
 

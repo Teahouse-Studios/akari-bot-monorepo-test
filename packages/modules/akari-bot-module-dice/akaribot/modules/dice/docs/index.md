@@ -12,7 +12,7 @@
 
 <CommandUsage :usage="['dice', 'dice <dices> [<dc>]']" :params="['dices=骰子投掷表达式', 'dc=判定成功的目标值']" permission="public" :aliases="['rd', 'roll']" />
 
-按表达式投掷骰子，并可按目标值 `<dc>` 判定成功或失败。<DocHint label="无参数默认骰" kind="detail" text="未提供参数时投掷 1 枚当前会话的默认骰子。\n使用前需要先由管理员执行 `dice set` 设置默认面数。" /> 完整语法与输出标记参见[表达式详解](expressions.md)。
+按表达式投掷骰子，并可按目标值 `<dc>` 判定成功或失败。<DocHint label="无参数默认骰" kind="detail">未提供参数时投掷 1 枚当前会话的默认骰子。使用前需要先由管理员执行 <CommandInline command="dice set" /> 设置默认面数。</DocHint> 完整语法与输出标记参见[表达式详解](expressions.md)。
 
 支持的表达式类型如下：
 

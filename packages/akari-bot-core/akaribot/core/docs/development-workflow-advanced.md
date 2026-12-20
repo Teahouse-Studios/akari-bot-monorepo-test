@@ -54,7 +54,7 @@ tab_label: 进阶
 
 - 提交信息使用英文书面语，正文附带实际运行的测试结果、失败用例对比或检查输出。
 - 移动文件必须使用 `git mv`。 <DocHint label="兼容入口拆分" kind="tip" text="当根目录保留同名兼容入口导致 git 无法识别重命名时，请拆分为 2 次提交，先仅移动文件，再修改内容。" />
-- 修改成员包源码时，必须递增该包 `pyproject.toml` 中的 `version`。 <DocHint label="豁免尾注" kind="rule" text="无需升版时，在提交末尾加 `Skip-Version: true` 或 `Skip-Version: <包名>`。" />
+- 修改成员包源码时，必须递增该包 `pyproject.toml` 中的 `version`。 <DocHint label="豁免尾注" kind="rule" text="无需递增版本号时，在提交末尾添加 `Skip-Version: true` 或 `Skip-Version: <包名>`。" />
 
 ## 文档构建工具链
 

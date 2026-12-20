@@ -88,7 +88,7 @@ hero:
 
 <CommandUsage usage="maimai level <level> [-p <page>]" :params="['level=等级，如 13+ 或 15', 'page=页码，默认为 1']" permission="public" :options="[{flag: '-p', desc: '指定页数，默认为 1。'}]" :aliases="['mai level']" />
 
-按照等级搜索谱面。<DocHint label="等级范围" kind="detail" text="`<level>` 可选 `1` 至 `15`，带加号的等级仅有 `7+` 至 `14+`。\n结果超过 1 页时以图片形式输出。" />
+按照等级搜索谱面。<DocHint label="等级范围" kind="detail" text="`<level>` 可选 `1` 至 `15`，带有加号的等级仅有 `7+` 至 `14+`。\n结果超过 1 页时以图片形式输出。" />
 
 示例：
 
@@ -203,7 +203,7 @@ hero:
 
 <CommandUsage usage="maimai chart <id_or_alias>" :params="['id_or_alias=歌曲 ID 或歌名、别名']" permission="public" :aliases="['mai chart']" />
 
-查询各难度谱面的物量、定数与谱师。<DocHint label="解析规则" kind="detail">解析规则同 <CommandInline command="maimai song" />，多首匹配时返回候选列表。</DocHint> <DocHint label="宴会场谱面" kind="detail" text="宴会场曲目额外输出评语、推荐玩家数与物量。" />
+查询各难度谱面的物量、定数与谱师。<DocHint label="解析规则" kind="detail">解析规则与 <CommandInline command="maimai song" /> 相同，多首匹配时返回候选列表。</DocHint> <DocHint label="宴会场谱面" kind="detail" text="宴会场曲目额外输出评语、推荐玩家数与物量。" />
 
 示例：
 
@@ -262,7 +262,7 @@ hero:
 
 <CommandUsage usage="maimai random <diff+level> [<dx_type>]" :params="['diff+level=难度与等级组合，如紫14+，* 为不限', 'dx_type=谱面类型 dx 或 sd，也可写中文']" permission="public" :aliases="['mai random']" />
 
-按照难度、等级与类型随机抽取曲目。<DocHint label="参数格式" kind="rule" text="`<diff+level>` 连写（如 `紫14+`），`*` 表示不限。\n`<dx_type>` 可选 `dx`/`sd`/`标准`/`標準`。" />
+按照难度、等级与类型随机抽取曲目。<DocHint label="参数格式" kind="rule" text="`<diff+level>` 连写（例如 `紫14+`），`*` 表示不限。\n`<dx_type>` 可选 `dx`/`sd`/`标准`/`標準`。" />
 
 示例：
 

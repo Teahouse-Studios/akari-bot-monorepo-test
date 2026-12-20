@@ -13,7 +13,7 @@ tab_label: 基础
 
 - **模块开发者**：通常无需直接调用 JobQueue，通过 `MessageSession` 收发消息时框架会自动完成跨进程通信。
 - **适配器开发者**：重点阅读“常用通信接口”与“后端选型”，了解 `PlatformAPI` 与 `ServerAPI` 的调用约定。
-- **框架维护者**：重点关注 `@signal` 广播信号与[JobQueue（进阶）](queue-advanced.md)中的底层节点生命周期。
+- **框架维护者**：重点关注 `@signal` 广播信号与 [JobQueue（进阶）](queue-advanced.md)中的底层节点生命周期。
 
 ## 常用通信接口
 
@@ -33,14 +33,14 @@ task_id = await PlatformAPI.post_message.submit(session_info, message, module_na
 
 说明：
 
-- **调用方式**：直接 `await` 会等待远端执行结果，调用 `.submit()` 仅等待后端接收任务。 <DocHint label="方法绑定" kind="detail" text="`ContextManager` 上的平台方法由 `context_method()` 自动绑定，参数签名与原方法一致。" />
+- **调用方式**：直接 `await` 会等待远程执行结果，调用 `.submit()` 仅等待后端接收任务。 <DocHint label="方法绑定" kind="detail" text="`ContextManager` 上的平台方法由 `context_method()` 自动绑定，参数签名与原方法一致。" />
 - **默认超时**：常规调用 120 秒、信号 30 秒、消息处理与发送最长 7200 秒，每个请求独立计时。
 - **投递语义**：RPC 保证至少投递一次，带副作用的操作超时后由调用方控制重试。 <DocHint label="备用会话" kind="detail" text="`PlatformAPI.post_message` 失败时会沿 `SessionInfo.next_hops` 依次请求备用会话，全部不可用时返回空列表。" />
-- **异常类型**：远端业务异常会在调用端重新抛出，通信或协议层失败则抛出以下 `RpcError` 子类：
+- **异常类型**：远程业务异常会在调用端重新抛出，通信或协议层失败则抛出以下 `RpcError` 子类：
   - `RpcUnavailableError`：目标服务离线或连接不可用。
-  - `RpcTimeoutError`：等待远端响应超时。
+  - `RpcTimeoutError`：等待远程响应超时。
   - `RpcCancelledError`：请求在执行前或执行中被取消。
-  - `RpcMethodNotFoundError`：远端未注册对应的 RPC 方法。
+  - `RpcMethodNotFoundError`：远程未注册对应的 RPC 方法。
   - `RpcProtocolError`：请求数据格式或协议帧无效。
 
 ### 广播信号
@@ -84,4 +84,4 @@ report = await invalidate_cache.gather(PeerSelector.service("Server"), version=8
 
 ## 下一步
 
-队列配置、节点身份、消息路由、数据表、维护窗口与优雅关闭参见[JobQueue（进阶）](queue-advanced.md)。
+队列配置、节点身份、消息路由、数据表、维护时段与正常退出参见 [JobQueue（进阶）](queue-advanced.md)。

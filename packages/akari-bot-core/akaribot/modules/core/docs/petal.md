@@ -27,7 +27,7 @@ order: 42
 
 <CommandUsage usage="petal sign" permission="public" :aliases="['sign', 'petals sign']" />
 
-执行每日签到并获取花瓣。<DocHint kind="rule" label="开关"><CommandInline command="setup sign false" /> 可停用当前场景的签到功能。</DocHint>
+执行每日签到并获取花瓣。<DocHint kind="rule" label="开关">执行 <CommandInline command="setup sign false" /> 可以停用当前场景的签到功能。</DocHint>
 
 <ChatExample
   :messages="[
@@ -50,7 +50,7 @@ order: 42
 
 <CommandUsage usage="petal give <petal> <user>" :params="['petal=转账的花瓣数量', 'user=带平台前缀的用户完整 ID']" permission="public" :aliases="['petals give']" />
 
-向同一实例内的其他用户转账花瓣。<DocHint kind="rule" label="参数限制" text="目标 ID 必须带平台前缀并与当前 `client_name` 一致，目标不可为自身，数量必须大于 0。" />
+向同一实例内的其他用户转账花瓣。<DocHint kind="rule" label="参数限制" text="目标 ID 必须包含平台前缀并与当前 `client_name` 一致，目标不可为自身，数量必须大于 0。" />
 
 <ChatExample
   :messages="[

@@ -37,7 +37,9 @@
 - 模块文档按 `category` 在侧边栏分组，条目显示模块名称。
 - 同一模块目录中的页面共享单个侧边栏条目并展示为页内标签，其中 `index.md` 对应“使用方法”，`development.md` 对应“安装与开发”，其余页面按 `order` 居中排列。 <DocHint label="主题差异" kind="detail" text="内置 `bundled` 主题省略标签栏，开发页作为常规页面列出。" />
 - 声明 `overview = false` 的包省略包级概览页，入口直达首页并直接列出页面。 <DocHint label="子分组" kind="detail" text="front matter 包含相同 `submenu` 的页面归入同一子分组。" />
-- 同一包内 `tab_group` 相同且至少包含 2 个页面的同级文档合并为页内标签组（例如“基础”与“进阶”），标签文字由 `tab_label` 指定（省略时使用 `title`）。外部 M3E 主题在侧边栏展示单个条目并渲染页首标签栏，内置 `bundled` 主题在侧边栏嵌套列出并在页首渲染回退标签栏。
+- 同一包内 `tab_group` 相同且至少包含 2 个页面的同级文档合并为页内标签组（例如“基础”与“进阶”），标签文字由 `tab_label` 指定（省略时使用 `title`）：
+  - 外部 M3E 主题在侧边栏展示单个条目并渲染页首标签栏。
+  - 内置 `bundled` 主题在侧边栏嵌套列出并在页首渲染回退标签栏。
 - 侧边栏首位固定为“首页”。一级分组图标配置在 `docs.toml` 的 `[icons]` 中，分类图标配置在 `[category_icons]` 中。 <DocHint label="取值" kind="detail" text="图标取值为主题注册的 Material 3 Expressive（M3E）图标名称。" />
 
 ## 站点配置
@@ -223,7 +225,10 @@ cache_control = ""        # 为空时 HTML 使用 no-cache，assets/ 使用 immu
 
 #### `DocHint` 渐进展开角标
 
-- 用于将次要细节、限制与规则收纳至行内角标，桌面端悬停或单击展开（点击外部或按 `Esc` 关闭），移动端（`<= 640px`）弹出模态底部抽屉（点击遮罩或下滑关闭）。支持 `label`、`title`、`kind`（`detail`、`tip`、`rule`、`limit`，默认标签分别为“细节”“提示”“规则”“限制”）、`position`（`above`、`below`、`above-after`、`below-after`）与 `text`（支持行内反引号代码、Markdown 链接 `[标签](地址)` 以及 `\n` 或直接换行实现多段换行，避免原始 HTML 标签），也可通过默认插槽嵌入链接或 `CommandInline`。 <DocHint label="编写规则" kind="rule" text="插槽内的占位符必须用反引号包裹，避免 VitePress 解析为未闭合标签。\nMarkdown 表格单元格内仅使用自闭合形式且避免未转义竖线。" />
+- 用于将次要细节、限制与规则收纳至行内角标： <DocHint label="编写规则" kind="rule" text="插槽内的占位符必须用反引号包裹，避免 VitePress 解析为未闭合标签。\nMarkdown 表格单元格内仅使用自闭合形式且避免未转义竖线。" />
+  - **交互方式**：桌面端悬停或单击展开（点击外部或按 `Esc` 关闭），移动端（`<= 640px`）弹出模态底部抽屉（点击遮罩或下滑关闭）。
+  - **支持属性**：`label`、`title`、`kind`（`detail`、`tip`、`rule`、`limit`，默认标签分别为“细节”“提示”“规则”“限制”）与 `position`（`above`、`below`、`above-after`、`below-after`）。
+  - **内容格式**：`text` 支持行内反引号代码、Markdown 链接 `[标签](地址)` 以及 `\n` 或直接换行实现多段换行，避免原始 HTML 标签。也可通过默认插槽嵌入链接或 `CommandInline`。
 - 外部 M3E 主题基于 `@m3e/web` 的 `m3e-rich-tooltip` 渲染。内置 `bundled` 主题使用 VitePress CSS 变量与 `<Teleport to="body">` 渲染浮层，无 `@m3e/web` 依赖。
 
 #### `ChatExample` 构建阶段扩展

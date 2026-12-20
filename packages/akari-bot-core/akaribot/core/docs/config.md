@@ -35,7 +35,7 @@ tab_label: 基础
 
 ### 读取配置值
 
-业务代码直接读取模板类属性即可。 <DocHint label="读取异常" kind="rule" text="未声明字段抛 `AttributeError`，占位符返回 `None`，类型不符记警告并返回原值。" />
+业务代码直接读取模板类属性即可。 <DocHint label="读取异常" kind="rule" text="未声明字段抛出 `AttributeError`，占位符返回 `None`，类型不符时记录警告并返回原值。" />
 
 示例：
 

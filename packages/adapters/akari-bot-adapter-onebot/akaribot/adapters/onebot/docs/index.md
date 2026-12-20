@@ -50,8 +50,8 @@ akaribot module add akari-bot-adapter-onebot
 - 群聊的目标前缀为 `QQ|Group`，私聊的目标前缀为 `QQ|Private`。2 个前缀同属 `QQ` 客户端身份。
 - 是否处理群临时会话由 `qq_enable_temp_session` 控制。
 - 群聊是否必须 `@` 机器人由 core 的 `config.mention_required` 控制。
-- 机器人默认忽略自身发送的消息。 <DocHint label="自身消息" kind="detail" text="启用 `qq_enable_listening_self_message` 后，自身消息也会进入处理流程。" />
-- 对于好友请求与群邀请，适配器默认仅自动同意超级用户和白名单用户发起的请求。 <DocHint label="自动审批" kind="detail" text="分别由 `qq_allow_approve_friend` 与 `qq_allow_approve_group_invite` 控制。" /> <DocHint label="事件处理" kind="detail" text="`config.quick_confirm` 开启时戳一戳确认。`config.enable_tos` 启用时记录违规。" />
+- 机器人默认忽略自身发送的消息。 <DocHint label="自身消息" kind="detail" text="启用 `qq_enable_listening_self_message` 后，机器人也会处理自身发送的消息。" />
+- 对于好友请求与群邀请，适配器默认仅自动同意超级用户和信任用户发起的请求。 <DocHint label="自动审批" kind="detail" text="分别由 `qq_allow_approve_friend` 与 `qq_allow_approve_group_invite` 控制。" /> <DocHint label="事件处理" kind="detail" text="启用 `config.quick_confirm` 时，戳一戳可用于确认操作。启用 `config.enable_tos` 时记录违规。" />
 
 ## 外部依赖
 

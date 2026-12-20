@@ -7,7 +7,7 @@ tab_label: 进阶
 
 # WebRender（进阶）
 
-本文说明 WebRender 的配置字段、回退机制、运维命令与进程生命周期。运行模式选型与模块调用示例参见[WebRender（基础）](webrender.md)。
+本文说明 WebRender 的配置字段、回退机制、运维命令与进程生命周期。运行模式选型与模块调用示例参见 [WebRender（基础）](webrender.md)。
 
 ## 配置项
 

@@ -280,7 +280,7 @@ order: 21
 
 <CommandUsage usage="setup timezone <offset>" :params="['offset=显示时区偏移，如 8、-5:30，reset 跟随场景时区']" permission="public" :aliases="['toggle timezone']" />
 
-设置个人显示时区偏移。<DocHint kind="detail" label="覆盖关系" text="该设置覆盖场景时区，格式与 `setup timeoffset` 一致。\n传入 `reset` 时清除个人偏移，恢复为跟随场景时区。" />
+设置个人显示时区偏移。<DocHint kind="detail" label="覆盖关系">该设置覆盖场景时区，格式与 <CommandInline command="setup timeoffset" /> 一致。传入 `reset` 时清除个人偏移，恢复为跟随场景时区。</DocHint>
 
 <ChatExample
   scope="qq.group"
@@ -296,7 +296,7 @@ order: 21
 
 <CommandUsage usage="setup cooldown <cd> [-m <module>]" :params="['cd=正整数冷却秒数，或 off / 0 / reset', 'module=单独指定的模块名称或别名']" :options="[{flag: '-m <module>', desc: '仅针对指定模块设置或重置冷却'}]" permission="admin" :aliases="['toggle cooldown']" />
 
-设置场景全局命令冷却秒数，或为单个模块单独设置冷却覆盖。<DocHint kind="rule" label="取值规则" text="正整数设置冷却秒数。\n`reset` 重置模块冷却覆盖，省略 `-m` 时重置全部模块的单独冷却设置。" />
+设置场景全局命令冷却秒数，或为单个模块单独设置冷却覆盖。<DocHint kind="rule" label="取值规则" text="传入正整数时设置冷却秒数。\n传入 `reset` 时重置模块冷却覆盖，省略 `-m` 时重置全部模块的单独冷却设置。" />
 
 <ChatExample
   scope="qq.group"

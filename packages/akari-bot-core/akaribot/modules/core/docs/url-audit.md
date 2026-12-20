@@ -6,7 +6,7 @@ order: 62
 
 维护全局 URL 允许规则与阻止规则，机器人发送消息前会按规则检查 URL。<DocHint kind="rule" label="权限要求" text="模块内命令均需要超级用户权限。" /><DocHint kind="detail" label="规则存储" text="规则存储在实例的 `data/url_audit/` 目录中。" />
 
-## 允许列表（allowlist）
+## 允许列表
 
 ### `url-audit allowlist add`
 
@@ -112,7 +112,7 @@ order: 62
   ]"
 />
 
-## 阻止列表（blocklist）
+## 阻止列表
 
 ### `url-audit blocklist add`
 

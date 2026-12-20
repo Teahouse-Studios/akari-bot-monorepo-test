@@ -97,7 +97,7 @@ description: 自然语言句式的触发方式、查询内容与账号要求。
 
 <CommandUsage usage="随个[dx|标准][颜色]<等级>" :params="['等级=等级，如 14+']" permission="public" type="regex" />
 
-按照条件随机抽取一首歌曲。<DocHint label="可选前缀" kind="rule" text="类型与颜色均可省略，必须指定等级（如 `随个dx紫14+`）。" /> <DocHint label="限制" kind="limit"><CommandInline command="maimai random" /> 支持的 `*` 无条件写法在此句式中不支持。</DocHint>
+按照条件随机抽取一首歌曲。<DocHint label="可选前缀" kind="rule" text="类型与颜色均可省略，必须指定等级（例如 `随个dx紫14+`）。" /> <DocHint label="限制" kind="limit"><CommandInline command="maimai random" /> 支持的 `*` 无条件写法在此句式中不支持。</DocHint>
 
 示例：
 

@@ -24,7 +24,7 @@ akaribot tui --mascot-placement floating
 
 ## 实例选择
 
-界面启动时会将当前实例写入注册表。 <DocHint label="定位规则" kind="detail" text="当前目录不属于任何实例且下级目录中仅有一个实例时自动切换。\n下级目录中有多个实例时输出提示并由你手动选择。\n无可用实例时先询问是否在当前目录初始化。" />
+界面启动时会将当前实例写入注册表。 <DocHint label="定位规则" kind="detail" text="当前目录不属于任何实例且下级目录中仅有 1 个实例时自动切换。\n下级目录中有多个实例时输出提示并由你手动选择。\n无可用实例时先询问是否在当前目录初始化。" />
 
 ## 页面总览
 
@@ -40,7 +40,7 @@ akaribot tui --mascot-placement floating
 
 ### 通用页内键位
 
-同一语义在各页面仅使用一个键位，页面按需绑定。
+同一语义在各页面仅使用 1 个键位，页面按需绑定。
 
 <FactList source="tui.key_syntax" />
 
@@ -118,7 +118,7 @@ akaribot tui --mascot-placement floating
 
 ### 文档
 
-管理站点构建、静态预览与开发预览。 <DocHint label="预览互斥" kind="limit" text="静态预览与开发预览共用 `cache/docs/node_modules`，同一时间仅能运行一个，离开页面时自动停止。" />
+管理站点构建、静态预览与开发预览。 <DocHint label="预览互斥" kind="limit" text="静态预览与开发预览共用 `cache/docs/node_modules`，同一时间仅能运行 1 个，离开页面时自动停止。" />
 
 键位：`r` 刷新、`b` 构建站点、`p` 静态预览、`e` 开发预览、`o` 打开浏览器、`m` 菜单（部署、同步主题、安装依赖与任务日志）。
 

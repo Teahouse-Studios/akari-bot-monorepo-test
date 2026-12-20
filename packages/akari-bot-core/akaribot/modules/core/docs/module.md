@@ -4,7 +4,7 @@ order: 12
 
 # module
 
-查看模块清单，控制模块在当前场景中的启用与停用，或全局加载、重载与卸载模块。<DocHint kind="rule" label="权限分层" text="`list` 公开，`enable`/`disable` 需场景管理员，`load`/`reload`/`unload` 需超级用户。" />
+查看模块清单，控制模块在当前场景中的启用与停用，或全局加载、重载与卸载模块。<DocHint kind="rule" label="权限分层" text="`list` 对所有用户公开，`enable`/`disable` 需要场景管理员权限，`load`/`reload`/`unload` 需要超级用户权限。" />
 
 ## 模块列表
 
@@ -34,7 +34,7 @@ order: 12
 
 <CommandUsage usage="module enable <module>..." :params="['module=要启用的模块名，可给出多个']" permission="admin" :aliases="['enable']" />
 
-在当前场景中启用指定模块，一次可以指定多个模块名称。<DocHint kind="rule" label="启用前检查" text="启用前检查平台能力（正则、事件、RSS）与机器人权限，缺失时提示具体原因。\n模块声明推荐模块时，命令随后询问是否一并启用。" />
+在当前场景中启用指定模块，一次可以指定多个模块名称。<DocHint kind="rule" label="启用前检查" text="启用前检查平台能力（正则、事件、RSS）与机器人权限，缺失时提示具体原因。\n模块声明推荐模块时，机器人随后询问是否一并启用。" />
 
 <ChatExample
   :messages="[
@@ -115,7 +115,7 @@ order: 12
 
 <CommandUsage usage="module reload <module>..." :params="['module=要重载的模块名，可给出多个']" permission="superuser" :aliases="['reload']" />
 
-重新加载指定模块，依赖该模块的其他模块会一并重载。<DocHint kind="rule" label="影响范围确认" text="重载范围超出指定模块时，命令会在执行前列出范围并请求确认。" />
+重新加载指定模块，依赖该模块的其他模块会一并重载。<DocHint kind="rule" label="影响范围确认" text="重载范围超出指定模块时，机器人会在执行前列出影响范围并请求确认。" />
 
 <ChatExample
   :messages="[

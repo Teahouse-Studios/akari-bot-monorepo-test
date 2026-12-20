@@ -12,7 +12,7 @@ order: 51
 
 <CommandUsage usage="say <display_msg>" :params="['display_msg=要复述的消息内容']" permission="superuser" />
 
-将输入内容按消息链格式解析并发送，跳过引用原消息。<DocHint kind="detail" label="AT 码转换">含平台前缀的用户 ID 会转为 AT 码提及用户，参见[占位符](../../../core/docs/placeholders.md)。</DocHint>
+将输入内容按消息链格式解析并发送，跳过引用原消息。<DocHint kind="detail" label="AT 码转换">包含平台前缀的用户 ID 会转换为 AT 码提及用户，参见[占位符](../../../core/docs/placeholders.md)。</DocHint>
 
 <ChatExample
   :messages="[
