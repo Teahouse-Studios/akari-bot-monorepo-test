@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-whois
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。查询结果为文本，字段数量取决于注册局实际返回的数据。
 
@@ -28,8 +28,10 @@ akaribot module add akari-bot-module-whois
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-whois" />
+
+## 外部服务
 
 外部服务为各级 WHOIS 服务器，此模块通过 `python-whois` 按域名后缀建立连接。响应中的日期字段均按 UTC 解析后转换为会话时区。若日期字段为列表，此模块会选取第一项。

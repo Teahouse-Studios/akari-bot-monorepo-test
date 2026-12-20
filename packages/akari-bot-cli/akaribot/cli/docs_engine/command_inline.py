@@ -15,7 +15,7 @@ DEFAULT_COMMAND_PREFIX = "~"
 
 _TAG_NAME = "CommandInline"
 _TAG_START_PATTERN = re.compile(rf"<{_TAG_NAME}(?=\s|/?>)")
-_SCAN_TAG_PATTERN = re.compile(r"<(CommandInline|ChatExample|CommandUsage|ModuleData|ModuleAlias)(?=\s|/?>)")
+_SCAN_TAG_PATTERN = re.compile(r"<(CommandInline|ChatExample|CommandUsage|ModuleData|ModuleAlias|DocHint)(?=\s|/?>)")
 _CLOSING_TAG_PATTERN = re.compile(rf"</{_TAG_NAME}\s*>")
 _BACKTICK_RUN_PATTERN = re.compile(r"`+")
 

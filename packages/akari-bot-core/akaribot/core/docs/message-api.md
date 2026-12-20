@@ -19,7 +19,7 @@
 | `session_info` | `SessionInfo` 快照，包含目标、发送者、平台能力、语言与权限 |
 | `sent` / `trigger_msg` | 已发送消息链列表（默认为空列表） / 解析器处理后的触发文本 |
 | `matched_msg` / `parsed_msg` | 正则或事件匹配结果 / 命令参数解析结果（无模板时可能为 `None`） |
-| `t` / `t_str` / `target` | 按会话语言翻译键或文本（`target` 已弃用，等价于 `session_info`） |
+| `t` / `t_str` / `target` | 按会话语言翻译键或文本 <DocHint label="已弃用" kind="limit" text="`target` 已弃用，等价于 `session_info`。" /> |
 
 `msg.session_info` 常用字段如下：
 
@@ -57,9 +57,8 @@ async def show(msg: Bot.MessageSession):
 
 说明：
 
-- `FinishedSession.message_id` 记录已发送的消息 ID 列表（平台未返回时为空列表），调用 `await sent.delete()` 可撤回该消息。
-- `callback` 在用户引用回复或点击交互按钮时触发，输入参数为响应的 `MessageSession`。`callback_timeout` 默认 1800 秒（传入 `None` 时不限制有效时间），`callback_once=True` 表示仅触发一次。
-- 省略 `callback_id` 时，框架会为无 `reply_id` 的按钮生成虚拟 ID。消息无按钮时按实际消息 ID 绑定。
+- `FinishedSession.message_id` 记录已发送的消息 ID 列表，调用 `await sent.delete()` 可撤回该消息。 <DocHint label="空列表" kind="detail" text="平台未返回消息 ID 时，`message_id` 为空列表。" />
+- `callback` 在用户引用回复或点击交互按钮时触发，输入参数为响应的 `MessageSession`。 <DocHint label="回调期限与 ID" kind="detail" text="`callback_timeout` 默认 1800 秒，传入 `None` 时不限制有效时间，`callback_once=True` 表示仅触发一次。\n省略 `callback_id` 时，框架会为无 `reply_id` 的按钮生成虚拟 ID，无按钮时按实际消息 ID 绑定。" />
 
 <NoticeBox type="warning">
 
@@ -94,12 +93,10 @@ async def choose(msg: Bot.MessageSession):
 
 说明：
 
-- **超时与锁**：默认超时 120 秒（传入 `None` 时不限制等待时间），等待期间释放执行锁并在返回前重新获取。超时、取消或重新获取锁失败时抛出 `WaitCancelException`。
-- **确认模式（`wait_confirm`）**：
-  - 传入 `confirm_token` 时要求原样回复这个口令，未传入时接受常规确认词（回复 `no` 返回 `False`）。
-  - 若启用全局 `no_confirm`，直接返回 `no_confirm_action`。设置 `consume_any_message=True` 时，任意消息都会结束等待。
-- **引用回复回退（`wait_reply`）**：平台不支持引用回复时，自动转为 `wait_next_message()`（`all_=True` 时转为 `wait_anyone()`），并以 `quote=False` 发送提示。
-- **匹配消息的处理方式**：`wait_confirm()` 与 `wait_reply()` 会直接取走匹配消息。`wait_next_message()` 与 `wait_anyone()` 收到的消息仍会经过常规解析器，命令消息不会结束等待。
+- **超时与锁**：默认超时 120 秒，等待期间释放执行锁并在返回前重新获取。 <DocHint label="超时与异常" kind="limit" text="传入 `None` 时不限制等待时间。\n超时、取消或重新获取锁失败时抛出 `WaitCancelException`。" />
+- **确认模式（`wait_confirm`）**：未传入 `confirm_token` 时接受常规确认词，传入时要求原样回复这个口令。 <DocHint label="全局开关" kind="detail" text="回复 `no` 返回 `False`。\n启用全局 `no_confirm` 时直接返回 `no_confirm_action`。\n设置 `consume_any_message=True` 时，任意消息都会结束等待。" />
+- **引用回复回退（`wait_reply`）**：平台不支持引用回复时，自动转为 `wait_next_message()`。 <DocHint label="回退参数" kind="detail" text="传入 `all_=True` 时转为 `wait_anyone()`，并以 `quote=False` 发送提示。" />
+- **匹配消息处理**：`wait_confirm()` 与 `wait_reply()` 会直接取走匹配消息。 <DocHint label="解析穿透" kind="rule" text="`wait_next_message()` 与 `wait_anyone()` 收到的消息仍会经过常规解析器，命令消息不会结束等待。" />
 
 <NoticeBox type="warning">
 
@@ -107,9 +104,7 @@ async def choose(msg: Bot.MessageSession):
 
 </NoticeBox>
 
-## 权限与常用会话操作
-
-### 权限检查
+## 权限检查
 
 | 方法 | 类型 | 说明 |
 | --- | --- | --- |
@@ -128,11 +123,11 @@ async def manage(msg: Bot.MessageSession):
         await msg.finish("权限不足")
 ```
 
-### 其他会话操作
+## 常用会话操作
 
 | 方法 | 关键参数（默认值） | 说明 |
 | --- | --- | --- |
-| `as_display()` | `text_only=False`、`element_filter=None`、`connector="\n"` | 将触发消息转换为文本，`text_only=True` 仅保留纯文本（主动会话调用前需要检查 `messages` 是否为空） |
+| `as_display()` | `text_only=False`、`element_filter=None`、`connector="\n"` | 将触发消息转换为文本 <DocHint label="主动会话" kind="limit" text="`text_only=True` 仅保留纯文本。\n主动会话调用前需要检查 `messages` 是否为空。" /> |
 | `delete()` | `reason=None` | 删除触发消息 |
 | `sleep()` / `hold()` / `release()` / `start_typing()` / `end_typing()` | `s` / 无 | 暂停并释放执行锁 / 保持或释放平台上下文 / 切换输入状态 |
 | `format_time()` / `format_num()` | `timestamp`、`date=True`、`simple=False`、`time=True`、`seconds=True`、`timezone=True` / `number`、`precision=0` | 按会话时区与语言格式化时间或格式化数值 |
@@ -141,22 +136,20 @@ async def manage(msg: Bot.MessageSession):
 | `kick_member()` / `ban_member()` / `unban_member()` | `user_id`、`reason=None`、`wait=False`（`kick_member` 支持 `wait`，`unban` 无 `reason`） | 移除、封禁或解除封禁成员 |
 | `add_reaction()` / `remove_reaction()` | 表情参数 | 对触发消息添加或移除回应表情 |
 | `grant_permission_group()` / `revoke_permission_group()` | 成员与权限组参数 | 管理平台权限组 |
-| `call_onebot_api()` / `handle_error_signal()` | `api_name`、`**kwargs` / 错误信号参数 | 调用 OneBot 扩展接口（平台不支持时返回 `{"success": False, "error": ...}`，`call_api()` 已弃用）或提交错误信号 |
+| `call_onebot_api()` / `handle_error_signal()` | `api_name`、`**kwargs` / 错误信号参数 | 调用 OneBot 扩展接口或提交错误信号 <DocHint label="兼容说明" kind="limit" text="平台不支持时返回 `{'success': False, 'error': ...}`。\n旧接口 `call_api()` 已弃用。" /> |
 
-## 消息链与消息元素
-
-### 消息链
+## 消息链
 
 `MessageChain` 用于组合与操作消息元素，常用方法如下：
 
 | 方法或运算 | 参数 | 说明 |
 | --- | --- | --- |
-| `MessageChain.assign(elements)` | 字符串、元素、列表或消息链 | 构造消息链，传入已有消息链时原样返回，需要独立副本时请调用 `copy()` |
+| `MessageChain.assign(elements)` | 字符串、元素、列表或消息链 | 构造消息链 <DocHint label="副本提醒" kind="tip" text="传入已有消息链时原样返回，需要独立副本时请调用 `copy()`。" /> |
 | `append()` / `insert()` / `remove()` | 元素或纯字符串（`insert` 需要 `index`） | 追加、插入（字符串自动转换为 `PlainElement`）或删除元素 |
 | `extend()` / `copy()` | 另一条消息链或元素列表 / 无 | 原地拼接或复制 |
-| `contains()` / `only()` / `in` | 元素类型或类型元组 | 检查包含或唯一类型（`in` 仅接受元素类型，传入实例抛出 `TypeError`） |
-| `+` / `+=` | `MessageChain`、元素列表或单个元素 | 返回深拷贝的新消息链或原地追加（不支持纯字符串） |
-| `to_str(text_only=True)` | `text_only`、`element_filter`、`connector` | 序列化为文本（默认 `text_only=True`，而 `as_display()` 默认 `False`） |
+| `contains()` / `only()` / `in` | 元素类型或类型元组 | 检查包含或唯一类型 <DocHint label="类型约束" kind="limit" text="`in` 仅接受元素类型，传入实例抛出 `TypeError`。" /> |
+| `+` / `+=` | `MessageChain`、元素列表或单个元素 | 返回深拷贝的新消息链或原地追加 <DocHint label="类型限制" kind="limit" text="不支持直接拼接纯字符串。" /> |
+| `to_str(text_only=True)` | `text_only`、`element_filter`、`connector` | 序列化为文本 <DocHint label="默认值差异" kind="detail" text="`to_str()` 默认 `text_only=True`，而 `as_display()` 默认为 `False`。" /> |
 
 示例：
 
@@ -171,9 +164,9 @@ text = chain.to_str(text_only=True)
 多平台与多语言消息链会在发送阶段自动匹配：
 
 - `PlatformMessageChain.assign(mapping)`：按 `session_info.target_from` 匹配，未匹配时回退至 `default`。
-- `I18NMessageChain.assign(mapping)`：按 `session_info.locale.locale` 匹配，必须包含 `default` 项，否则抛出 `ValueError`。
+- `I18NMessageChain.assign(mapping)`：按 `session_info.locale.locale` 匹配。 <DocHint label="必填项" kind="rule" text="映射必须包含 `default` 项，否则抛出 `ValueError`。" />
 
-### 消息元素
+## 消息元素
 
 核心框架提供 <DocMetric name="core.message_elements" /> 个消息元素构造器：
 
@@ -187,7 +180,7 @@ text = chain.to_str(text_only=True)
 
 </NoticeBox>
 
-### 消息节点与自动回退
+### 合并转发节点
 
 `MessageNodes.assign(values, name=None)` 将多条 `MessageChain` 组合为转发消息节点，支持直接传入 `send_message()`。
 
@@ -203,6 +196,8 @@ nodes = MessageNodes.assign([
 await msg.send_message(nodes)
 ```
 
+### 自动回退
+
 发送阶段，框架会按目标平台能力自动回退，对应规则如下：
 
 | 元素 | 所需平台能力 | 不支持时的回退行为 |
@@ -213,7 +208,7 @@ await msg.send_message(nodes)
 | `Button` / `ButtonFrame` | `support_button` | 过滤移除 |
 | `MessageNodes` | `support_handle_message_nodes` | 合成渲染为图片 |
 
-此外，空消息链会替换为 `error.message.chain.empty`，未通过 `is_safe` 检查的整条消息链会替换为 `error.message.chain.unsafe`。
+发送路径还内置空消息链与安全检查回退。 <DocHint label="回退键名" kind="detail" text="空消息链会替换为 `error.message.chain.empty`，未通过 `is_safe` 检查的整条消息链会替换为 `error.message.chain.unsafe`。" />
 
 ## 相关文档
 

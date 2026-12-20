@@ -26,11 +26,11 @@ akaribot module add akari-bot-module-mcv_rss
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 2 个模块均声明了 `rss=True`，适用于全部已接入平台。管理员在会话中启用对应模块后，机器人会定时推送新版本消息。
 
-模块运行条件如下：
+### 运行条件
 
 - `mcv-rss` 通过 WebRender 获取更新日志页面，实例需要在 core 配置中启用 `webrender.enable`。
 - 推送更新日志链接时，目标会话需要同时启用 `minecraft-news` 模块。
@@ -53,9 +53,11 @@ akaribot module add akari-bot-module-mcv_rss
 - `<客户端名称>|mcbv_rss`：保存基岩版正式版。
 - `<客户端名称>|mcnews`：保存已处理的更新日志标题，与 `minecraft-news` 模块共用。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mcv_rss" />
+
+## 外部服务
 
 模块访问的外部服务与轮询周期如下：
 

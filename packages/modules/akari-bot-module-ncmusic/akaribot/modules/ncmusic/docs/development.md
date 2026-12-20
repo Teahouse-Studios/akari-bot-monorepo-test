@@ -35,7 +35,7 @@ akaribot module add akari-bot-module-ncmusic
 - **搜索接口**：`<ncmusic_api>/search?keywords=<keyword>`
 - **详情接口**：`<ncmusic_api>/song/detail?ids=<sid>`
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，声明的支持语言为简体中文（`zh_cn`）。
 
@@ -45,8 +45,10 @@ akaribot module add akari-bot-module-ncmusic
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-ncmusic" />
+
+## 外部服务
 
 此模块依赖的外部服务为 `ncmusic_api` 指定的网易云音乐 API 服务。

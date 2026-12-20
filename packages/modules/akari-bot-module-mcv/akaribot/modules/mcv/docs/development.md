@@ -24,7 +24,7 @@ akaribot module add akari-bot-module-mcv
 
 是否查询 Google Play 取决于 core 探测到的出口 IP 所在国家，无需在模块中配置。若探测到的国家为 `China`，模块会跳过 Google Play 查询。若尚未探测到国家，模块仍会尝试请求 Google Play。
 
-## 权限与平台能力
+## 平台能力
 
 <CommandInline command="mcv" /> 与 <CommandInline command="mcv mcbv" /> 2 条命令对所有用户开放，适用于全部已接入平台（`available_for` 使用默认值 `*`）。执行查询时，运行环境需要能够访问 Mojang、Google Play 与 `store.rg-adguard.net`。
 
@@ -32,9 +32,11 @@ akaribot module add akari-bot-module-mcv
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mcv" />
+
+## 外部服务
 
 外部服务接口如下：
 

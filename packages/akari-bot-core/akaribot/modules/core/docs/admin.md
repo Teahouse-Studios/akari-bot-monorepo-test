@@ -12,9 +12,7 @@ order: 10
 
 <CommandUsage usage="admin add <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" />
 
-此命令将用户加入当前场景的机器人管理员名单。`<user>` 需要包含平台前缀（例如 `QQ|284719305`），缺少前缀时机器人会提示先使用 <CommandInline command="bind whoami" /> 查询。
-
-平台原生管理员与已在名单中的用户无需重复添加。
+将指定用户加入当前场景的机器人管理员名单。<DocHint kind="rule" label="前缀与例外"><CommandInline command="bind whoami" /> 可查询带平台前缀的完整 ID（例如 `QQ|284719305`）。缺少前缀时机器人会提示先查询，平台原生管理员与已在名单中的用户无需重复添加。</DocHint>
 
 <ChatExample
   :messages="[
@@ -27,7 +25,7 @@ order: 10
 
 <CommandUsage usage="admin remove <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" />
 
-此命令将用户移出当前场景的机器人管理员名单。移除自身时，机器人会要求输入确认内容，仅在确认后才移除。平台原生管理员无法通过此命令移除。
+将指定用户移出当前场景的机器人管理员名单。<DocHint kind="rule" label="自移除与原生管理员" text="移除自身时机器人会要求输入确认内容，确认后才移除。\n平台原生管理员无法通过此命令移除。" />
 
 <ChatExample
   :messages="[
@@ -55,13 +53,13 @@ order: 10
   ]"
 />
 
-## 封禁与退出群聊
+## 场景封禁
 
 ### `admin ban`
 
 <CommandUsage usage="admin ban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="admin" :aliases="['ban']" />
 
-此命令禁止指定用户在当前场景使用机器人，发送者自身无法被封禁。封禁记录按用户保存，同一用户绑定的其他平台账号一并受限。
+禁止指定用户在当前场景使用机器人。<DocHint kind="rule" label="作用域与限制" text="发送者自身无法被封禁。\n封禁记录按用户保存，同一用户绑定的其他平台账号一并受限。" />
 
 <ChatExample
   :messages="[
@@ -102,11 +100,13 @@ order: 10
   ]"
 />
 
+## 退出群聊
+
 ### `admin leave`
 
 <CommandUsage usage="admin leave" permission="admin" platforms="QQ 群聊" :aliases="['leave', 'dismiss']" />
 
-此命令仅在 QQ 群聊场景中可用，用于使机器人退出当前群聊，执行前需要你确认。
+使机器人退出当前 QQ 群聊。<DocHint kind="limit" label="适用平台" text="仅在 QQ 群聊场景中可用。" />
 
 <ChatExample
   :messages="[
@@ -117,6 +117,7 @@ order: 10
         { key: 'core.message.confirm' },
         { key: 'core.message.admin.leave.confirm' },
       ],
+      hint: { kind: 'rule', label: '二次确认', text: '执行前必须确认，回复“是”后机器人退出群聊。' },
     },
     { role: 'user', text: '是' },
     { role: 'bot', key: 'core.message.admin.leave.success' },

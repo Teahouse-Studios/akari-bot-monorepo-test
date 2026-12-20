@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-nbnhhsh
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。模块声明的支持语言仅包含简体中文（`zh_cn`）。
 
@@ -28,8 +28,10 @@ akaribot module add akari-bot-module-nbnhhsh
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-nbnhhsh" />
+
+## 外部服务
 
 查询时，此模块向外部服务 `https://lab.magiconch.com/api/nbnhhsh/guess` 发送 HTTP POST 请求，并以 JSON 格式提交待查询文本。

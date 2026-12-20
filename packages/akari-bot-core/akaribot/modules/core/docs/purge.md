@@ -12,9 +12,7 @@ order: 17
 
 <CommandUsage usage="purge" permission="superuser" />
 
-此命令清空实例的 `cache/` 目录。若目录为空，机器人会输出提示信息。
-
-此模块同时注册了定时清理任务，按 `auto_purge_crontab` 执行（默认值定义于 `config/global/config.global.toml`，为 `0 0 * * *`），清理范围与 <CommandInline command="purge" /> 命令相同。
+清空实例的 `cache/` 目录。<DocHint kind="detail" label="空目录与定时任务" text="目录为空时返回提示信息。\n模块同时按 `auto_purge_crontab`（默认 `0 0 * * *`，定义于 `config/global/config.global.toml`）执行相同范围的定时清理。" />
 
 <ChatExample
   :messages="[

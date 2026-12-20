@@ -22,11 +22,14 @@
 2. 结合[架构](architecture.md)，理解平台进程、Server 进程与消息收发流程。
 3. 需要自定义跨进程接口或控制信号时，查阅 [JobQueue](queue.md) 与[公开 API](public-api.md)。
 
-### 参与仓库开发或排查故障
+### 参与仓库开发
 
-1. 先阅读[开发流程](development-workflow.md)，完成环境搭建并了解测试与提交前检查命令。
-2. 遇到启动、权限或模块无响应问题时，优先查阅[常见问题](faq.md)。
-3. 排查多进程、存储或渲染问题时，再深入阅读[架构](architecture.md)、[配置](config.md)、[数据库](database.md)、[JobQueue](queue.md) 与 [WebRender](webrender.md)。
+先阅读[开发流程](development-workflow.md)，完成环境搭建并了解测试与提交前检查命令。
+
+### 排查故障
+
+1. 遇到启动、权限或模块无响应问题时，优先查阅[常见问题](faq.md)。
+2. 排查多进程、存储或渲染问题时，再深入阅读[架构](architecture.md)、[配置](config.md)、[数据库](database.md)、[JobQueue](queue.md) 与 [WebRender](webrender.md)。
 
 ## 文档地图
 
@@ -59,15 +62,20 @@
 | [JobQueue](queue.md) | 适配器开发者、维护者 | 跨进程通信后端、节点路由、RPC 与信号机制 |
 | [WebRender](webrender.md) | 部署者、模块开发者 | 本机与远程网页渲染配置、回退规则与调用接口 |
 
-### 接口参考与故障排查
+### 接口参考
 
 | 页面 | 适合谁读 | 内容概要 |
 | --- | --- | --- |
 | [公开 API](public-api.md) | 模块与适配器开发者 | `akaribot.core.api` 与 `akaribot.core.api.adapters` 分类速查 |
 | [完整 API 导出清单](api-reference.md) | 所有开发者 | 由源码自动生成的完整导出签名与参数索引 |
+
+### 常见问题
+
+| 页面 | 适合谁读 | 内容概要 |
+| --- | --- | --- |
 | [常见问题](faq.md) | 部署者、开发者 | 模块无响应、权限不足、自建实例、实例更新与贡献指南 |
 
-## 核心定位与依赖
+## 核心定位
 
 功能模块与平台适配器均通过稳定公开接口接入核心运行时。
 
@@ -76,8 +84,10 @@
 关键约定如下：
 
 - `akaribot`、`akaribot.modules`、`akaribot.adapters` 为无 `__init__.py` 的 [PEP 420](https://peps.python.org/pep-0420/) 命名空间目录，`akaribot.core` 为常规包。
-- `CORE_API_VERSION` 定义公开 API 版本号，运行时通过 `__api_version__` 导出。各成员包在 `manifest.toml` 的 `requires_core_api` 中声明兼容区间。
-- 实例根目录由环境变量 `AKARI_INSTANCE_DIR` 指定，未设置时使用进程当前目录。配置目录可通过 `AKARI_CONFIG_PATH` 单独覆盖。
+- `CORE_API_VERSION` 定义公开 API 版本号，运行时通过 `__api_version__` 导出。 <DocHint label="兼容声明" kind="rule" text="各成员包在 `manifest.toml` 的 `requires_core_api` 中声明兼容区间，注册前由框架校验。" />
+- 实例根目录由环境变量 `AKARI_INSTANCE_DIR` 指定，未设置时使用进程当前目录。 <DocHint label="配置覆盖" kind="detail" text="配置目录可通过环境变量 `AKARI_CONFIG_PATH` 单独覆盖。" />
+
+## 包依赖
 
 核心运行时依赖：<PackageDependencies package="akari-bot-core" />。
 
@@ -86,7 +96,7 @@
 | extra | 内容 |
 | --- | --- |
 | `s3` | `akari-bot-s3`，S3 兼容对象存储 |
-| `smtp` | `akari-bot-smtp`，SMTP 邮件上报；未安装时强制停用邮件功能 |
+| `smtp` | `akari-bot-smtp`，SMTP 邮件上报 <DocHint label="未安装时" kind="limit" text="未安装该依赖组时，系统强制停用邮件上报功能。" /> |
 | `mysql` | `asyncmy` 驱动 |
 | `image`、`chart` | `matplotlib`，统计图表 |
 | `full` | 上述 4 项以及品牌与表情资源包 |

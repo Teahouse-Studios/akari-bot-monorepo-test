@@ -2,6 +2,7 @@ import type { Theme } from "vitepress";
 
 import DocsFooter from "./footer/DocsFooter.vue";
 import CliCommandList from "./generated/CliCommandList.vue";
+import DocHint from "./generated/DocHint.vue";
 import DocMetric from "./generated/DocMetric.vue";
 import FactList from "./generated/FactList.vue";
 import PackageCatalog from "./generated/PackageCatalog.vue";
@@ -21,6 +22,9 @@ export default {
     context.app.component("PackageCatalog", PackageCatalog);
     context.app.component("CliCommandList", CliCommandList);
     context.app.component("FactList", FactList);
+    if (!context.app.component("DocHint")) {
+      context.app.component("DocHint", DocHint);
+    }
   },
 } satisfies Theme;
 

@@ -702,6 +702,32 @@ def _encode_text_attr(name: str, value: str) -> str:
     return f'{name}="{html.escape(value, quote=True)}"'
 
 
+def _resolve_hint_item(
+    bundle: LocaleBundle,
+    item: Any,
+    default_candidates: Sequence[str],
+    warnings: list[str],
+    source: str,
+) -> Any:
+    if isinstance(item, str):
+        return item
+    if not isinstance(item, Mapping):
+        return str(item)
+    candidates = _parse_scope(item["scope"]) if "scope" in item else tuple(default_candidates)
+    is_hint_spec = any(field in item for field in ("text", "title", "label", "kind"))
+    if not is_hint_spec and _has_i18n_spec(item):
+        return _resolve_text_spec(bundle, item, candidates, warnings, source)
+    output: dict[str, Any] = {}
+    for field, value in item.items():
+        if field == "scope":
+            continue
+        if field in {"text", "title", "label"} and isinstance(value, Mapping) and _has_i18n_spec(value):
+            output[field] = _resolve_text_spec(bundle, value, candidates, warnings, source)
+        else:
+            output[field] = value
+    return output
+
+
 def _resolve_message(
     bundle: LocaleBundle,
     item: Any,
@@ -712,10 +738,17 @@ def _resolve_message(
     if not isinstance(item, Mapping):
         return {"role": "bot", "text": str(item)}
     role = str(item.get("role") or "bot")
+    msg_candidates = _parse_scope(item["scope"]) if "scope" in item else tuple(default_candidates)
     resolved_text = _resolve_text_spec(bundle, item, default_candidates, warnings, source)
     output: dict[str, Any] = {"role": role, "text": resolved_text}
     if item.get("markdown") is True:
         output["markdown"] = True
+    if "hint" in item and item["hint"] is not None:
+        output["hint"] = _resolve_hint_item(bundle, item["hint"], msg_candidates, warnings, source)
+    if "hints" in item and isinstance(item["hints"], list):
+        output["hints"] = [
+            _resolve_hint_item(bundle, entry, msg_candidates, warnings, source) for entry in item["hints"]
+        ]
     return output
 
 
@@ -754,12 +787,21 @@ def _resolve_button(
             continue
         if field in {"label", "loading"}:
             output[field] = _resolve_text_spec(bundle, value, candidates, warnings, source)
+        elif field == "hint" and value is not None:
+            output["hint"] = _resolve_hint_item(bundle, value, candidates, warnings, source)
+        elif field == "hints" and isinstance(value, list):
+            output["hints"] = [_resolve_hint_item(bundle, entry, candidates, warnings, source) for entry in value]
         elif field == "messages" and isinstance(value, list):
             output["messages"] = [_resolve_message(bundle, item, candidates, warnings, source) for item in value]
         elif field == "reply":
             if isinstance(value, Mapping):
                 resolved_msg = _resolve_message(bundle, value, candidates, warnings, source)
-                if resolved_msg.get("markdown") is True or resolved_msg.get("role") != "bot":
+                if (
+                    resolved_msg.get("markdown") is True
+                    or resolved_msg.get("role") != "bot"
+                    or "hint" in resolved_msg
+                    or "hints" in resolved_msg
+                ):
                     output.setdefault("messages", []).append(resolved_msg)
                 else:
                     output["reply"] = resolved_msg["text"]
@@ -891,7 +933,7 @@ def _rewrite_chat_tag(
     return f"<ChatExample {joined}{closing}" if joined else f"<ChatExample{closing}"
 
 
-_VUE_TAG_START_PATTERN = re.compile(r"<(?:ChatExample|ModuleData|ModuleAlias|CommandInline)(?=\s|/?>)")
+_VUE_TAG_START_PATTERN = re.compile(r"<(?:ChatExample|ModuleData|ModuleAlias|CommandInline|DocHint)(?=\s|/?>)")
 
 
 def _find_inline_code_end(chunk: str, start: int, tick_count: int) -> int:

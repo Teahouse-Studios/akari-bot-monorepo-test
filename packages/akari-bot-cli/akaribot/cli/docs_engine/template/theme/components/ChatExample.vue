@@ -1,11 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import DocHint from "./DocHint.vue";
 import { resolveSiteLink } from "./generated";
+
+type ChatHintKind = "detail" | "tip" | "rule" | "limit";
+
+interface ChatHintSpec {
+  label?: string;
+  title?: string;
+  text: string;
+  kind?: ChatHintKind;
+}
+
+type ChatHintInput = string | ChatHintSpec;
 
 interface ChatMessage {
   role: string;
   text: string;
   markdown?: boolean;
+  hint?: ChatHintInput;
+  hints?: readonly ChatHintInput[];
 }
 
 interface ChatCard {
@@ -52,6 +66,51 @@ interface Bubble {
   role: "user" | "bot" | "divider";
   text: string;
   markdown?: boolean;
+  hints?: ChatHintSpec[];
+}
+
+function normalizeHint(input: ChatHintInput): ChatHintSpec | null {
+  if (typeof input === "string") {
+    const text = input.trim();
+    return text ? { text } : null;
+  }
+  if (!input || typeof input !== "object") return null;
+  const text = typeof input.text === "string" ? input.text.trim() : "";
+  if (!text) return null;
+  const spec: ChatHintSpec = { text };
+  if (typeof input.label === "string" && input.label.trim()) {
+    spec.label = input.label.trim();
+  }
+  if (typeof input.title === "string" && input.title.trim()) {
+    spec.title = input.title.trim();
+  }
+  if (
+    input.kind === "detail" ||
+    input.kind === "tip" ||
+    input.kind === "rule" ||
+    input.kind === "limit"
+  ) {
+    spec.kind = input.kind;
+  }
+  return spec;
+}
+
+function normalizeHints(
+  hint?: ChatHintInput,
+  hints?: readonly ChatHintInput[],
+): ChatHintSpec[] | undefined {
+  const result: ChatHintSpec[] = [];
+  if (hint !== undefined) {
+    const normalized = normalizeHint(hint);
+    if (normalized) result.push(normalized);
+  }
+  if (Array.isArray(hints)) {
+    for (const item of hints) {
+      const normalized = normalizeHint(item);
+      if (normalized) result.push(normalized);
+    }
+  }
+  return result.length ? result : undefined;
 }
 
 const DIVIDER_WAVE = /^[〰~～\s\uFE0F]+$/u;
@@ -79,16 +138,20 @@ function buildBubbles(
     return splitTrailingImages(
       messages
         .filter((message) => message.role === "divider" || message.text.trim())
-        .map((message) => ({
-          role:
-            message.role === "divider"
-              ? ("divider" as const)
-              : message.role === "user"
-                ? ("user" as const)
-                : ("bot" as const),
-          text: message.role === "divider" ? (message.text ?? "").trim() : message.text,
-          ...(message.markdown === true ? { markdown: true } : {}),
-        })),
+        .map((message) => {
+          const hints = normalizeHints(message.hint, message.hints);
+          return {
+            role:
+              message.role === "divider"
+                ? ("divider" as const)
+                : message.role === "user"
+                  ? ("user" as const)
+                  : ("bot" as const),
+            text: message.role === "divider" ? (message.text ?? "").trim() : message.text,
+            ...(message.markdown === true ? { markdown: true } : {}),
+            ...(hints ? { hints } : {}),
+          };
+        }),
     );
   }
 
@@ -320,7 +383,12 @@ function splitTrailingImages(bubbles: Bubble[]): Bubble[] {
       continue;
     }
     split.push(
-      { role: bubble.role, text, ...(bubble.markdown ? { markdown: true } : {}) },
+      {
+        role: bubble.role,
+        text,
+        ...(bubble.markdown ? { markdown: true } : {}),
+        ...(bubble.hints?.length ? { hints: bubble.hints } : {}),
+      },
       {
         role: bubble.role,
         text: images
@@ -363,7 +431,28 @@ function splitTrailingImages(bubbles: Bubble[]): Bubble[] {
         <span v-else class="chat-example__divider-wave" aria-hidden="true">〰〰〰</span>
         <span class="chat-example__divider-rule"></span>
       </div>
-      <div v-else class="chat-example__row" :class="`chat-example__row--${bubble.role}`">
+      <div
+        v-else
+        class="chat-example__row"
+        :class="[
+          `chat-example__row--${bubble.role}`,
+          { 'chat-example__row--has-hints': Boolean(bubble.hints?.length) },
+        ]"
+      >
+        <div
+          v-if="bubble.role === 'user' && bubble.hints?.length"
+          class="chat-example__hints chat-example__hints--user"
+        >
+          <DocHint
+            v-for="(hint, hintIndex) in bubble.hints"
+            :key="hintIndex"
+            :label="hint.label"
+            :title="hint.title"
+            :text="hint.text"
+            :kind="hint.kind"
+            position="above"
+          />
+        </div>
         <div
           class="chat-example__bubble"
           :class="{ 'chat-example__bubble--image': isImageOnly(bubble.text) }"
@@ -388,6 +477,34 @@ function splitTrailingImages(bubbles: Bubble[]): Bubble[] {
             <template v-else>{{ segment.text }}</template>
           </span>
         </div>
+        <div
+          v-if="bubble.role === 'bot' && bubble.hints?.length"
+          class="chat-example__hints chat-example__hints--bot"
+        >
+          <DocHint
+            v-for="(hint, hintIndex) in bubble.hints"
+            :key="hintIndex"
+            :label="hint.label"
+            :title="hint.title"
+            :text="hint.text"
+            :kind="hint.kind"
+            position="above-after"
+          />
+        </div>
+      </div>
+      <div
+        v-if="bubble.role === 'divider' && bubble.hints?.length"
+        class="chat-example__hints chat-example__hints--divider"
+      >
+        <DocHint
+          v-for="(hint, hintIndex) in bubble.hints"
+          :key="hintIndex"
+          :label="hint.label"
+          :title="hint.title"
+          :text="hint.text"
+          :kind="hint.kind"
+          position="above"
+        />
       </div>
       <div v-if="bubble.actions.length" class="chat-example__buttons" role="group">
         <button

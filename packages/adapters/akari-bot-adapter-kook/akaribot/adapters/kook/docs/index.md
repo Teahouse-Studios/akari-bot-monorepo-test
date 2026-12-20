@@ -47,10 +47,9 @@ akaribot config set kook_token <令牌> --table bot_kook_secret
 
 - 出站支持发送图片、音频与视频，入站仅处理文本与图片。
 - 消息按 KMD 格式渲染，链接按 Markdown 格式发送。
-- 频道与私聊的表情回应事件均可触发命令处理。
-- 发送前的内容审核由 core 配置 `config.enable_dirty_check` 控制。
+- 频道与私聊的表情回应事件均可触发命令处理。 <DocHint label="内容审核" kind="detail" text="发送前的内容审核由 core 配置 `config.enable_dirty_check` 控制。" />
 
-## 私聊与群聊
+## 会话规则
 
 - 服务器频道的目标前缀是 `KOOK|Group`。
 - 私聊的目标前缀是 `KOOK|Person`。

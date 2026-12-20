@@ -13,7 +13,7 @@
 3. 在 `context.py` 中继承 `ContextManager`，实现收发、撤回与管理操作。
 4. 在 `bot.py` 中注册上下文管理器、初始化客户端，并将平台事件交由 `Bot.process_message()` 处理。
 
-## 包结构与平台身份
+## 包结构
 
 标准适配器包的目录结构如下：
 
@@ -43,6 +43,8 @@ telegram = "akaribot.adapters.telegram"
 - `config_table = "bot_telegram"`：指向 `config.py` 中声明的配置表。
 - `credential_fields = ["telegram_token"]`：列出用于检查重复的登录信息字段。
 
+## 平台身份
+
 在 `info.py` 中声明平台名称与会话 ID 前缀。
 
 示例：
@@ -63,8 +65,7 @@ target_prefix_list = [f"{client_name}|Private", f"{client_name}|Group"]
 说明：
 
 - `platform_name` 为平台展示名称，`client_name` 在多实例部署时附带实例后缀（例如 `Telegram-alt`）。
-- 2 个前缀列表传入 `client_init()`，用于校验会话 ID 与建立平台路由映射。
-- 守护进程在导入适配器前设置 `instance_id`，当 `bot_<平台>.toml` 中 `enable = true` 时启动该实例。
+- 2 个前缀列表传入 `client_init()`，用于校验会话 ID 与建立平台路由映射。 <DocHint label="启动控制" kind="detail" text="守护进程在导入适配器前设置 `instance_id`，当 `bot_<平台>.toml` 中 `enable = true` 时启动该实例。" />
 
 ## 声明平台能力
 
@@ -93,7 +94,7 @@ features = Features(support_image=True, support_delete=True, support_private_msg
 
 说明：
 
-- **平台级能力判断**：`client_init()` 注册节点时会同步上报 `capabilities`，框架据此判断正则、事件（需要 `read_all_messages`）与 RSS（需要 `support_rss`）模块是否可用。
+- **平台级能力判断**：`client_init()` 注册节点时会同步上报 `capabilities`。 <DocHint label="受控模块" kind="detail" text="框架据此判断正则与事件模块（需要 `read_all_messages`）以及 RSS 模块（需要 `support_rss`）是否可用。" />
 - **场景级权限判断**：`check_bot_state()` 返回当前场景的 `BotState` 快照，框架据此校验模块声明的 `required_bot_permissions`。
 
 ## 实现 `ContextManager`
@@ -117,7 +118,7 @@ features = Features(support_image=True, support_delete=True, support_private_msg
 说明：
 
 - `derive_private_session()` 为基类具体方法，按 `target_id` 与 `target_from` 生成私聊会话副本，供 `send_private_msg()` 直接调用。
-- 跨进程方法由 `PlatformAPI` 包装，Server 根据 `SessionInfo` 路由至目标平台进程。平台专属扩展接口同样通过 `PlatformAPI` 声明并绑定。
+- 跨进程方法由 `PlatformAPI` 包装，Server 根据 `SessionInfo` 路由至目标平台进程。 <DocHint label="扩展接口" kind="tip" text="平台专属扩展接口同样通过 `PlatformAPI` 声明并绑定。" />
 
 ## 绑定平台入口
 
@@ -144,26 +145,28 @@ async def on_shutdown():
 
 说明：
 
-- **注册与初始化**：`Bot.register_bot()` 初始化 `PrivateData` 目录与 `Info.client_name`。`client_init()` 负责初始化数据库（可选 `load_module_db=True`）、连接语言快照并注册节点。退出时调用 `client_cleanup()` 释放资源。
-- **上下文槽位**：`register_context_manager()` 返回 `ctx_slot`，构造 `SessionInfo` 时必须包含该值。设置 `fetch_session=True` 的管理器专用于主动获取会话。
+- **注册与初始化**：`Bot.register_bot()` 初始化 `PrivateData` 目录与 `Info.client_name`。`client_init()` 初始化数据库、连接语言快照并注册节点。 <DocHint label="可选数据库与退出" kind="detail" text="`client_init()` 支持传入 `load_module_db=True`。\n退出时调用 `client_cleanup()` 释放资源。" />
+- **上下文槽位**：`register_context_manager()` 返回 `ctx_slot`，构造 `SessionInfo` 时必须包含该值。 <DocHint label="主动会话" kind="detail" text="设置 `fetch_session=True` 的上下文管理器专用于主动获取会话。" />
 - **消息入站**：收到平台消息时，适配器将场景、发送者、`message_id`、`reply_id`、`messages`、`ctx_slot` 与 `bot_id` 组装为 `SessionInfo`，再调用 `Bot.process_message(session, ctx)`。
 - **事件入站**：非消息类的平台事件通过 `EventInfo.assign(...)` 构造，再调用 `Bot.process_event()` 投递。
 
-## 进阶：多实例、配置与本地化
+## 进阶用法
 
-### 多实例部署
+### 多实例
 
-同一适配器支持并行启动多个实例。实例 ID 必须匹配 `[a-z0-9_]{1,24}`，对应配置表名为 `bot_<平台>-<实例ID>`（例如 `bot_telegram-alt`）。
+同一适配器支持并行启动多个实例，配置表名为 `bot_<平台>-<实例ID>`（例如 `bot_telegram-alt`）。 <DocHint label="命名与冲突校验" kind="rule" text="实例 ID 必须匹配 `[a-z0-9_]{1,24}`。\n启动前守护进程按 `manifest.toml` 中的 `credential_fields` 检查同平台实例的登录信息与监听端口，发现冲突时拒绝启动。" />
 
 - 指定实例 ID 时，`Info.resolve_client_name(platform_name)` 返回 `平台-实例ID`，`platform_name` 保持不变。
 - 实例配置表控制该实例的启用状态与差异配置，缺失项自动回退至平台基础配置表。
-- 启动前，守护进程按 `manifest.toml` 中的 `credential_fields` 检查同平台其他实例的登录信息与监听端口，发现冲突时拒绝启动。
 
-### 配置与本地化
+### 配置模板
 
 - 适配器配置通过 `@on_bot_config("<平台>")` 声明，公开表名为 `bot_<平台>`，密钥表名为 `bot_<平台>_secret`。
 - 配置注释在语言文件中的键名为 `config.comments.bot_<平台>.<字段名>`（密钥表附带 `_secret` 后缀）。
-- 面向用户的文案仅在适配器包的 `locales/zh_cn.json` 中维护。
+
+### 本地化
+
+面向用户的文案仅在适配器包的 `locales/zh_cn.json` 中维护。
 
 ## 相关文档
 

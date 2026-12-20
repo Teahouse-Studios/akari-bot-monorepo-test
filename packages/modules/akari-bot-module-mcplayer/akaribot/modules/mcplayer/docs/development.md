@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-mcplayer
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，适用于全部已接入平台（`available_for` 使用默认值 `*`）。成功获取皮肤与渲染图时，此命令会发送图片消息，因此目标平台需要支持发送图片。
 
@@ -30,9 +30,11 @@ akaribot module add akari-bot-module-mcplayer
 
 披风图片的缓存文件保存在 core 的缓存目录下，文件名为 `<uuid>_fixed.png`。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mcplayer" />
+
+## 外部服务
 
 外部服务接口如下：
 

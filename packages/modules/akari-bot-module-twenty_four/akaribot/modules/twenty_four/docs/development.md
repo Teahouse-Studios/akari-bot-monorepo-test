@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-twenty_four
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。
 
@@ -30,7 +30,7 @@ akaribot module add akari-bot-module-twenty_four
 
 对局状态保存在进程内存中。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-twenty_four" />
 

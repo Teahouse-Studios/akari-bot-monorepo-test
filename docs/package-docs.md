@@ -99,7 +99,7 @@ permission = "public"
 
 属性卡描述模块级信息。命令级权限配置在每条命令的 `CommandUsage` 上。单个包注册多个模块时按声明顺序列出。
 
-## 站点主题与组件
+## 站点主题
 
 站点主题由实例 `docs.toml` 的 `[theme].source` 选择：
 
@@ -111,6 +111,10 @@ source = "auto"   # auto | bundled | file:<模板路径>
 - **主题解析**：`auto` 依次查找实例根目录的 `akari-bot-docs-template`、`vendor/akari-bot-docs-template`、`docs-theme` 与仓库内子模块（submodule），均未找到时回退至 CLI 内置的 `bundled` 主题。
 - **主题清单**：外部模板通过根目录 `docs-theme.json` 声明主题目录、VitePress 与 Node.js 版本以及依赖，引擎仅静态复制主题目录。
 - **更新与安装**：主题源码位于 `vendor/akari-bot-docs-template` 子模块。日常更新运行 `akaribot docs sync-theme`，依赖变化时运行 `akaribot docs install-deps`。
+
+外部模板的组件使用 Material 3 Expressive（M3E）配色变量，外观会随读者的主题色、深色与浅色模式以及对比度设置自动变化。组件仅在构建后的站点中渲染，直接在 Markdown 阅读器中会显示为标签。
+
+## 文档组件
 
 `akari-bot-docs-template` 的主题内置以下组件，所有包文档都可直接使用：
 
@@ -139,18 +143,19 @@ source = "auto"   # auto | bundled | file:<模板路径>
 | `<ChatExample :log="['用户：~wiki 词条', '机器人：查询结果…']" />` | 纯文本对话示例，适用于纯动态计算结果、百科正文、纯图片与教学虚构示例。`log` 每行以“用户：”或“机器人：”开头，无前缀的行续接上一条气泡。`〰〰〰` 渲染为波浪分隔线，`--- 文字 ---` 或 `〰〰〰 文字 〰〰〰` 渲染为带居中文字的分隔线 |
 | `<ChatExample :messages="[{ role: 'bot', text: '**成功**', markdown: true }]" />` | 需要明确指定角色或 Markdown 渲染时使用，优先于 `log`。`role` 支持 `user`、`bot` 与 `divider`（`text` 非空时居中显示文字），`markdown` 为 `true` 时气泡内按 Markdown 渲染 |
 | `<ChatExample caption="群聊示例" bot-avatar="./avatar.png" :image-width="240" />` | 气泡上方的说明（支持 `:caption="{ key, params? }"`）、机器人头像与示例内图片宽度。未设置头像时使用站点配置的头像 |
-| `<ChatExample :buttons="[{ label: { key: 'my.btn.detail' }, reply: '用户：~wiki 词条' }]" />` | 消息下方的操作按钮，`label`、`loading`、`reply` 均支持字符串或 `{ key, params?, scope? }`，点击后将 `reply` 或 `messages` 追加至对话末尾。`oneShot` 为 `true` 时点击后禁用同组其余按钮 |
+| `<ChatExample :messages="[{ role: 'bot', text: '已启用', hint: '仅对当前会话生效' }, { role: 'divider', text: '10 分钟后', hints: [{ label: '规则', kind: 'rule', text: '超时后需要重新触发' }] }]" />` | 气泡级说明角标。`:messages` 与 `:buttons[].messages` 中的 `user`、`bot`、`divider` 项均支持 `hint`（字符串或 `{ label?, title?, text, kind? }`）或 `hints` 数组，并在构建阶段展开其中的 i18n 键 |
+| `<DocHint label="细节" title="默认路径" kind="detail" text="默认读取 `docs.toml`" />` | 行内渐进展开角标，`kind` 可选 `detail`、`tip`、`rule` 与 `limit`（默认标签分别为“细节”“提示”“规则”“限制”）。`text` 支持行内反引号代码、Markdown 链接 `[标签](地址)`（引擎自动改写相对 `.md` 链接）以及 `\n` 或直接换行实现多段换行（`<ChatExample>` JS 字符串同样使用 `\n`），避免原始 HTML 标签，`position` 可选 `above`、`below`、`above-after`、`below-after`（默认 `above`）。浮层无关闭按钮，桌面端悬停或单击展开并支持点击外部或按 `Esc` 关闭，移动端（`<= 640px`）弹出底部模态抽屉，点击遮罩或下滑关闭。需要嵌套 `CommandInline` 时使用插槽形式 `<DocHint label="提示" kind="tip">...</DocHint>`，插槽内的占位符必须用反引号包裹，表格单元格内仅使用自闭合形式且避免未转义竖线 |
+| `<ChatExample :buttons="[{ label: { key: 'my.btn.detail' }, reply: '用户：~wiki 词条' }]" />` | 消息下方的操作按钮，`label`、`loading`、`reply` 均支持字符串或 `{ key, params?, scope? }`，点击后将 `reply` 或 `messages` 追加至对话末尾。`oneShot` 为 `true` 时点击后禁用同组其余按钮。`:buttons` 仅用于命令实际返回的交互按钮，多场景分支或后续操作步骤应使用带文字的 `divider` 分隔行 |
 | `<ChatExample :card="{ title: '歌曲名', description: '歌手', url: 'https://example.com' }" />` | 机器人回复末尾的卡片消息 |
 
 内置 `bundled` 主题提供简化呈现，与外部模板的主要差异如下：
 
-- **同名基础组件**：提供 `ModuleMeta`、`ModuleAlias`、`ModuleConfig`、`ModuleData`、`NoticeBox`、`CommandUsage`、`ChatExample`、`PackageDependencies`、`ModuleConfigFields`、`AdapterCapabilities`、`CliCommandOptions`、`CliCommandList`、`PackageCatalog`、`DocMetric` 与 `FactList` 的基础实现。
+- **同名基础组件**：提供 `ModuleMeta`、`ModuleAlias`、`ModuleConfig`、`ModuleData`、`NoticeBox`、`CommandUsage`、`ChatExample`、`DocHint`、`PackageDependencies`、`ModuleConfigFields`、`AdapterCapabilities`、`CliCommandOptions`、`CliCommandList`、`PackageCatalog`、`DocMetric` 与 `FactList` 的基础实现。
 - **仅外部模板支持**：`CommandUsage` 的 `params` 悬浮提示与 `platforms` / `excluded` 平台徽章。
+- **`DocHint` 实现差异**：外部模板基于 `@m3e/web` 的 `m3e-rich-tooltip` 渲染。内置主题使用 VitePress CSS 变量与 `Teleport` 浮层渲染，无 `@m3e/web` 依赖。2 套主题均省略关闭按钮，桌面端支持悬停、单击固定、点击外部与按 `Esc` 关闭，移动端（`<= 640px`）使用底部模态抽屉并支持点击遮罩或下滑关闭，同时支持 `ChatExample` 的气泡级 `hint` / `hints` 角标。
 - **`ChatExample` 差异**：内置主题按纯文本渲染气泡并隐藏头像，图片点击后在新标签页打开。
 
 跨多个页面重复出现的固定说明段落（例如开发者提示、适配器出站代理规则、开放平台公共参考链接）统一存放在 `packages/akari-bot-cli/akaribot/cli/docs_engine/snippets/` 下。生成站点时这些片段会复制至 `_snippets/`，页面通过单独成行的 `<!-- @include: @/_snippets/<文件名>.md -->` 引入。
-
-外部模板的组件使用 Material 3 Expressive（M3E）配色变量，外观会随读者的主题色、深色与浅色模式以及对比度设置自动变化。组件仅在构建后的站点中渲染，直接在 Markdown 阅读器中会显示为标签。
 
 属性卡由生成器注入，其他组件按需使用，正文仍以 Markdown 为主。数据流向、进程内状态这类补充说明放在卡片之后的正文段落中。
 
@@ -174,9 +179,19 @@ source = "auto"   # auto | bundled | file:<模板路径>
 
 内置回退主题省略标签栏，开发页作为常规页面在侧边栏直接列出。
 
-## 页面与 front matter
+## 页面文件
 
-文档目录中的每个 Markdown 文件对应 1 个页面，文件名小写、使用连字符分词。页面可按以下格式添加 front matter：
+文档目录中的每个 Markdown 文件对应 1 个页面，文件名小写、使用连字符分词。
+
+页面标题默认提取正文中的第一个一级标题（跳过代码块），无一级标题时使用文件名。
+
+包有概览页时 `index.md` 始终排在最前，无概览页的包按 `order` 与路径排序。
+
+文档目录允许收录的文件后缀包括 `.md`、`.png`、`.jpg`、`.jpeg`、`.gif`、`.svg`、`.webp`、`.avif`、`.txt`、`.pdf`，其他后缀的文件会被忽略。文档目录中的符号链接不得指向目录之外。
+
+## front matter
+
+页面可按以下格式添加 front matter：
 
 ```markdown
 ---
@@ -191,13 +206,7 @@ submenu: 钩子
 
 引擎解析 `title`、`order`、`description` 与 `submenu` 4 个单行键值对，分别用于标题、排序、简介与侧边栏分组（仅接受标量，跳过列表或嵌套结构）。其余键原样保留并交由主题读取，例如首页的 `hero`。
 
-页面标题默认提取正文中的第一个一级标题（跳过代码块），无一级标题时使用文件名。
-
-包有概览页时 `index.md` 始终排在最前，无概览页的包按 `order` 与路径排序。
-
 `submenu` 将同一包内取值相同的页面归入同一无链接的 2 级分组，分组名称即字段值。未设置该字段的页面仍在包下直接列出，2 级分组排在未分组页面之后。
-
-文档目录允许收录的文件后缀包括 `.md`、`.png`、`.jpg`、`.jpeg`、`.gif`、`.svg`、`.webp`、`.avif`、`.txt`、`.pdf`，其他后缀的文件会被忽略。文档目录中的符号链接不得指向目录之外。
 
 ## 声明 entry point
 
@@ -216,11 +225,13 @@ module-my-module = "akaribot.modules.my_module"
 
 `akaribot.core` 与 `akaribot.modules.core` 分别以 `core`、`builtin` 提供文档。CLI 的 `cli` 条目由命令行工具自身合并。
 
-## 命令与生成产物
+## 构建命令
 
 `akaribot docs` 提供文档目录查看、主题同步、依赖安装、本机预览、开发热重载、站点构建、部署、状态查询与清理等子命令。完整子命令列表与选项参见 `packages/akari-bot-cli/akaribot/cli/docs/docs-engine.md`，或直接运行 `akaribot docs --help`。
 
 构建依赖 Node.js 与 `npm`，版本要求和依赖安装方式均由主题清单声明。其中 `install_mode` 为 `ci` 时执行 `npm ci`（内置主题采用此模式），为 `install` 时执行 `npm install`（`akari-bot-docs-template` 采用此模式）。
+
+## 生成产物
 
 生成产物与状态文件默认位于以下路径：
 

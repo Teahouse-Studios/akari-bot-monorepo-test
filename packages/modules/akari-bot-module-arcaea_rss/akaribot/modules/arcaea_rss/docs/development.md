@@ -20,9 +20,11 @@ akaribot module add akari-bot-module-arcaea_rss
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块通过 `Bot.post_message` 向已启用该模块的会话主动推送消息。
+
+## 轮询机制
 
 此模块每 60 秒轮询一次 `https://webapi.lowiro.com/webapi/serve/static/bin/arcaea/apk/`。接口请求仅尝试一次，获取或解析失败时定时任务会等待下一个周期。若任务执行期间抛出异常，机器人会在调试模式下记录异常调用栈。
 
@@ -34,8 +36,10 @@ akaribot module add akari-bot-module-arcaea_rss
 
 已记录的版本号按客户端分别保存在 core 的 `stored_data` 数据表中，键名格式为 `<客户端名称>|arcaea_rss`。同一实例下的多个客户端各自维护独立记录。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-arcaea_rss" />
+
+## 外部服务
 
 外部服务为 `webapi.lowiro.com` 提供的安装包信息接口。

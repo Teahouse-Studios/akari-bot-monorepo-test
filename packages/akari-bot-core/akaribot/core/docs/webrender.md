@@ -22,13 +22,9 @@ WebRender 通过 `akari-bot-webrender` 客户端将 HTML、网页或页面元素
 | `enable=true`、`remote_only=true`、URL 非空 | 跳过本机浏览器，全部请求（包含状态查询）转发至远程服务 |
 | `enable=true`、`remote_only=true`、URL 为空 | 未配置远程服务，渲染不可用 |
 
-## 配置与启用
+## 启用方式
 
-<ModuleConfig table="webrender" />
-
-<ModuleConfigFields table="webrender" />
-
-以下示例展示如何通过 CLI 修改配置：
+以下示例展示如何通过 CLI 启用并修改渲染配置：
 
 ```sh
 akaribot config schema --table webrender
@@ -36,9 +32,15 @@ akaribot config set enable true --table webrender
 akaribot config set browser_type firefox --table webrender
 ```
 
-修改配置后需要重启实例才能生效，<CommandInline command="webrender reload" /> 仅重启浏览器实例。
+修改配置后需要重启实例才能生效。 <DocHint label="重载范围" kind="tip">执行 <CommandInline command="webrender reload" /> 仅重启浏览器实例，用于无需重启机器人即可重新初始化渲染器。</DocHint>
 
 远程渲染服务的部署方式参见独立项目 [`akari-bot-webrender`](https://github.com/Teahouse-Studios/akari-bot-webrender)。
+
+## 配置项
+
+<ModuleConfig table="webrender" />
+
+<ModuleConfigFields table="webrender" />
 
 ## 在模块中调用
 
@@ -67,11 +69,13 @@ if await check_web_render_status():
 - `web_render.source(SourceOptions(...))`：获取渲染后的页面源码或文本。
 - `web_render.get_raw(RawOptions(...))`：发送原始请求并返回响应内容。
 
-## 文本回退与远程回退
+## 文本回退
 
 `await check_web_render_status()` 返回 `False` 时，调用方无需发起截图请求。
 
 帮助菜单在渲染前检查 `Bot.Info.web_render_status`，服务不可用时自动展示为文字或表格。未预先检查的模块在调用失败返回 `None` 后同样转为纯文本输出。
+
+## 远程回退
 
 <NoticeBox type="info" title="远程回退">
 
@@ -83,20 +87,22 @@ if await check_web_render_status():
 
 </NoticeBox>
 
-## 运维命令与生命周期
-
-Server 启动时在后台任务中调用 `init_web_render()`，并将 `check_web_render_status()` 的结果写入 `Bot.Info.web_render_status`。
-
-初始化失败时，系统仅记录日志并将服务状态标记为不可用。进程退出时由 `close_web_render()` 关闭本机浏览器。
+## 运维命令
 
 内置基础模块 `webrender` 提供以下超级用户管理命令：
 
 | 命令 | 说明 |
 | --- | --- |
 | <CommandInline command="webrender status" /> | 查看渲染服务状态 |
-| <CommandInline command="webrender start" /> | 按当前配置初始化（`remote_only` 模式下仅检查远程状态） |
-| <CommandInline command="webrender stop" /> | 关闭本机浏览器（`remote_only` 模式下仅更新状态标志） |
+| <CommandInline command="webrender start" /> | 按当前配置初始化 <DocHint label="远程模式" kind="detail" text="`remote_only` 模式下仅检查远程服务状态。" /> |
+| <CommandInline command="webrender stop" /> | 关闭本机浏览器 <DocHint label="远程模式" kind="detail" text="`remote_only` 模式下仅更新状态标志。" /> |
 | <CommandInline command="webrender reload" /> | 先关闭再重新初始化 |
+
+## 进程生命周期
+
+Server 启动时在后台任务中调用 `init_web_render()`，并将 `check_web_render_status()` 的结果写入 `Bot.Info.web_render_status`。
+
+初始化失败时，系统仅记录日志并将服务状态标记为不可用。进程退出时由 `close_web_render()` 关闭本机浏览器。
 
 ## 相关文档
 

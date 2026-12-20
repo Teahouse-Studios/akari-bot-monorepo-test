@@ -44,7 +44,7 @@ async def test_version(tester: Tester):
 
 `Tester` 还提供 `mock_config(ConfigCls, 字段=值)`，返回上下文管理器，用于在进程内覆盖配置项。
 
-`expected` 参数接收 `Expectation` 实例。在自研运行器中传入 `None` 表示需要人工复核，在 CI 模式下该子测试会标记为 SKIP。pytest 前端将 `expected=None` 的子测试直接判定为通过。
+`expected` 参数接收 `Expectation` 实例。 <DocHint label="省略期望值" kind="detail" text="传入 `None` 在自研运行器中表示人工复核，CI 模式下标记为 SKIP。\npytest 前端将 `expected=None` 的子测试直接判定为通过。" />
 
 ## `@case`
 
@@ -88,11 +88,7 @@ async def _(msg: Bot.MessageSession, word: str):
 
 `Contains` 同时检查纯文本与带媒体描述的完整文本。`ActionContains` 用于撤回、禁止发言等平台操作。
 
-`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数，按以下规则判定：
-
-- **捕获与参数匹配**：在 `as_sendable()` 渲染前捕获 `I18NContext` 与内嵌的 `{I18N:...}` 记录。支持按 `params` 子集匹配，参数值可传入具体值、`Expectation` 或布尔判断函数。
-- **渲染回退**：对于直接调用 `session.locale.t(...)` 的命令，当 `params` 提供了模板声明的全部占位符取值时，匹配器会自动改用当前 `session_info` 渲染文案并匹配输出文本。
-- **键名与完整性校验**：语言文件中不存在指定键名时直接抛出 `KeyError`，防止拼写错误或已删除的键在 `Not(HasI18N(...))` 中误判定为通过。输出中残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 标记时判定为失败。
+`HasI18N(key, **params)` 用于校验本地化文案键名与插值参数。 <DocHint label="捕获与匹配" kind="detail" text="在 `as_sendable()` 渲染前捕获 `I18NContext` 与内嵌的 `{I18N:...}` 记录，支持按 `params` 子集匹配（值可为具体值、`Expectation` 或布尔判断函数）。\n直接调用 `session.locale.t(...)` 且提供全部占位符时，会自动改用当前 `session_info` 渲染并匹配文本。" /> <DocHint label="键名与残留校验" kind="limit" text="语言文件中不存在指定键名时直接抛出 `KeyError`，避免在 `Not(HasI18N(...))` 中误通过。\n输出残留未展开的 `{I18N:...}`、`${...}` 或 `{TERM:...}` 标记时判定为失败。" />
 
 ## 测试环境
 
@@ -126,7 +122,7 @@ await tester.integrate(
 )
 ```
 
-每次调用 `tester.integrate()` 前，测试框架都会清除解析器的重复匹配指纹缓存，确保连续发送相同格式的正则消息都能独立触发。用例本身仍应仅校验对外可观察行为，避免依赖这些内部实现细节。
+每次调用 `tester.integrate()` 前，测试框架都会清除解析器的重复匹配指纹缓存。 <DocHint label="缓存清理目的" kind="detail" text="清除缓存确保连续发送相同格式的正则消息都能独立触发，用例本身应仅校验对外可观察行为。" />
 
 测试环境还提供以下模拟组件：
 
@@ -144,7 +140,7 @@ await tester.integrate(
 
 ## Fixture
 
-`load_modules()` 默认调用 `load_http_fixtures()` 与 `load_webrender_fixtures()`，自动发现并加载各包 `tests/fixtures/http/` 与 `tests/fixtures/webrender/` 下的录制数据，同时默认拦截未录制的网络请求。
+`load_modules()` 默认发现并加载各包 `tests/fixtures/{http,webrender}/` 下的录制数据，同时拦截未录制的网络请求。 <DocHint label="加载与放行" kind="detail" text="底层分别调用 `load_http_fixtures()` 与 `load_webrender_fixtures()`。\n设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 可放行未录制的请求。\nHTTP 录制文件名根据 URL、请求方法与请求体摘要计算哈希生成，同一 URL 的不同请求体保存为独立文件。" />
 
 新增网络模块用例或合成数据时，请使用以下工具录制或构造数据：
 
@@ -152,10 +148,6 @@ await tester.integrate(
 - WebRender 数据使用 `tools/capture_webrender_fixtures.py` 录制。
 - 定时任务的 HTTP 与 WebRender Fixture 使用 `tools/capture_schedule_fixtures.py` 捕获。
 - 无法录制的合成 Fixture 使用 `tools/build_synthetic_fixtures.py` 构造。
-
-设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 时放行未录制的请求。
-
-HTTP 录制数据的文件名根据 URL、请求方法与请求体摘要计算哈希值生成。同一 URL 的不同请求体分别保存为独立文件。
 
 ## 常见陷阱
 

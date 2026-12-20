@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-nintendo_err
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。结果以嵌入卡片返回，提示文案与已本地化的字段名称随会话语言展示。各错误代码的具体说明来自包内收录数据。
 
@@ -30,8 +30,10 @@ akaribot module add akari-bot-module-nintendo_err
 
 错误代码数据随模块安装包分发。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-nintendo_err" />
+
+## 本地资源
 
 错误代码数据内置于包内的 `ctr_support.py`、`ctr_results.py`、`wiiu_support.py`、`wiiu_results.py` 与 `switch.py` 中。所有查询过程均在本机完成。

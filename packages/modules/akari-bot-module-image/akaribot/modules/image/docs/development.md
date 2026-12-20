@@ -20,17 +20,19 @@ akaribot module add akari-bot-module-image
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 权限要求
 
-- 此模块声明了 `required_superuser=True`，仅超级用户可以执行模块内的命令。
-- 运行平台需要支持接收与发送图片消息。
-- 此模块从当前消息或后续消息中提取图片元素，填充白色背景后发送转换生成的图片。
+此模块声明了 `required_superuser=True`，仅超级用户可以执行模块内的命令。
+
+## 平台能力
+
+运行平台需要支持接收与发送图片消息。此模块从当前消息或后续消息中提取图片元素，填充白色背景后发送转换生成的图片。
 
 ## 数据表
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-image" />
 

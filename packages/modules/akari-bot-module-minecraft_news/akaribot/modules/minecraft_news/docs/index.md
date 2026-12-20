@@ -4,17 +4,11 @@
 
 ## 推送
 
-管理员可以在目标会话中执行 <CommandInline command="module enable minecraft-news" /> 或 <CommandInline command="module enable feedback-news" /> 启用对应模块。2 个模块互为推荐模块，启用其中一个时，机器人会提示启用另一个。
+管理员可以在目标会话中执行 <CommandInline command="module enable minecraft-news" /> 或 <CommandInline command="module enable feedback-news" /> 启用对应模块，机器人会每 600 秒检查一次更新。<DocHint label="推荐联动" kind="tip" text="2 个模块互为推荐模块，启用其中一个时会提示启用另一个。" />
 
-启用后，机器人通过定时任务每 600 秒检查一次更新。各模块的推送内容如下：
+`minecraft-news` 推送 Minecraft 官网文章的标题、摘要、链接与封面图片。<DocHint label="首次检查" kind="detail" text="按文章标题去重。首次检查会将现有文章标题记录为初始状态，此后仅推送新发布的文章。" />
 
-- `minecraft-news`：推送 Minecraft 官网文章的标题、摘要、链接与封面图片。
-- `feedback-news`：推送 Minecraft Feedback 中 `beta` 与 `article` 2 个分区的文章名称与链接。
-
-推送去重规则如下：
-
-- `minecraft-news`：按文章标题去重。首次检查时会将现有文章标题记录为初始状态，此后仅推送新发布的文章。
-- `feedback-news`：按文章名称去重。首次检查时会直接推送尚未记录的文章。
+`feedback-news` 推送 Minecraft Feedback 中 `beta` 与 `article` 2 个分区的文章名称与链接。<DocHint label="首次检查" kind="detail" text="按文章名称去重。首次检查会直接推送尚未记录的文章。" />
 
 ## 推送示例
 

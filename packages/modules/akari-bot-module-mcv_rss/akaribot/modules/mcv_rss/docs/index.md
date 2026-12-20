@@ -6,16 +6,11 @@
 
 `mcv-rss` 与 `mcbv-rss` 均为定时推送模块，由定时任务自动触发。管理员可以在会话中执行 <CommandInline command="module enable mcv-rss" /> 或 <CommandInline command="module enable mcbv-rss" /> 启用对应模块。
 
-2 个模块分别负责以下推送内容：
+`mcv-rss` 检测 Java 版正式版与快照，发现未记录的新版本时推送版本号、更新时间与推送时间。<DocHint label="联动推送" kind="detail" text="检测到新版本时同步检查 `minecraft.net` 更新日志标题，若标题尚未记录，会向已启用 `minecraft-news` 模块的会话推送更新日志链接。" />
 
-- `mcv-rss`：检测 Java 版正式版与快照，发现未记录的新版本时推送版本号、更新时间与推送时间。
-- `mcbv-rss`：通过 Google Play 检测基岩版正式版，发现未记录的新版本时推送版本号。
-
-`mcv-rss` 检测到新版本时还会检查 `minecraft.net` 上的更新日志标题。若该标题尚未记录，`mcv-rss` 会向已启用 `minecraft-news` 模块的会话推送对应的更新日志链接。
+`mcbv-rss` 通过 Google Play 检测基岩版正式版，发现未记录的新版本时推送版本号。<DocHint label="地区限制" kind="limit" text="机器人所在网络出口位于中国大陆或尚未识别所在地区时，跳过基岩版更新推送。" />
 
 模块会记录已检测到的版本与更新日志标题，仅在发现未记录的新内容时触发推送。
-
-机器人所在网络出口位于中国大陆或尚未识别所在地区时，`mcbv-rss` 会跳过基岩版更新推送。
 
 ## 推送示例
 

@@ -303,6 +303,118 @@ def _test_inject_module_fact_props():
     )
 
 
+def _test_message_and_button_hints():
+    bundle = _bundle(
+        {
+            "demo.ask": "查看规则",
+            "demo.ok": "已启用于{TERM:target}",
+            "demo.hint_label": "冷却",
+            "demo.hint_title": "频率限制",
+            "demo.hint_text": "每个{TERM:target}每 ${sec} 秒一次。",
+            "demo.hint_direct": "支持私聊与群聊。",
+            "demo.tip_text": "使用 `~status` 查看状态。",
+            "demo.btn_label": "详情",
+            "demo.btn_reply": "回复完成",
+        },
+        {
+            "target": "会话",
+            "target.qq.group": "群聊",
+            "target.private": "私聊",
+        },
+    )
+    source = (
+        '<ChatExample scope="qq.group" :messages="['
+        "{ role: 'user', text: '~go', hint: '纯文本角标' },"
+        "{ role: 'bot', key: 'demo.ok', hint: { "
+        "label: { key: 'demo.hint_label' }, "
+        "title: { key: 'demo.hint_title' }, "
+        "kind: 'limit', "
+        "text: { key: 'demo.hint_text', params: { sec: 30 } } } },"
+        "{ role: 'divider', text: '1 分钟后', hints: ["
+        "'分隔说明', "
+        "{ key: 'demo.hint_direct' }, "
+        "{ scope: 'private', kind: 'tip', text: { key: 'demo.tip_text' } }, "
+        "{ kind: 'rule', label: '固定', text: '保留纯文本' }"
+        "] }"
+        ']" :buttons="['
+        "{ label: { key: 'demo.btn_label' }, "
+        "hint: { kind: 'detail', text: { key: 'demo.hint_direct' } }, "
+        "reply: { key: 'demo.btn_reply', hint: { kind: 'rule', text: { key: 'demo.hint_text', params: { sec: 10 } } } } },"
+        "{ label: '更多', messages: ["
+        "{ role: 'bot', text: '子消息', hints: [{ kind: 'tip', text: { key: 'demo.tip_text' } }] }"
+        "] }"
+        ']" />'
+    )
+    warnings: list[str] = []
+    rendered = compile_chat_examples(source, bundle, source="demo/index.md", warnings=warnings)
+    messages = _extract_attr(rendered, ":messages")
+    buttons = _extract_attr(rendered, ":buttons")
+    return (
+        warnings == []
+        and messages
+        == [
+            {"role": "user", "text": "~go", "hint": "纯文本角标"},
+            {
+                "role": "bot",
+                "text": "已启用于群聊",
+                "hint": {
+                    "label": "冷却",
+                    "title": "频率限制",
+                    "kind": "limit",
+                    "text": "每个群聊每 30 秒一次。",
+                },
+            },
+            {
+                "role": "divider",
+                "text": "1 分钟后",
+                "hints": [
+                    "分隔说明",
+                    "支持私聊与群聊。",
+                    {"kind": "tip", "text": "使用 `~status` 查看状态。"},
+                    {"kind": "rule", "label": "固定", "text": "保留纯文本"},
+                ],
+            },
+        ]
+        and buttons
+        == [
+            {
+                "label": "详情",
+                "hint": {"kind": "detail", "text": "支持私聊与群聊。"},
+                "messages": [
+                    {
+                        "role": "bot",
+                        "text": "回复完成",
+                        "hint": {"kind": "rule", "text": "每个群聊每 10 秒一次。"},
+                    }
+                ],
+            },
+            {
+                "label": "更多",
+                "messages": [
+                    {
+                        "role": "bot",
+                        "text": "子消息",
+                        "hints": [{"kind": "tip", "text": "使用 `~status` 查看状态。"}],
+                    }
+                ],
+            },
+        ]
+    )
+
+
+def _test_doc_hint_tag_keeps_slot_scannable():
+    bundle = _bundle({"demo.ok": "完成"})
+    source = (
+        '<DocHint label="提示" text="使用 `~help` 查询" /> '
+        '<DocHint label="扩展" kind="rule">执行 '
+        "<ChatExample :messages=\"[{ role: 'bot', key: 'demo.ok' }]\" />"
+        "</DocHint>"
+    )
+    warnings: list[str] = []
+    rendered = compile_chat_examples(source, bundle, source="demo/index.md", warnings=warnings)
+    return warnings == [] and '<DocHint label="提示" text="使用 `~help` 查询" />' in rendered and "完成" in rendered
+
+
 def _test_real_repo_chat_examples_zero_warnings():
     repo_root = Path(__file__).resolve().parents[3]
     packages_dir = repo_root / "packages"
@@ -356,6 +468,8 @@ async def test_docs_chat_i18n(tester: Tester):
     await tester.test(_test_parts_lines_and_markdown, "展开 parts、lines 拼接并保留 markdown 标志")
     await tester.test(_test_scope_term_and_recursive_i18n, "按 scope 展开 TERM 与递归 I18N 引用")
     await tester.test(_test_buttons_caption_and_card, "递归展开 buttons、caption 与 card")
+    await tester.test(_test_message_and_button_hints, "保留并展开消息、分隔线与按钮中的 hint 和 hints")
+    await tester.test(_test_doc_hint_tag_keeps_slot_scannable, "跳过 DocHint 起始标签并保留插槽内容可扫描")
     await tester.test(_test_backticks_and_code_exclusions, "保留属性值内反引号并跳过代码区与注释区")
     await tester.test(_test_locale_fallback_isolation_and_warnings, "多语言回退、全局存储隔离与警告记录")
     await tester.test(_test_inject_module_fact_props, "为省略参数的 ModuleData 与 ModuleAlias 注入静态属性")

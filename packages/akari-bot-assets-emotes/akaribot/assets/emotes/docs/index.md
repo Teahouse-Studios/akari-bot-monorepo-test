@@ -1,8 +1,6 @@
 # 表情资源
 
-`akari-bot-assets-emotes` 提供 AkariBot 使用的表情 GIF，按使用场景分为 3 组。`akari-bot-core[full]` 默认包含该包。运行 `akaribot init --minimal` 时，CLI 不会安装该包。
-
-未安装表情资源时，机器人会自动跳过错误配图与输入状态提示，仍正常回复消息。
+`akari-bot-assets-emotes` 提供 AkariBot 使用的表情 GIF，按使用场景分为 3 组。`akari-bot-core[full]` 默认包含该包。 <DocHint label="精简与缺失回退" kind="detail" text="运行 `akaribot init --minimal` 时，CLI 跳过安装该包。\n未安装表情资源时，机器人会自动跳过错误配图与输入状态提示，仍正常回复消息。" />
 
 ## 资源目录
 
@@ -14,13 +12,15 @@
 
 表情素材由 [EmoteLab](https://emotelab.app/) 制作。
 
-## 安装与使用
+## 安装方式
 
 若需要单独安装该包，请在实例虚拟环境中执行以下命令：
 
 ```sh
 uv pip install akari-bot-assets-emotes
 ```
+
+## 调用方式
 
 调用方通过 `emotes_dir()` 获取表情资源根目录，`common`、`captcha_held` 与 `typing` 均位于该目录下。以下示例展示如何获取验证码表情目录：
 

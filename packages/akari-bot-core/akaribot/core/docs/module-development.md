@@ -9,7 +9,7 @@
 - **首次编写模块**：请按“第一步”至“第三步”依次操作，完成最小模块 `greet` 的创建、运行、参数解析与多轮对话。
 - **已熟悉基础流程**：可直接跳转至正则、定时任务、Hook 与包清单章节按需查阅。
 
-## 第一步：创建并运行最小模块 `greet`
+## 第一步：创建最小模块 `greet`
 
 ### 准备工作
 
@@ -65,7 +65,7 @@ akari-modules/akari-bot-module-greet/
 | `README.md` | 包的安装、命令与结构说明 |
 | `.github/workflows/publish.yml` | 推送版本标签后发布至 PyPI 的工作流 |
 
-### 初始代码与第一条回复
+### 编写模块代码
 
 `akaribot/modules/greet/__init__.py` 的初始内容如下：
 
@@ -126,7 +126,7 @@ async def test_greet_default(tester: Tester):
     return tester
 ```
 
-### 安装、启用与首次对话
+### 安装模块
 
 在 TUI 中切换至侧边栏“模块”页面。
 
@@ -135,15 +135,20 @@ async def test_greet_default(tester: Tester):
 1. 按 `i` 键打开安装对话框，输入输出区显示的包绝对路径。
 2. 选择“下一步”并选用“可编辑安装本地目录”。可编辑安装直接引用源码，后续修改代码无需重复安装。
 3. 实例运行时模块会自动加载，未运行时在下次启动时加载。
-4. 在聊天中由场景管理员发送 <CommandInline command="module enable greet" /> 启用模块。修改源码后可重启实例，或由超级用户执行 <CommandInline command="module reload greet" /> 立即重载。
 
-启用后在聊天中测试效果：
+### 启用验证
+
+在聊天中由场景管理员发送 <CommandInline command="module enable greet" /> 启用模块。修改源码后可重启实例，或由超级用户执行 <CommandInline command="module reload greet" /> 立即重载。
+
+启用后在聊天中测试效果。
+
+示例：
 
 <ChatExample
   :messages="[
-    { role: 'user', text: '~module enable greet' },
+    { role: 'user', text: '~module enable greet', hint: { label: '权限', kind: 'rule', text: '非基础模块需要由场景管理员在当前场景启用后才可响应命令。' } },
     { role: 'bot', key: 'core.message.module.enable.success', params: { module: 'greet' } },
-    { role: 'user', text: '~greet' },
+    { role: 'user', text: '~greet', hint: { label: '默认命令', kind: 'detail', text: '触发未传模板的 `@greet.command()` 默认处理函数。' } },
     { role: 'bot', text: '你好，世界！' },
   ]"
 />
@@ -154,7 +159,7 @@ async def test_greet_default(tester: Tester):
 - **确认已启用**：在会话中发送 <CommandInline command="module list" /> 查看当前场景是否已启用。
 - **确认已重载**：修改代码或文案后执行 <CommandInline command="module reload greet" /> 或重启实例。
 
-## 第二步：为 `greet` 添加别名、参数与选项
+## 第二步：扩展命令语法
 
 本节为 `greet` 模块添加别名，并注册支持指定问候对象与语气的命令。
 
@@ -179,28 +184,31 @@ async def _(msg: Bot.MessageSession, name: str, loud: bool = False):
     await msg.finish(I18NContext(key, name=name))
 ```
 
-在聊天中可以按以下方式触发（也支持直接使用别名 <CommandInline command="hi" />）：
+在聊天中可以按以下方式触发（也支持直接使用别名 <CommandInline command="hi" />）。
+
+示例：
 
 <ChatExample
-  :log="[
-    '用户：~greet 小可',
-    '机器人：你好，小可！',
-    '用户：~hi 小可 --loud',
-    '机器人：你好，小可！！！欢迎来到这里！',
+  :messages="[
+    { role: 'user', text: '~greet 小可', hint: { label: '位置参数', kind: 'detail', text: '`小可` 映射至命令模板中的 `<name>` 参数，默认 `loud=False`。' } },
+    { role: 'bot', text: '你好，小可！' },
+    { role: 'user', text: '~hi 小可 --loud', hint: { label: '别名与选项', kind: 'tip', text: '`hi` 是 `greet` 的模块别名，`--loud` 将布尔参数 `loud` 解析为 `True`。' } },
+    { role: 'bot', text: '你好，小可！！！欢迎来到这里！' },
   ]"
 />
 
-### 模板语法与参数规则
+### 模板语法
 
 - `<name>`：位置参数，映射至同名函数参数，未传入时使用默认值或 `None`。
 - `[flag]`：标志选项，标注为 `bool` 时解析为布尔值。
-- `[-b]`、`[--foo <bar>]`：以连字符开头的选项，`-l` 与 `--l` 等价，选项名称中的下划线自动按连字符匹配。仅包含单个子参数时可直接以子参数名接收，无法作为标识符的元素使用 `Annotated[类型, Param("<名字>")]` 标注。
-- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。处理函数使用 `Annotated[T, Choice()]` 标注参数类型（例如 `status: Annotated[bool, Choice()]`），解析后自动按类型 `T` 转换。解析器仍兼容旧的 `Choice(T)` 与 `Param("<名字>", 类型)` 标注，新代码使用上述 `Annotated` 写法。
+- `[-b]`、`[--foo <bar>]`：以连字符开头的选项，`-l` 与 `--l` 等价，名称中的下划线自动按连字符匹配。 <DocHint label="参数绑定" kind="detail" text="仅包含单个子参数时可直接以子参数名接收，无法作为标识符的元素使用 `Annotated[类型, Param('<名字>')]` 标注。" />
+- `(a|b)` 与 `[a|b]`：互斥字面量选项，圆括号表示必选，方括号表示可省略。 <DocHint label="类型标注与兼容" kind="detail" text="处理函数使用 `Annotated[T, Choice()]` 标注参数类型（例如 `status: Annotated[bool, Choice()]`），解析后自动按类型 `T` 转换。\n解析器仍兼容旧的 `Choice(T)` 与 `Param('<名字>', 类型)` 标注，新代码请使用 `Annotated` 写法。" />
 - `{{I18N:key}}`：置于模板末尾的帮助文案键，仅由帮助系统读取。
-- `int`、`float`、`bool` 按函数类型标注自动转换，失败时抛出 `InvalidCommandFormatError`。
-- 单个命令可注册多个模板，通过 `priority` 控制匹配优先级（数值越大越优先）。标注为 `Bot.MessageSession` 的参数由框架自动注入，解析结果同时保存在 `msg.parsed_msg`。
-- 在 `@greet.command()` 中声明 `parallel=True` 时，该命令跳过执行锁，可与同一用户的其他命令并行执行。
-- 非基础模块默认需要在场景中启用后才可调用。若需要在未启用时也能触发，可声明 `available_without_enable=True`。
+
+### 参数规则
+
+- 类型转换与优先级：`int`、`float`、`bool` 按函数标注自动转换，失败时抛出 `InvalidCommandFormatError`。 <DocHint label="多模板与注入" kind="detail" text="单个命令可注册多个模板，通过 `priority` 控制匹配优先级（数值越大越优先）。\n标注为 `Bot.MessageSession` 的参数由框架自动注入，解析结果同时保存在 `msg.parsed_msg`。" />
+- 并发与启用开关：声明 `parallel=True` 可跳过执行锁，声明 `available_without_enable=True` 可在未启用场景内触发。 <DocHint label="适用边界" kind="rule" text="`parallel=True` 允许与同一用户的其他命令并行执行。\n非基础模块默认需要在场景中启用后才可调用。" />
 
 以下示例展示未启用即可触发的命令声明：
 
@@ -225,7 +233,7 @@ async def _(msg: Bot.MessageSession, token: str):
 
 模块是否存在在线文档由框架自动检测，包内存在 `docs/index.md` 时自动生效，无需在 `module()` 中手动声明。
 
-## 第三步：为 `greet` 添加多轮对话交互
+## 第三步：多轮对话交互
 
 当命令需要向用户追问确认或补充信息时，可以使用 `MessageSession` 提供的等待方法：
 
@@ -236,7 +244,7 @@ async def _(msg: Bot.MessageSession, token: str):
 | `wait_reply()` | 要求用户引用提示消息回复 | `MessageSession` |
 | `wait_anyone()` | 收集场景内任意成员的回复 | `MessageSession` |
 
-等待方法默认超时 120 秒，等待期间释放执行锁并在返回前重新获取。超时、取消或重新获取锁失败时抛出 `WaitCancelException`。仅需定时暂停时调用 `await msg.sleep(3)`。
+等待方法默认超时 120 秒，超时、取消或重新获取锁失败时抛出 `WaitCancelException`。 <DocHint label="锁与暂停" kind="detail" text="等待期间释放执行锁，返回前重新获取。\n仅需定时暂停时调用 `await msg.sleep(3)`。" />
 
 以下示例均需要先导入对应符号：
 
@@ -268,11 +276,11 @@ async def _(msg: Bot.MessageSession):
 ```
 
 <ChatExample
-  :log="[
-    '用户：~greet reset',
-    '机器人：确定要重置你的自定义问候语吗？（回复“是”确认，回复“否”取消）',
-    '用户：是',
-    '机器人：已重置为默认问候语。',
+  :messages="[
+    { role: 'user', text: '~greet reset' },
+    { role: 'bot', text: '确定要重置你的自定义问候语吗？（回复“是”确认，回复“否”取消）', hint: { label: '确认机制', kind: 'rule', text: '传入 `confirm_token` 时要求原样回复这个口令，未传入时接受常规确认词。' } },
+    { role: 'user', text: '是' },
+    { role: 'bot', text: '已重置为默认问候语。' },
   ]"
 />
 
@@ -302,15 +310,15 @@ async def _(msg: Bot.MessageSession):
 ```
 
 <ChatExample
-  :log="[
-    '用户：~greet rename',
-    '机器人：请直接发送你希望机器人使用的称呼（60 秒内有效）。',
-    '用户：星尘',
-    '机器人：好的，之后我会称呼你为“星尘”！',
+  :messages="[
+    { role: 'user', text: '~greet rename' },
+    { role: 'bot', text: '请直接发送你希望机器人使用的称呼（60 秒内有效）。', hint: { label: '等待行为', kind: 'detail', text: '等待期间该用户发送的其他命令仍会正常执行，直至收到非命令消息或超时。' } },
+    { role: 'user', text: '星尘' },
+    { role: 'bot', text: '好的，之后我会称呼你为“星尘”！' },
   ]"
 />
 
-### 引用回复与任意成员抢答（<CommandInline command="greet apply" /> / <CommandInline command="greet quiz" />）
+### 引用回复（<CommandInline command="greet apply" />）
 
 `wait_reply()` 要求用户引用机器人的提示消息回复。平台不支持引用回复时，框架会自动转为等待下一条消息，传入 `all_=True` 可允许任意成员回复。
 
@@ -330,6 +338,8 @@ async def _(msg: Bot.MessageSession):
     note = reply.as_display(text_only=True).strip()
     await msg.finish(I18NContext("greet.message.apply.done", note=note))
 ```
+
+### 任意成员抢答（<CommandInline command="greet quiz" />）
 
 若允许场景内任意成员参与抢答或接龙，可使用 `wait_anyone()`。
 
@@ -351,11 +361,11 @@ async def _(msg: Bot.MessageSession):
 ```
 
 <ChatExample
-  :log="[
-    '用户：~greet quiz',
-    '机器人：抢答开始！30 秒内任意成员发送任意问候词即可接龙。',
-    '用户：早安！',
-    '机器人：收到接龙内容：“早安！”，本轮抢答结束！',
+  :messages="[
+    { role: 'user', text: '~greet quiz' },
+    { role: 'bot', text: '抢答开始！30 秒内任意成员发送任意问候词即可接龙。', hint: { label: '任意成员', kind: 'detail', text: '`wait_anyone()` 收集场景内任意成员的下一条非命令消息，`wait_reply()` 在平台不支持引用回复时也会自动回退。' } },
+    { role: 'user', text: '早安！' },
+    { role: 'bot', text: '收到接龙内容：“早安！”，本轮抢答结束！' },
   ]"
 />
 
@@ -367,9 +377,9 @@ async def _(msg: Bot.MessageSession):
 
 </NoticeBox>
 
-## 第四步：为 `greet` 添加自动响应与定时推送
+## 第四步：自动触发
 
-### 正则匹配（`@greet.regex`）
+### 正则匹配
 
 需要直接按文本模式匹配消息并触发时，请使用 `@greet.regex()`，同时在 `module()` 中声明 `regex=True`。
 
@@ -402,11 +412,11 @@ async def _(msg: Bot.MessageSession):
 ```
 
 <ChatExample
-  :log="[
-    '用户：签到 7',
-    '机器人：已记录第 7 次问候签到！',
-    '用户：今天打卡 #早起 #学习',
-    '机器人：已为你记录话题标签：早起、学习',
+  :messages="[
+    { role: 'user', text: '签到 7', hint: { label: '开头匹配', kind: 'detail', text: '`mode` 为 `M` 时从消息开头匹配，`msg.matched_msg` 为 `Match` 对象。' } },
+    { role: 'bot', text: '已记录第 7 次问候签到！' },
+    { role: 'user', text: '今天打卡 #早起 #学习', hint: { label: '全文去重', kind: 'detail', text: '`mode` 为 `A` 时全文查找全部匹配并去重，`msg.matched_msg` 为匹配元组。' } },
+    { role: 'bot', text: '已为你记录话题标签：早起、学习' },
   ]"
 />
 
@@ -414,11 +424,9 @@ async def _(msg: Bot.MessageSession):
 
 - `element_filter=(PlainElement,)`：仅匹配纯文本元素。
 - `trigger_once_startup=True`：每个场景在实例启动后仅触发一次。
-- `skip_long_message_confirm=True`：跳过超长消息确认。
+- `skip_long_message_confirm=True`：跳过超长消息确认。 <DocHint label="性能提示" kind="tip" text="正则回调在每条消息到达时均可能被检查，处理逻辑应保持简短，避免耗时操作。" />
 
-正则回调在每条消息到达时均可能被检查，处理逻辑应保持简短，避免耗时操作。
-
-### 定时任务（`@greet.schedule`）
+### 定时推送
 
 后台定时任务没有会话上下文，需要主动向已启用 `greet` 的场景推送消息时，请调用 `Bot.post_message()`。
 
@@ -444,24 +452,24 @@ async def weekly_report():
     await Bot.post_message("greet", I18NContext("greet.message.weekly"))
 ```
 
-周一上午 9 点，所有启用了 `greet` 模块的场景会自动收到主动推送：
+周一上午 9 点，所有启用了 `greet` 模块的场景会自动收到主动推送。
+
+示例：
 
 <ChatExample
   :messages="[
     { role: 'user', text: '~module enable greet' },
     { role: 'bot', key: 'core.message.module.enable.success', params: { module: 'greet' } },
-    { role: 'divider', text: '周一 09:00' },
-    { role: 'bot', text: '新的一周开始啦，早安各位！发送 `~greet` 开始今天的问候吧。' },
+    { role: 'divider', text: '周一 09:00', hint: { label: '触发器', kind: 'detail', text: '由 `CronTrigger` 触发。\n`IntervalTrigger` 会按 `schedule_interval_multiplier` 倍数调整间隔。' } },
+    { role: 'bot', text: '新的一周开始啦，早安各位！发送 `~greet` 开始今天的问候吧。', hint: { label: '主动推送', kind: 'detail', text: '定时任务无会话上下文，通过 `Bot.post_message()` 向启用了该模块的场景推送。' } },
   ]"
 />
 
-`@greet.schedule()` 支持 `CronTrigger`、`IntervalTrigger`、`DateTrigger` 以及 `AndTrigger`、`OrTrigger` 组合触发器，同一函数可叠加多个 `@schedule`。
+`@greet.schedule()` 支持 `CronTrigger`、`IntervalTrigger`、`DateTrigger` 以及 `AndTrigger`、`OrTrigger` 组合触发器。 <DocHint label="叠加与缩放" kind="tip" text="同一函数可叠加多个 `@schedule` 装饰器。\n`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔，便于测试时缩短周期。" />
 
-`IntervalTrigger` 按 `schedule_interval_multiplier` 倍数调整触发间隔，便于测试时缩短周期。
+## 第五步：扩展事件流
 
-## 第五步：挂载 Hook 与订阅平台事件
-
-### 常用 Hook 场景
+### 挂载 Hook
 
 Hook 挂载在消息处理流程的固定阶段，用于统计、出站拦截或统一异常处理。
 
@@ -501,11 +509,10 @@ async def _(ctx: Bot.ParserHookContext):
 
 说明：
 
-- `priority` 数值越小越先执行（默认 `100`），`timeout` 默认 5 秒（小于或等于 0 表示不限制执行时间）。
-- `server_scope=True` 的 Hook 不受场景模块开关限制，仍受全局停用与平台范围限制。
-- 带名称的 Hook 按 `<模块名称>.<钩子名称>` 注册。`Bot.Hook.trigger("greet.count")` 仅调用对应回调，传入模块名称（例如 `"greet"`）时按优先级执行该模块全部带名称的 Hook。
+- `priority` 数值越小越先执行（默认 `100`），`timeout` 默认 5 秒。 <DocHint label="超时与作用域" kind="detail" text="`timeout` 小于或等于 0 表示不限制执行时间。\n`server_scope=True` 的 Hook 不受场景模块开关限制，但仍受全局停用与平台范围限制。" />
+- 带名称的 Hook 按 `<模块名称>.<钩子名称>` 注册，通过 `Bot.Hook.trigger()` 触发。 <DocHint label="调用范围" kind="detail" text="传入 `greet.count` 仅调用对应回调，传入模块名称 `greet` 时按优先级执行该模块全部带名称的 Hook。" />
 
-### 订阅平台事件（`@greet.event`）
+### 订阅平台事件
 
 `@greet.event()` 用于订阅适配器上报的平台事件，例如在新成员入群时记录日志或发送欢迎语。使用该装饰器前，需要在 `module()` 中声明 `event=True`。
 
@@ -520,12 +527,14 @@ async def _(event: Bot.EventInfo):
     Logger.info(f"新成员加入: {event.target_id}, {event.sender_id}")
 ```
 
-将事件目标转换为会话对象并发送欢迎消息后，群聊中的效果如下：
+将事件目标转换为会话对象并发送欢迎消息后，群聊中的效果如下。
+
+示例：
 
 <ChatExample
-  :log="[
-    '--- 新成员加入了群聊 ---',
-    '机器人：欢迎新朋友加入！发送 `~greet` 可以打个招呼哦。',
+  :messages="[
+    { role: 'divider', text: '新成员加入了群聊', hint: { label: '事件过滤', kind: 'rule', text: '订阅平台事件需要在 `module()` 中声明 `event=True`，并通过 `available_for` 限定平台范围。' } },
+    { role: 'bot', text: '欢迎新朋友加入！发送 `~greet` 可以打个招呼哦。' },
   ]"
 />
 
@@ -535,9 +544,9 @@ async def _(event: Bot.EventInfo):
 
 <FactList source="core.hook_points" />
 
-## 第六步：完善包结构、扩展能力与常用工具
+## 第六步：完善模块包
 
-### 完整包结构与清单
+### 完整包结构
 
 当 `greet` 需要包含配置表与数据库时，完整目录结构如下：
 
@@ -551,6 +560,8 @@ akari-bot-module-greet/
     locales/zh_cn.json  文案与配置注释
     manifest.toml       包元数据清单
 ```
+
+### 模块清单
 
 `pyproject.toml` 声明依赖与入口点，`manifest.toml` 声明包元数据（实际版本范围以包根目录 `pyproject.toml` 为准）。
 
@@ -620,9 +631,7 @@ async def _(msg: Bot.MessageSession):
 | --- | --- | --- |
 | `CoolDown` | 按用户或整个场景限制触发频率 | `CoolDown(key, msg, delay, whole_target=False)`、`CoolDown.for_command(command, msg, default=0.0)`（优先读取场景命令级冷却覆盖），`check()` 返回剩余秒数 |
 | 花瓣工具 | 查询、签到获取或增减用户的花瓣余额并发送提示 | `gained_petal()`、`lost_petal()`、`cost_petal()`、`sign_get_petal()`、`reset_petals_if_due()` |
-| `PlayState` | 按会话保存小游戏的运行状态（默认 3600 秒过期） | `PlayState(game, msg)`，`running()` 标记运行中，`disable()` 取消等待中的交互 |
-
-使用 `PlayState.update()` 写入自定义字段时，禁止覆盖 `_status`、`_generation` 与 `_session` 这 3 个保留键。
+| `PlayState` | 按会话保存小游戏的运行状态（默认 3600 秒过期） <DocHint label="保留键" kind="limit" text="调用 `PlayState.update()` 写入自定义字段时，禁止覆盖 `_status`、`_generation` 与 `_session` 这 3 个保留键。" /> | `PlayState(game, msg)`，`running()` 标记运行中，`disable()` 取消等待中的交互 |
 
 ### 管理运行时资源
 
@@ -637,9 +646,7 @@ async def _(msg: Bot.MessageSession):
 | `greet.cleanup()` | 注册模块退出时的清理回调 |
 | `greet.spawn()` | 启动由框架跟踪生命周期的后台异步任务 |
 
-此外，同一用户已有命令正在执行时，框架会自动拒绝该用户并发发起的新命令并提示稍后再试，模块无需自行编写防重入锁。
-
-执行锁租约最长保持 15 分钟，超时后自动回收，防止异常中断导致锁无法释放。无需互斥的命令可在 `@command()` 中声明 `parallel=True`。
+此外，同一用户已有命令正在执行时，框架会自动拒绝并发发起的新命令并提示稍后再试。 <DocHint label="锁租约与并行" kind="limit" text="执行锁租约最长保持 15 分钟，超时后自动回收，防止异常中断导致锁无法释放。\n无需互斥的命令可在 `@command()` 中声明 `parallel=True`。" />
 
 ## 相关文档
 

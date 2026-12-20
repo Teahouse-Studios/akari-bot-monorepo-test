@@ -12,7 +12,7 @@ order: 15
 
 <CommandUsage usage="abuse check <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae check']" />
 
-此命令用于查看用户的警告次数、临时封禁与黑白名单状态。数据库中尚无该用户的 Union 记录时，机器人会先要求确认，再创建记录。
+查看用户的警告次数、临时封禁与黑白名单状态。<DocHint kind="rule" label="建档确认" text="数据库中尚无该用户的 Union 记录时，机器人会先请求确认再创建。" />
 
 <ChatExample
   :messages="[
@@ -31,9 +31,7 @@ order: 15
 
 <CommandUsage usage="abuse warn <user> [<count>]" :params="['user=带平台前缀的用户完整 ID', 'count=增加的警告次数，默认为 1']" permission="superuser" :aliases="['ae warn']" />
 
-此命令用于增加警告次数，`<count>` 默认为 1。累计次数超过 `tos_warning_counts` 且用户不在白名单中时，机器人将其加入黑名单。
-
-临时封禁时长由 `tos_temp_ban_time` 控制，封禁操作通过 `tos` Hook 执行（参见 [tos](tos.md)）。
+增加指定用户的警告次数，`<count>` 默认为 1。<DocHint kind="rule" label="联动规则">累计次数超过 `tos_warning_counts` 且用户未处于白名单时，机器人会将其加入黑名单。临时封禁时长由 `tos_temp_ban_time` 控制，封禁操作由 `tos` Hook 执行，参见 [tos](tos.md)。</DocHint>
 
 <ChatExample
   :messages="[
@@ -87,7 +85,7 @@ order: 15
 
 <CommandUsage usage="abuse ban <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae ban']" />
 
-此命令将用户加入黑名单，同时移出白名单。
+将用户加入黑名单。<DocHint kind="detail" label="互斥规则" text="同时将用户移出白名单。" />
 
 <ChatExample
   :messages="[
@@ -113,7 +111,7 @@ order: 15
 
 <CommandUsage usage="abuse trust <user>" :params="['user=带平台前缀的用户完整 ID']" permission="superuser" :aliases="['ae trust']" />
 
-此命令将用户加入白名单，同时移出黑名单。白名单中的用户不会因警告而被封禁。
+将用户加入白名单。<DocHint kind="rule" label="互斥与豁免" text="同时将用户移出黑名单。白名单中的用户豁免因警告触发的封禁。" />
 
 <ChatExample
   :messages="[
@@ -141,7 +139,7 @@ order: 15
 
 <CommandUsage usage="abuse block <target>" :params="['target=带 QQ|Group| 前缀的场景 ID']" permission="superuser" platforms="QQ" :aliases="['ae block']" />
 
-此命令仅在 QQ 平台可用，用于屏蔽指定场景。`<target>` 需要为带有 `QQ|Group|` 前缀的完整 ID，且禁止指定为当前场景。
+屏蔽指定 QQ 群聊场景。<DocHint kind="limit" label="限制" text="仅在 QQ 平台可用。\n`<target>` 必须带有 `QQ|Group|` 前缀，且禁止指定为当前场景。" />
 
 <ChatExample
   scope="qq.group"

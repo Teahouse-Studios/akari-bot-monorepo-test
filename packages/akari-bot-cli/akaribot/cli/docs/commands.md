@@ -13,9 +13,9 @@ akaribot --lang en_us init ./bot
 akaribot --version
 ```
 
-- **界面语言**：`--lang zh_cn|en_us` 仅影响本次调用的提示文案，实例默认语言保持不变。将该选项置于子命令之后会被视为未知选项。
-- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。路径解析优先级依次为明确指定的路径、环境变量 `AKARI_INSTANCE_DIR`，以及从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。
-- **机器可读输出**：指定 `--json` 时，命令通常向标准输出（stdout）输出单行 JSON，`docs dev` 与 `docs serve` 则逐行输出事件。进度与警告统一写入标准错误（stderr）。
+- **界面语言**：`--lang zh_cn|en_us` 仅影响本次调用的提示文案，实例默认语言保持不变。 <DocHint label="位置限制" kind="rule" text="将该选项置于子命令之后会被视为未知选项。" />
+- **实例定位**：操作实例的命令均接受 `--instance` / `-I`。 <DocHint label="解析顺序" kind="detail" text="路径解析优先级依次为明确指定的路径、环境变量 `AKARI_INSTANCE_DIR`，以及从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。" />
+- **机器可读输出**：指定 `--json` 时，命令向标准输出（stdout）输出 JSON，日志统一写入标准错误（stderr）。 <DocHint label="流式命令" kind="detail" text="常规命令输出单行 JSON，`docs dev` 与 `docs serve` 逐行输出事件。\n进度与警告统一写入 stderr。" />
 - **确认与试运行**：删除、卸载等破坏性操作支持通过 `--yes` / `-y` 跳过交互确认。指定 `--dry-run` 时仅输出执行计划，保持实例文件与环境不变。
 
 ## 子命令导航
@@ -34,30 +34,47 @@ akaribot run -d -I /srv/akaribot
 
 `init` 完成后会自动将实例写入注册表，后续在目录外可通过注册名称或 `-I` 指定实例。
 
-### 安装与加载模块
+### 安装模块
 
 ```sh
 akaribot module available --kind module -I /srv/akaribot
 akaribot module add dice -I /srv/akaribot
+```
+
+`add` 将包安装至实例环境。
+
+### 加载模块
+
+```sh
 akaribot module load dice -I /srv/akaribot
 ```
 
-`add` 将包安装至实例，`load` 使其参与全局命令匹配。在具体群聊或频道中使用前，还需要在对应会话中发送 <CommandInline command="module enable dice" />。
+`load` 使模块参与全局命令匹配。在具体群聊或频道中使用前，还需要在对应会话中发送 <CommandInline command="module enable dice" />。
 
-### 配置与冲突排查
+### 配置检查
 
 ```sh
 akaribot config placeholders -I /srv/akaribot
 akaribot config schema --table bot_telegram -I /srv/akaribot
 akaribot config set enable true --table bot_telegram -I /srv/akaribot
+```
+
+### 冲突排查
+
+```sh
 akaribot doctor --strict
 ```
 
-### 构建与预览文档站点
+### 构建文档站点
 
 ```sh
 akaribot docs list -I /srv/akaribot
 akaribot docs build --force -I /srv/akaribot
+```
+
+### 预览文档站点
+
+```sh
 akaribot docs serve -I /srv/akaribot
 ```
 
@@ -73,7 +90,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="init" />
 
-未指定 `--adapter` 时默认安装 `telegram`。`--minimal` 与 `--extra` 互斥。
+<DocHint label="默认与互斥" kind="detail" text="未指定 `--adapter` 时默认安装 `telegram`。\n`--minimal` 与 `--extra` 互斥。" />
 
 ## run
 
@@ -81,20 +98,15 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="run" />
 
-说明：
-
-- `--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。
-- 后台控制台输出写入 `logs/RunConsole_<日期>.log`，进程号记录于 `.bot.lock`。同时指定 `--status --json` 时，返回运行状态、锁文件路径与日志路径。
+<DocHint label="互斥与日志" kind="detail" text="`--foreground` 与 `-d` / `--detach` 互斥，`--stop`、`--restart` 与 `--status` 两两互斥。\n后台控制台输出写入 `logs/RunConsole_<日期>.log`，进程号记录于 `.bot.lock`。\n同时指定 `--status --json` 时，返回运行状态、锁文件路径与日志路径。" />
 
 ## service
 
-将 CLI 安装为系统常驻服务，依据注册表中的开机自动启动与崩溃重启策略监控实例。
-
-服务启动时会同时核对自动启动策略与上次运行状态。仅启用崩溃重启的实例在系统启动后保持停止。
+将 CLI 安装为系统常驻服务，依据注册表中的开机自动启动与崩溃重启策略监控实例。 <DocHint label="启动策略" kind="rule" text="服务启动时会同时核对自动启动策略与上次运行状态。仅启用崩溃重启的实例在系统启动后保持停止。" />
 
 ### `service install`
 
-写入并注册服务单元。macOS 使用 launchd，Linux 使用 systemd 用户单元，Windows 不支持该命令。
+写入并注册服务单元。 <DocHint label="平台支持" kind="limit" text="macOS 使用 launchd，Linux 使用 systemd 用户单元，Windows 缺少该命令的后端支持。" />
 
 <CliCommandOptions command="service install" />
 
@@ -112,7 +124,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ### `service supervise`
 
-由服务单元调用的守护循环。默认每 5 秒检查一次，单个实例最多连续重启 5 次，退避间隔从 2 秒起逐次翻倍。
+由服务单元调用的守护循环。 <DocHint label="退避参数" kind="detail" text="默认每 5 秒检查一次，单个实例最多连续重启 5 次，退避间隔从 2 秒起逐次翻倍。" />
 
 <CliCommandOptions command="service supervise" />
 
@@ -122,7 +134,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="test" />
 
-测试使用临时配置目录与内存 SQLite。运行单个测试文件时传入包内路径，例如 `packages/akari-bot-core/tests/test_registry.py`。仓库根目录的 `tester.py` 为同一运行器的兼容入口。
+<DocHint label="运行环境" kind="detail" text="测试使用临时配置目录与内存 SQLite。\n运行单个测试文件时传入包内路径，例如 `packages/akari-bot-core/tests/test_registry.py`。\n仓库根目录的 `tester.py` 为同一运行器的兼容入口。" />
 
 ## module
 
@@ -168,15 +180,15 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="module status" />
 
-### `module load` 与 `module unload`
+### `module load`
 
-启用或停用模块的全局加载（保留代码与配置），仅在实例运行期间可用。
-
-`module load` 的选项如下：
+启用模块的全局加载（保留代码与配置），仅在实例运行期间可用。
 
 <CliCommandOptions command="module load" />
 
-`module unload` 的选项如下：
+### `module unload`
+
+停用模块的全局加载（保留代码与配置），仅在实例运行期间可用。
 
 <CliCommandOptions command="module unload" />
 
@@ -302,7 +314,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ## adapter
 
-管理平台适配器实例。实例 ID 仅限使用小写字母、数字与下划线，长度为 1 到 24 个字符，省略时表示默认实例。该 ID 是 `target_id` 前缀的一部分，创建后不可修改或重命名。
+管理平台适配器实例。 <DocHint label="实例 ID 规则" kind="rule" text="实例 ID 仅限使用小写字母、数字与下划线，长度为 1 到 24 个字符，省略时表示默认实例。\n该 ID 是 `target_id` 前缀的一部分，创建后不可修改或重命名。" />
 
 ### `adapter list`
 
@@ -370,9 +382,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ## workspace
 
-移动克隆的源码仓库目录后，同步实例记录的工作区根目录，并将虚拟环境中的可编辑安装指针更新至新路径。
-
-同步操作会改写 `[dev] workspace_root`、`_editable_impl_*.pth`、`direct_url.json` 以及 `RECORD` 中对应行的哈希与字节数。若工作区缺少同名包，则保持原指针不变并标记为 `unknown`。
+移动克隆的源码仓库目录后，同步实例记录的工作区根目录，并将虚拟环境中的可编辑安装指针更新至新路径。 <DocHint label="改写范围" kind="detail" text="同步操作会改写 `[dev] workspace_root`、`_editable_impl_*.pth`、`direct_url.json` 以及 `RECORD` 中对应行的哈希与字节数。\n若工作区缺少同名包，则保持原指针不变并标记为 `unknown`。" />
 
 ### `workspace show`
 
@@ -388,7 +398,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ## doctor
 
-检查多实例间的端口冲突、重复登录信息以及缺少对应适配器的孤立配置。此命令仅覆盖上述 3 项检查，网络、依赖版本与文档工具链分别由运行、安装与文档子命令负责。
+检查多实例间的端口冲突、重复登录信息以及缺少对应适配器的孤立配置。 <DocHint label="检查范围" kind="limit" text="此命令仅覆盖上述 3 项检查，网络、依赖版本与文档工具链分别由运行、安装与文档子命令负责。" />
 
 <CliCommandOptions command="doctor" />
 
@@ -450,7 +460,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 ### `docs deploy`
 
-将站点发布至 Vercel 或 S3。部署密钥仅从环境变量读取，指定 `--delete` 时仅在 S3 目标下清理远程多余对象。
+将站点发布至 Vercel 或 S3。 <DocHint label="密钥与清理" kind="rule" text="部署密钥仅从环境变量读取，指定 `--delete` 时仅在 S3 目标下清理远程多余对象。" />
 
 <CliCommandOptions command="docs deploy" />
 
@@ -472,14 +482,7 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="tui" />
 
-启动界面时可通过选项临时覆盖本机偏好（仅对当前会话生效）：
-
-- `--mascot` / `--no-mascot`：启用或停用角色装饰。
-- `--mascot-size`：指定初始像素分辨率。
-- `--mascot-render`：指定渲染方式，支持 `auto`、`image`、`block` 与 `half`。
-- `--mascot-placement`：指定显示位置模式，支持 `shell`、`page`、`floating` 与 `pet`。
-
-未指定上述选项时读取 `~/.akaribot/tui.toml` 中的本机偏好，偏好文件所在目录可通过环境变量 `AKARIBOT_HOME` 修改。
+<DocHint label="临时覆盖选项" kind="detail" text="启动界面时可传入 `--mascot` / `--no-mascot`、`--mascot-size`、`--mascot-render`（支持 `auto`、`image`、`block` 与 `half`）与 `--mascot-placement`（支持 `shell`、`page`、`floating` 与 `pet`），仅对当前会话生效。\n未指定时读取 `~/.akaribot/tui.toml`，所在目录可通过环境变量 `AKARIBOT_HOME` 修改。" />
 
 ## logs
 
@@ -497,7 +500,7 @@ akaribot migrate legacy <旧项目> -I <新实例目录> --dry-run
 
 <CliCommandOptions command="migrate legacy" />
 
-旧项目必须包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`。迁移过程仅读取旧目录且支持重复执行，迁移报告写入新实例根目录下的 `migration-report.md`。
+<DocHint label="前提与报告" kind="rule" text="旧项目必须包含 `bot.py`、`core/`、`modules/` 与 `config/config.toml`。\n迁移过程仅读取旧目录且支持重复执行，迁移报告写入新实例根目录下的 `migration-report.md`。" />
 
 ## 环境变量
 

@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-tweet
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令与正则规则对所有用户公开，适用于全部已接入平台。
 
@@ -30,9 +30,11 @@ akaribot module add akari-bot-module-tweet
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-tweet" />
+
+## 外部服务
 
 此模块在运行时会调用以下外部服务：
 

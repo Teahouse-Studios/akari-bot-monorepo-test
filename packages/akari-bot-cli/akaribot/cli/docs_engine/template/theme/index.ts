@@ -2,6 +2,7 @@ import DefaultTheme from "vitepress/theme"
 import ChatExample from "./components/ChatExample.vue"
 import CliCommandList from "./components/CliCommandList.vue"
 import CommandUsage from "./components/CommandUsage.vue"
+import DocHint from "./components/DocHint.vue"
 import DocMetric from "./components/DocMetric.vue"
 import FactList from "./components/FactList.vue"
 import ModuleMeta from "./components/ModuleMeta.vue"
@@ -35,6 +36,7 @@ export default {
     app.component("ModuleData", ModuleData)
     app.component("AdapterCapabilities", AdapterCapabilities)
     app.component("CliCommandOptions", CliCommandOptions)
+    app.component("DocHint", DocHint)
     app.component("DocMetric", DocMetric)
     app.component("PackageCatalog", PackageCatalog)
     app.component("CliCommandList", CliCommandList)

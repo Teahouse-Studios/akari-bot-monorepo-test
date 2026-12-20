@@ -6,15 +6,13 @@ order: 50
 
 此模块用于输出机器人的简介、版本、制作人员、权限配置链接与运行状态。
 
-## 简介与版本
+## 机器人简介
 
 ### `about`
 
 <CommandUsage usage="about" permission="public" />
 
-此命令输出机器人简介、仓库与反馈链接，以及制作人员入口。配图来自品牌资产，链接读取自 `repo_url`、`issue_url` 与 `donate_url`。
-
-若平台支持按钮交互，上述入口以按钮形式展示。
+输出机器人简介、仓库与反馈链接，以及制作人员入口。<DocHint kind="detail" label="素材与展示" text="配图来自品牌资产，链接读取自 `repo_url`、`issue_url` 与 `donate_url`。\n平台支持按钮交互时，上述入口以按钮形式展示。" />
 
 <ChatExample
   :messages="[
@@ -29,13 +27,13 @@ order: 50
   ]"
 />
 
+## 版本信息
+
 ### `about version`
 
 <CommandUsage usage="about version" permission="public" :aliases="['version']" />
 
-此命令输出机器人版本，版本号未知时返回提示信息。
-
-从源码运行时附带对应的提交链接，正式发布版本附带发行标签链接。是否附带链接由 `enable_commit_url` 配置项控制。
+输出机器人当前版本号。<DocHint kind="detail" label="链接规则" text="版本号未知时返回提示信息。\n从源码运行时附带提交链接，正式发布版本附带发行标签链接，由 `enable_commit_url` 配置项控制。" />
 
 <ChatExample
   :messages="[
@@ -50,11 +48,13 @@ order: 50
   ]"
 />
 
+## 制作人员
+
 ### `about credits`
 
 <CommandUsage usage="about credits" permission="public" />
 
-此命令输出制作人员名单。如果品牌资产中缺少名单文件或名单内容为空，机器人提示该功能不可用。
+输出制作人员名单。<DocHint kind="detail" label="不可用条件" text="品牌资产中缺少名单文件或名单内容为空时，机器人提示该功能不可用。" />
 
 <ChatExample
   :messages="[
@@ -71,13 +71,13 @@ order: 50
   ]"
 />
 
-## 权限与运行状态
+## 权限查看
 
 ### `about permissions`
 
 <CommandUsage usage="about permissions [<qq_group_id>]" :params="['qq_group_id=QQ 群号，用于生成权限链接']" permission="public" platforms="QQBot" />
 
-此命令仅在 QQBot 平台可用，用于生成群聊的权限配置链接。省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效提示。
+生成 QQ 群聊的权限配置链接。<DocHint kind="limit" label="限制与校验" text="仅在 QQBot 平台可用。\n省略群号时返回包含占位提示的命令补全入口，群号不是数字时返回格式无效提示。" />
 
 <ChatExample
   :messages="[
@@ -85,6 +85,8 @@ order: 50
     { role: 'bot', key: 'core.message.about.permissions.quick_config' },
   ]"
 />
+
+## 运行状态
 
 ### `about ping`
 

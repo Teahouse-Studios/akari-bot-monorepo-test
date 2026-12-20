@@ -20,17 +20,23 @@ akaribot module add akari-bot-module-oba
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 权限
 
-此模块的所有命令对所有用户开放，适用于全部已接入平台。机器人会以图片消息发送赞助商横幅，目标平台需要支持发送图片才能展示。
+此模块的所有命令对所有用户开放。
+
+## 平台能力
+
+此模块适用于全部已接入平台。机器人会以图片消息发送赞助商横幅，目标平台需要支持发送图片才能展示。
 
 ## 数据表
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-oba" />
+
+## 外部服务
 
 此模块从 OpenBMCLAPI（`https://bd.bangbang93.com/openbmclapi`）获取数据，调用以下接口：
 

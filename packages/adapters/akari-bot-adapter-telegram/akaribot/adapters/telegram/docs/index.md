@@ -56,11 +56,10 @@ akaribot config set telegram_token <令牌> --table bot_telegram_secret
 - 按钮回调与行内查询均可触发命令。
 - 群组管理支持禁止发言、踢出与封禁。
 
-## 私聊与群聊
+## 会话规则
 
 - 私聊的目标前缀为 `Telegram|Private`，群组为 `Telegram|Group`，超级群组为 `Telegram|Supergroup`，频道为 `Telegram|Channel`。
-- 私聊中无需 `@` 机器人。其他聊天场景是否必须 `@` 机器人，由 core 的 `config.mention_required` 控制。
-- 以匿名管理员或频道身份发送的消息均缺少用户来源，适配器直接忽略。
+- 私聊中无需 `@` 机器人。其他聊天场景是否必须 `@` 机器人，由 core 的 `config.mention_required` 控制。 <DocHint label="忽略来源" kind="detail" text="以匿名管理员或频道身份发送的消息均缺少用户来源，适配器直接忽略。" />
 
 ## 外部依赖
 

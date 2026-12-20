@@ -12,13 +12,15 @@
 | `LICENSE` | SIL Open Font License 1.1 全文与来源说明 |
 | `manifest.toml` | 包说明清单，声明清单结构版本与兼容的 core API 版本范围 |
 
-## 安装与定位
+## 安装方式
 
 需要绘制中文图片的模块（例如 `cytoid`、`phigros`、`maimai`、`wordle`）会在依赖中声明 `akari-bot-assets-fonts`，安装这些模块时会自动安装该包。你也可以运行以下命令单独安装：
 
 ```sh
 uv pip install akari-bot-assets-fonts
 ```
+
+## 资源定位
 
 调用方通过 `fonts_dir()` 获取字体资源根目录。所有字体文件均直接存放在该目录下，无子目录。以下示例展示如何拼接字体文件路径：
 
@@ -36,11 +38,7 @@ core 中的 `find_font(name)` 按以下 3 级顺序查找字体：
 2. 实例的 `data/fonts/` 目录，用于存放自定义字体。
 3. 系统字体，按已知字体族候选列表查找。
 
-以上 3 级均未找到时，`find_font` 抛出 `FontNotFoundError`。异常消息会列出 3 种解决方案，包括安装该资源包、将字体放入实例目录以及安装系统字体。
-
-Docker 镜像已安装 `fonts-noto-cjk` 等系统字体，`find_font` 可以在第 3 级匹配到对应字体族。因此即使未安装该资源包，图片仍可能渲染成功。
-
-系统字体候选列表仅收录包含汉字字形的字体族，避免中文被渲染为方框。
+以上 3 级均未找到时，`find_font` 抛出 `FontNotFoundError`。异常消息会列出 3 种解决方案，包括安装该资源包、将字体放入实例目录以及安装系统字体。 <DocHint label="系统字体细节" kind="detail" text="Docker 镜像已安装 `fonts-noto-cjk` 等系统字体，`find_font` 可以在第 3 级匹配到对应字体族，因此即使未安装该资源包，图片仍可能渲染成功。\n系统字体候选列表仅收录包含汉字字形的字体族，避免中文被渲染为方框。" />
 
 ## 维护约定
 

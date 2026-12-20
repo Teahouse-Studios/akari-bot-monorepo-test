@@ -20,9 +20,11 @@ akaribot module add akari-bot-module-bugtracker
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 页面截图依赖 WebRender 的元素截图功能。未启用 WebRender 或截图失败时，机器人仅发送文本与链接。
+
+## 展示规则
 
 当会话语言为 `zh_cn` 且 spx 翻译表中包含该漏洞词条时，机器人会在标题后追加 `(spx: 译文)`。翻译表会在进程内缓存，查询未缓存的漏洞编号时会重新获取并更新缓存。
 
@@ -32,9 +34,11 @@ akaribot module add akari-bot-module-bugtracker
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-bugtracker" />
+
+## 外部服务
 
 此模块依赖以下外部服务：
 

@@ -4,7 +4,7 @@ order: 13
 
 # auth
 
-此模块用于将指定模块的超级用户权限授予其他用户。模块级权限为超级用户。授权仅对声明了 `required_superuser` 的模块生效。
+此模块用于将指定模块的超级用户权限授予其他用户，模块级权限为超级用户。<DocHint kind="rule" label="生效范围" text="授权仅对声明了 `required_superuser` 的模块生效。" />
 
 ## 权限转授
 
@@ -12,7 +12,7 @@ order: 13
 
 <CommandUsage usage="auth add <user> <module>" :params="['user=带平台前缀的用户完整 ID', 'module=声明了仅超级用户授权使用的模块名']" permission="superuser" />
 
-此命令将指定模块的超级用户权限授予目标用户。执行前需要按提示确认，授权信息中会同时记录授权者。目标模块未声明 `required_superuser` 时，此命令会被拒绝。
+将指定模块的超级用户权限授予目标用户。<DocHint kind="rule" label="限制与记录" text="授权信息同时记录授权者。\n目标模块未声明 `required_superuser` 时，此命令会被拒绝。" />
 
 <ChatExample
   :messages="[
@@ -28,6 +28,7 @@ order: 13
           },
         },
       ],
+      hint: { kind: 'rule', label: '严格确认', text: '执行前必须按提示原样回复确认口令。' },
     },
     { role: 'user', text: '我授权用户 QQ|284719305 使用模块 update。' },
     { role: 'bot', key: 'core.message.auth.add.success', params: { user: 'QQ|284719305', module: 'update' } },
@@ -38,7 +39,7 @@ order: 13
 
 <CommandUsage usage="auth remove <user> <module>" :params="['user=带平台前缀的用户完整 ID', 'module=声明了仅超级用户授权使用的模块名']" permission="superuser" />
 
-此命令用于撤销授权，仅删除当前用户自身授予的条目。授权者失去超级用户身份后，对应的授权随之失效。
+撤销指定用户的模块授权。<DocHint kind="rule" label="撤销范围" text="仅删除当前用户自身授予的条目。\n授权者失去超级用户身份后，对应的授权随之失效。" />
 
 <ChatExample
   :messages="[

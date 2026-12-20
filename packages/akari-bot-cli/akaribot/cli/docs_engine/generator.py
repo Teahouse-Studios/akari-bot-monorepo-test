@@ -10,6 +10,7 @@ import hashlib
 import html
 import json
 import os
+import posixpath
 import re
 import shutil
 import stat
@@ -20,7 +21,13 @@ from pathlib import Path
 
 from akaribot.cli import i18n
 
-from .chat_i18n import LocaleBundle, compile_chat_examples, inject_module_fact_props, locale_dirs_for_packages
+from .chat_i18n import (
+    LocaleBundle,
+    _find_tag_end_from,
+    compile_chat_examples,
+    inject_module_fact_props,
+    locale_dirs_for_packages,
+)
 from .command_inline import compile_command_inlines
 from .config import DEFAULT_ASSETS_DIR, DocsConfig, DocsLocaleConfig, site_asset_path
 from .facts import collect_cli_commands, collect_cli_facts, collect_cli_groups
@@ -54,6 +61,8 @@ SCHEME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 FENCE_PATTERN = re.compile(r"^\s*(?:```|~~~)")
 INLINE_CODE_PATTERN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 INLINE_INCLUDE_PATTERN = re.compile(r"<!--\s*@include:")
+DOC_HINT_OPEN_PATTERN = re.compile(r"<DocHint(?=\s|/?>)")
+DOC_HINT_TEXT_ATTR_PATTERN = re.compile(r'(?<![\w:@.-])text=(["\'])(.*?)\1', re.DOTALL)
 HOME_DIR = Path(__file__).resolve().parent / "home"
 HOME_CONFIG = HOME_DIR / "home.json"
 FOOTER_DIR = Path(__file__).resolve().parent / "footer"
@@ -64,6 +73,7 @@ GENERATED_COMPONENT_FILES = (
     "PackageCatalog.vue",
     "CliCommandList.vue",
     "FactList.vue",
+    "DocHint.vue",
     "generated.ts",
 )
 # 生成组件的文案键统一使用该前缀标记，在构建阶段从 `[labels]` 复制至主题配置。
@@ -120,6 +130,7 @@ def generate(
                 tags,
                 locale_dirs=locale_dirs,
                 command_prefix=config.site.command_prefix,
+                clean_urls=bool(spec.config.get("clean_urls", True)),
                 warnings=warnings,
             )
         views.append(_LocaleView(locale=locale, prefix=prefix, packages=packages, groups=groups, target=target))
@@ -788,6 +799,7 @@ def _copy_package(
     *,
     locale_dirs: Mapping[str, Path] | None = None,
     command_prefix: str = "",
+    clean_urls: bool = True,
     warnings: list[str] | None = None,
 ) -> None:
     key = _checked_key(package.key)
@@ -826,6 +838,15 @@ def _copy_package(
                 text = _inject_module_meta(text, package.doc_path)
             if package.key == "core" and relative != "api-reference.md":
                 text = _link_api_references(text, package.api_catalog)
+            text = _rewrite_doc_hint_links(
+                text,
+                relative,
+                package,
+                roots,
+                prefix=prefix,
+                clean_urls=clean_urls,
+                doc_dir=doc_dir,
+            )
             text = compile_command_inlines(
                 text,
                 command_prefix,
@@ -853,6 +874,15 @@ def _copy_package(
                 text = _escape_inline_includes(text)
                 text = inject_module_fact_props(text, package.facts)
                 text = compile_chat_examples(text, bundle, source=f"{package.key}/{relative}", warnings=warnings)
+                text = _rewrite_doc_hint_links(
+                    text,
+                    relative,
+                    package,
+                    roots,
+                    prefix=f"/{locale.tag}",
+                    clean_urls=clean_urls,
+                    doc_dir=Path(package.doc_path),
+                )
                 text = compile_command_inlines(
                     text,
                     command_prefix,
@@ -934,6 +964,138 @@ def _rewrite_link(
         suffix += f"{hash_mark}{anchor}" if hash_mark else ""
         return f"{match.group('open')}{prefix}{url}{suffix}{match.group('close')}"
     return match.group(0)
+
+
+def _format_doc_url(key: str, path: str, *, prefix: str, clean_urls: bool) -> str:
+    if clean_urls:
+        return f"{prefix}{page_url(key, path)}"
+    normalized = path.replace("\\", "/").strip("/")
+    if normalized == "index.md":
+        return f"{prefix}/{key}/"
+    if normalized.endswith("/index.md"):
+        return f"{prefix}/{key}/{normalized[: -len('/index.md')]}/"
+    stem = normalized[:-3] if normalized.endswith(".md") else normalized
+    return f"{prefix}/{key}/{stem}.html"
+
+
+def _rewrite_doc_hint_links(
+    text: str,
+    relative: str,
+    package: DocPackage,
+    roots: dict[Path, DocPackage],
+    *,
+    prefix: str = "",
+    clean_urls: bool = True,
+    doc_dir: Path | None = None,
+) -> str:
+    # `<DocHint text="...">` 为 Vue 字符串属性，VitePress 不会转换其中的相对 `.md` 链接。
+    if "<DocHint" not in text:
+        return text
+    base_dir = Path(doc_dir) if doc_dir is not None else Path(package.doc_path)
+    source_path = (base_dir / relative).resolve()
+    page_dir = posixpath.dirname(relative.replace("\\", "/").strip("/"))
+
+    def rewrite_link(link_match: re.Match[str]) -> str:
+        target = link_match.group("target")
+        if not target or target.startswith(("/", "#")) or SCHEME_PATTERN.match(target):
+            return link_match.group(0)
+        path_part, hash_mark, anchor = target.partition("#")
+        path_part, query_mark, query = path_part.partition("?")
+        if not path_part or not path_part.lower().endswith(".md"):
+            return link_match.group(0)
+        suffix = f"{query_mark}{query}" if query_mark else ""
+        suffix += f"{hash_mark}{anchor}" if hash_mark else ""
+        joined = posixpath.normpath(posixpath.join(page_dir, path_part) if page_dir else path_part)
+        if joined != ".." and not joined.startswith("../"):
+            url = _format_doc_url(package.key, joined, prefix=prefix, clean_urls=clean_urls)
+            return f"{link_match.group('open')}{url}{suffix}{link_match.group('close')}"
+        resolved = (source_path.parent / path_part).resolve()
+        for root, other in roots.items():
+            if not resolved.is_relative_to(root):
+                continue
+            other_rel = resolved.relative_to(root).as_posix()
+            url = _format_doc_url(other.key, other_rel, prefix=prefix, clean_urls=clean_urls)
+            return f"{link_match.group('open')}{url}{suffix}{link_match.group('close')}"
+        return link_match.group(0)
+
+    def rewrite_text_attr(attr_match: re.Match[str]) -> str:
+        quote = attr_match.group(1)
+        value = attr_match.group(2)
+        updated = LINK_PATTERN.sub(rewrite_link, value)
+        return f"text={quote}{updated}{quote}" if updated != value else attr_match.group(0)
+
+    def rewrite_chunk(chunk: str) -> str:
+        parts: list[str] = []
+        cursor = 0
+        length = len(chunk)
+        while cursor < length:
+            if chunk.startswith("<!--", cursor):
+                end = chunk.find("-->", cursor + 4)
+                end = length if end < 0 else end + 3
+                parts.append(chunk[cursor:end])
+                cursor = end
+                continue
+            if chunk[cursor] == "`":
+                tick_end = cursor
+                while tick_end < length and chunk[tick_end] == "`":
+                    tick_end += 1
+                tick_count = tick_end - cursor
+                pos = tick_end
+                found_end = -1
+                while pos < length:
+                    if chunk[pos] == "`":
+                        run_end = pos
+                        while run_end < length and chunk[run_end] == "`":
+                            run_end += 1
+                        if run_end - pos == tick_count:
+                            found_end = run_end
+                            break
+                        pos = run_end
+                        continue
+                    pos += 1
+                if found_end >= 0:
+                    parts.append(chunk[cursor:found_end])
+                    cursor = found_end
+                    continue
+                parts.append(chunk[cursor:tick_end])
+                cursor = tick_end
+                continue
+            match = DOC_HINT_OPEN_PATTERN.match(chunk, cursor)
+            if match is not None:
+                found = _find_tag_end_from(chunk, match.end())
+                if found is not None:
+                    tag_end, _self_closing = found
+                    open_tag = chunk[match.start() : tag_end]
+                    parts.append(DOC_HINT_TEXT_ATTR_PATTERN.sub(rewrite_text_attr, open_tag))
+                    cursor = tag_end
+                    continue
+            parts.append(chunk[cursor])
+            cursor += 1
+        return "".join(parts)
+
+    lines = text.splitlines(keepends=True)
+    result: list[str] = []
+    buffer: list[str] = []
+    fenced = False
+    for line in lines:
+        if FENCE_PATTERN.match(line):
+            if not fenced:
+                if buffer:
+                    result.append(rewrite_chunk("".join(buffer)))
+                    buffer.clear()
+                fenced = True
+                result.append(line)
+            else:
+                result.append(line)
+                fenced = False
+            continue
+        if fenced:
+            result.append(line)
+        else:
+            buffer.append(line)
+    if buffer:
+        result.append(rewrite_chunk("".join(buffer)))
+    return "".join(result)
 
 
 def _text(data: Mapping[str, object], key: str) -> str:

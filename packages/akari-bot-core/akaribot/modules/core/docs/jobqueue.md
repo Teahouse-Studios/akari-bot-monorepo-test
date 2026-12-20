@@ -12,7 +12,7 @@ order: 55
 
 <CommandUsage usage="jobqueue clear" permission="superuser" />
 
-此命令用于清空数据库后端的 JobQueue 任务队列，正在执行的任务也会一并删除。
+清空数据库后端的 JobQueue 任务队列。<DocHint kind="limit" label="影响范围" text="正在执行的任务也会一并删除。" />
 
 <ChatExample
   :messages="[

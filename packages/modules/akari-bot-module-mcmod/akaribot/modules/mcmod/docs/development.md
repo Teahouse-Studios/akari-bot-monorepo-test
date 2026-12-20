@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-mcmod
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 该模块的权限与运行要求如下：
 
@@ -32,9 +32,11 @@ akaribot module add akari-bot-module-mcmod
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mcmod" />
+
+## 外部服务
 
 该模块访问外部服务 `search.mcmod.cn`，通过 WebRender 获取搜索结果页面，再由 BeautifulSoup 解析条目内容。使用的搜索接口如下：
 

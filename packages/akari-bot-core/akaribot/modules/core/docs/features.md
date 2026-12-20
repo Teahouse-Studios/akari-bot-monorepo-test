@@ -12,9 +12,7 @@ order: 60
 
 <CommandUsage usage="features" permission="superuser" />
 
-此命令逐项列出当前会话的能力标志，并主动获取同一场景的会话作为对照，存在差异的项以 `*` 标记。
-
-主动获取失败时，主动会话列展示为未知。各字段定义来自 `Features`，参见[适配器开发](../../../core/docs/adapter-development.md)。
+逐项列出当前会话的能力标志，并与主动获取的同场景会话对照，差异项以 `*` 标记。<DocHint kind="detail" label="失败回退与定义">主动获取失败时，主动会话列展示为未知。各字段定义来自 `Features`，参见[适配器开发](../../../core/docs/adapter-development.md)。</DocHint>
 
 <ChatExample
   :messages="[

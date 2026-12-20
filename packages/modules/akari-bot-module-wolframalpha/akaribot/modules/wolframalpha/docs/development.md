@@ -26,7 +26,7 @@ akaribot module add akari-bot-module-wolframalpha
 
 `wolfram_alpha_appid` 已列入 `manifest.toml` 的 `credential_fields`，框架在启动时据此检查密钥是否重复。若未填写该字段，执行 2 条命令时此模块均会抛出 `ConfigValueError`，提示缺少密钥配置。
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。
 
@@ -36,9 +36,11 @@ akaribot module add akari-bot-module-wolframalpha
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-wolframalpha" />
+
+## 外部服务
 
 此模块调用以下 WolframAlpha 外部服务接口：
 

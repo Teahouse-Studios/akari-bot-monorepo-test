@@ -30,10 +30,9 @@ class MyModuleData(DBModel):
 说明：
 
 - 继承 `DBModel` 后，可直接通过 `get_by_target_id()` 与 `get_by_sender_id()` 按会话或 Union 查询记录。
-- 新增数据表必须在所属成员包 `manifest.toml` 的 `owned_tables` 中声明，以便清理数据时识别数据表所属的包。
-- 框架启动时会自动收集各成员包中的 `DBModel` 并注册至 `models` 应用，<CommandInline command="database" /> 命令据此展示表结构。
+- 新增数据表必须在所属成员包 `manifest.toml` 的 `owned_tables` 中声明。 <DocHint label="自动发现" kind="detail">框架启动时自动收集各成员包的 `DBModel` 并注册至 `models` 应用，供数据清理与 <CommandInline command="database" /> 命令识别所属包及表结构。</DocHint>
 
-## Union 实体与并发写入
+## Union 实体
 
 所有业务数据统一关联至 4 张核心 Union 表：
 
@@ -47,9 +46,11 @@ class MyModuleData(DBModel):
 常用操作规则：
 
 - **解析或创建**：调用 `resolve_union(id, create=True)` 获取所属 Union，记录不存在时自动创建。
+- **通道去重与清理**：同一 Union 下共享 `channel_id` 的场景属于同一消息通道，主动推送按通道仅投递一次。 <DocHint label="清理校验" kind="rule" text="`delete_union()` 会先校验外部引用，再清理该 Union 作用域下的全部记录。" />
+
+## 并发写入
+
 - **安全更新 JSON 字段**：场景数据（`config_module()`、`switch_mute()`、`edit_target_data()`）与用户数据（`edit_sender_data()`）的内置方法均在事务内加行锁更新，避免并发覆盖。
-- **同通道去重**：同一 Union 下共享 `channel_id` 的场景属于同一消息通道，主动推送按通道仅投递一次。
-- **清理关联数据**：`delete_union()` 会先校验外部引用，再清理该 Union 作用域下的全部记录。
 
 跨表写入同一 Union 时，必须先进入 `union_mutation()`，再在 `default` 事务中锁定 Union 行，且查询与写入必须共用同一 `connection`。
 
@@ -91,12 +92,9 @@ async def bind(union_id: str, username: str) -> bool:
 
 说明：
 
-- `default` 连接字符串由 `CoreSecretConfig.db_path` 提供。SQLite 相对路径始终以实例根目录为基准解析，独立于进程当前目录。
-- SQLite 连接默认设置 `busy_timeout=30000` 并启用预写日志（WAL）模式，降低并发启动时的锁等待冲突。
+- `default` 连接字符串由 `CoreSecretConfig.db_path` 提供。 <DocHint label="SQLite 参数" kind="detail" text="SQLite 相对路径始终以实例根目录为基准解析，独立于进程当前目录。\n连接默认设置 `busy_timeout=30000` 并启用预写日志（WAL）模式，降低并发启动时的锁等待冲突。" />
 
-## 迁移与热重载
-
-### 数据库迁移
+## 数据库迁移
 
 成员包将迁移脚本存放于 `migrations/` 目录（或 `manifest.toml` 的 `migrations` 字段指定路径），每个脚本对应一条迁移记录（revision）。
 
@@ -113,9 +111,8 @@ async def upgrade(ctx):
 
 说明：
 
-- **版本与执行顺序**：`REVISION` 不可为空，`DEPENDS_ON` 仅能指向同包内的迁移记录（未声明时按字典序执行）。启动时固定先执行 `core` 的迁移，再按包名字典序执行各成员包迁移。
-- **记录与校验**：已应用的迁移记录至 `schema_migrations` 数据表，按 `(package, revision)` 去重，并通过 `checksum` 校验脚本是否被篡改。
-- **幂等性要求**：SQLite 将单条迁移与版本记录纳入同一事务，而 MySQL 的数据定义语句（DDL）会自动提交事务，因此脚本必须先检查数据表或列是否存在再执行变更。
+- **版本与执行顺序**：`REVISION` 不可为空，`DEPENDS_ON` 仅能指向同包内的迁移记录（未声明时按字典序执行）。 <DocHint label="全局顺序与校验" kind="detail" text="启动时固定先执行 `core` 迁移，再按包名字典序执行各成员包迁移。\n已应用记录写入 `schema_migrations` 表，按 `(package, revision)` 去重并通过 `checksum` 校验篡改。" />
+- **幂等性要求**：迁移脚本必须先检查数据表或列是否存在再执行变更。 <DocHint label="方言差异" kind="limit" text="SQLite 将单条迁移与版本记录纳入同一事务，而 MySQL 的数据定义语句（DDL）会自动提交事务。" />
 - **运行边界**：迁移仅在具备写入权限的初始化前阶段（`pre-init`）进程中运行，平台进程与 Server 仅读写数据。
 
 `upgrade(ctx)` 接收的 `MigrationContext` 会按当前数据库方言生成 SQL，常用方法分为 3 类：
@@ -126,19 +123,16 @@ async def upgrade(ctx):
 | 修改结构 | `add_column()`、`drop_column()`、`rename_table()`、`rename_column()`、`create_index()`、`generate_schemas()` | 新增列、删除列、重命名数据表、重命名列、创建索引或补充创建缺失的数据表 |
 | 执行 SQL | `quote()`、`execute()`、`execute_script()`、`fetch_all()` | 标识符转义与直接执行原生 SQL 查询或脚本 |
 
-### 热重载
+## 热重载
 
 模块安装、卸载或执行数据库维护时，框架按以下顺序切换连接：
 
 1. `prepare_db_reload()` 在旧连接仍可用时初始化新上下文。
 2. 等待 JobQueue 处理完队列中的现有任务，并使 Scheduler 进入维护时段。
-3. `activate_db_reload()` 原子替换全局上下文并关闭旧连接。
-4. 若准备或切换失败，`close_prepared_db_reload()` 丢弃新上下文，保持原有连接可用。
-
-进程退出时，`close_db()` 释放连接并清理 Tortoise 的全局与任务级上下文。
+3. `activate_db_reload()` 原子替换全局上下文并关闭旧连接。 <DocHint label="失败回滚与退出" kind="detail" text="准备或切换失败时，`close_prepared_db_reload()` 丢弃新上下文并保持原有连接可用。\n进程退出时，`close_db()` 释放连接并清理 Tortoise 的全局与任务级上下文。" />
 
 ## 相关文档
 
-- `owned_tables` 与 `migrations` 清单字段说明，参见[模块开发](module-development.md#完整包结构与清单)。
-- `pre-init` 与维护时段调度机制，参见[架构](architecture.md#进程与生命周期)与 [JobQueue](queue.md)。
+- `owned_tables` 与 `migrations` 清单字段说明，参见[模块开发](module-development.md#模块清单)。
+- `pre-init` 与维护时段调度机制，参见[架构](architecture.md#生命周期)与 [JobQueue](queue.md)。
 - 数据库相关导出符号清单，参见[公开 API](public-api.md)。

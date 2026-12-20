@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-threedsdb
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台，结果以文本消息返回。
 
@@ -30,7 +30,7 @@ akaribot module add akari-bot-module-threedsdb
 
 应用清单以只读 JSON 文件形式随模块安装包分发，存放在 `assets/data/` 目录中，包含 `list_JP.json`、`list_TW.json`、`list_KR.json`、`list_US.json` 与 `list_GB.json`。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-threedsdb" />
 

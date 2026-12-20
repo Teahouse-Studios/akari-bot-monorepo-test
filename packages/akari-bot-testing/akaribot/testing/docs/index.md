@@ -41,7 +41,7 @@ akaribot test --ci
 akaribot test packages/akari-bot-core/tests/test_registry.py --ci
 ```
 
-`akaribot test` 先确认实例环境中能导入 `akaribot.testing`，缺少该包时提示安装 `akari-bot-testing`。无法识别的参数原样传递给运行器。
+`akaribot test` 先确认实例环境中能导入 `akaribot.testing`。 <DocHint label="依赖与参数" kind="detail" text="缺少该包时提示安装 `akari-bot-testing`。\n无法识别的参数原样传递给运行器。" />
 
 ## 运行器选项
 
@@ -51,11 +51,7 @@ akaribot test packages/akari-bot-core/tests/test_registry.py --ci
 - `--coverage`：收集覆盖率。
 - `-j / --workers <N|auto>`：并发工作进程数，接受正整数或 `auto`。传入 `-j 1` 强制单进程串行执行。仅存在 1 个任务，或未指定该选项且处于非 CI 交互终端时，自动以单进程执行。
 
-在非交互终端或 `CI=1` 且待执行任务多于 1 个时，运行器默认按 `auto` 启用多进程并发，进程数为 CPU 核数与任务数的较小值。
-
-多进程并发模式以 `@func_case` 入口为单位，采用最长耗时优先（LPT）动态队列调度。调度器优先读取已有 `junit.xml` 中的历史耗时，无历史记录时按启发式权重估算。
-
-每个工作进程使用独立的实例、配置、日志、语言快照缓存、Matplotlib 与覆盖率临时目录。全部完成后，主进程汇总输出标准 `junit.xml` 与覆盖率报告。
+在非交互终端或 `CI=1` 且待执行任务多于 1 个时，运行器默认按 `auto` 启用多进程并发，进程数为 CPU 核数与任务数的较小值。 <DocHint label="调度与隔离" kind="detail" text="并发模式以 `@func_case` 入口为单位采用最长耗时优先（LPT）动态队列调度，优先读取已有 `junit.xml` 历史耗时。\n每个工作进程独立隔离实例、配置、日志、语言快照缓存、Matplotlib 与覆盖率临时目录，完成后汇总标准 `junit.xml` 与覆盖率报告。" />
 
 运行器在导入阶段识别 `--ci` 与 `--coverage`。环境变量 `CI=1` 与 `COVERAGE=1` 具有相同效果。
 
@@ -75,9 +71,7 @@ akaribot test packages/akari-bot-core/tests/test_registry.py --ci
 
 ## CI 模式
 
-自动化运行必须设置 `CI=1` 或指定 `--ci`。未指定 `expected` 的用例与交互输入耗尽的用例在非 CI 模式下会调用 `input()`，从而在非交互终端中阻塞。
-
-CI 模式跳过人工复核，交互输入不足时直接判定为失败。`CI=1` 时测试时限系数默认为 10，可以通过 `AKARI_TEST_TIME_SCALE` 覆盖。
+自动化运行必须设置 `CI=1` 或指定 `--ci`。 <DocHint label="阻塞与超时系数" kind="limit" text="未指定 `expected` 或交互输入耗尽的用例在非 CI 模式下会调用 `input()` 并在非交互终端阻塞。\nCI 模式跳过人工复核，交互输入不足时判定为失败，时限系数默认为 10（可由 `AKARI_TEST_TIME_SCALE` 覆盖）。" />
 
 CI 模式下全量测试结束后，运行器会在输出根目录生成 `junit.xml`（在源码仓库中运行时为仓库根目录）。存在失败用例或未收集到用例时，进程返回非 0 退出码。
 
@@ -98,7 +92,7 @@ CI 模式下全量测试结束后，运行器会在输出根目录生成 `junit.
 pytest 插件将每个 `@func_case` 收集为独立用例，并将 `Tester` 替换为 `PytestTester`。子测试失败时，该 pytest 用例直接判定为失败，跳过自研运行器的结果汇总。
 
 - 全部用例在同一 pytest 会话级事件循环中执行，与生产环境中数据库连接、HTTP 客户端与队列节点的绑定方式一致。
-- 单个用例的超时时间可通过 `@pytest.mark.akari_timeout` 或 `AKARI_TEST_TIMEOUT` 指定。默认超时为 120 秒乘以时限系数（系数上限为 5）。
+- 单个用例的超时时间可通过 `@pytest.mark.akari_timeout` 或 `AKARI_TEST_TIMEOUT` 指定。 <DocHint label="默认超时" kind="limit" text="默认超时为 120 秒乘以时限系数（系数上限为 5）。" />
 - `tester` Fixture 提供 `PytestTester`，供 pytest 风格用例使用。
 
 ## 单入口运行
@@ -110,19 +104,17 @@ CI=1 PYTHONIOENCODING=UTF-8 .venv/bin/python -m akaribot.testing.run_one package
 CI=1 PYTHONIOENCODING=UTF-8 .venv/bin/python -m akaribot.testing.run_one packages/akari-bot-core/tests/test_message.py test_message_chain
 ```
 
-第二个参数为入口函数名称，省略时运行该文件中全部以 `test_` 开头的入口函数。该模块强制启用 CI 模式，结束时调用 `os._exit` 退出，避免框架残留的后台任务阻塞进程。
-
-该模块跳过 JUnit 报告生成，且仅适用于自动化验证用例（需要 `expected=None` 人工复核的用例，请使用完整运行器）。
+第二个参数为入口函数名称，省略时运行该文件中全部以 `test_` 开头的入口函数。 <DocHint label="退出与报告限制" kind="limit" text="该模块强制启用 CI 模式并跳过 JUnit 报告生成，结束时调用 `os._exit` 退出以避免后台任务阻塞。\n需要 `expected=None` 人工复核的用例请使用完整运行器。" />
 
 ## 环境隔离
 
 运行器在导入阶段建立隔离环境，这一步必须先于任何 `akaribot.core` 导入：
 
-- 环境变量 `AKARI_CONFIG_PATH` 指向临时目录，测试结束后自动清理。运行器生成最小配置并补全模板默认值，同时覆盖 `config.enable_petal=True`、`config.enable_tos=False` 与 `jobqueue.jobqueue_backend="database"`。
+- 环境变量 `AKARI_CONFIG_PATH` 指向临时目录，测试结束后自动清理。 <DocHint label="默认配置覆盖" kind="detail" text="运行器生成最小配置并补全模板默认值，同时覆盖 `config.enable_petal=True`、`config.enable_tos=False` 与 `jobqueue.jobqueue_backend` 为 `database`。" />
 - 环境变量 `AKARI_UNION_MERGE_LOGS_PATH` 默认指向临时目录，用于保存 Union 合并日志，测试结束后自动清理。外部明确设置该环境变量时优先采用外部值。
 - 环境变量 `AKARI_BOT_I18N_CACHE_DIR` 默认指向临时目录，用于保存语言快照缓存，测试结束后自动清理。外部明确设置该环境变量时优先采用外部值。
 - 数据库使用内存 SQLite，在每个测试函数执行前重新构建。
-- HTTP 与 WebRender 的录制数据从各包的 `tests/fixtures/{http,webrender}/` 目录自动发现并回放，默认拦截未录制的网络请求。设置 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 时放行未录制的请求。
+- HTTP 与 WebRender 的录制数据从各包的 `tests/fixtures/{http,webrender}/` 目录自动发现并回放，默认拦截未录制的网络请求。 <DocHint label="放行实网请求" kind="tip" text="设置环境变量 `AKARI_TEST_ALLOW_LIVE_HTTP=1` 时放行未录制的请求。" />
 
 需要留存合并日志时，将 `AKARI_UNION_MERGE_LOGS_PATH` 指向待保存的目录即可。
 

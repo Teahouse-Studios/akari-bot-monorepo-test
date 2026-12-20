@@ -22,9 +22,7 @@ akaribot module add akari-bot-adapter-satori
 
 ## 配置
 
-<ModuleConfig table="bot_satori" secret instance="satori" />
-
-2 个已启用的实例填写相同且非空的 `satori_token` 时，守护进程会中止启动。
+<ModuleConfig table="bot_satori" secret instance="satori" /> <DocHint label="多实例限制" kind="limit" text="2 个已启用的实例填写相同且非空的 `satori_token` 时，守护进程会中止启动。" />
 
 完整配置字段与默认值参见[配置项](config.md)。
 
@@ -40,9 +38,7 @@ akaribot module add akari-bot-adapter-satori
 
 - `satori_secure` 为 `true` 时使用 TLS 连接。
 - `satori_path` 用于指定服务端的路径前缀。若服务端位于反向代理的 `/satori` 路径下，请将其填写为 `satori`。
-- 启动时等待服务端账号上线，最长等待 120 秒。服务端无可用账号时启动失败。
-- 连接断开后，适配器按递增间隔重连。
-- 鉴权失败、服务端关闭连接或重连次数耗尽时，适配器进程退出，随后由守护进程重新启动。
+- 启动时等待服务端账号上线，最长等待 120 秒。 <DocHint label="重连与退出" kind="detail" text="服务端无可用账号时启动失败。\n连接断开后，适配器按递增间隔重连。\n鉴权失败、服务端关闭连接或重连次数耗尽时，适配器进程退出，随后由守护进程重新启动。" />
 
 ## 平台能力
 
@@ -50,21 +46,20 @@ akaribot module add akari-bot-adapter-satori
 
 各项能力的具体表现如下：
 
-- 本机媒体文件会优先上传至服务端，上传失败时回退为 Base64 数据，再转换为图片、音频或视频消息元素。
+- 本机媒体文件会优先上传至服务端，再转换为图片、音频或视频消息元素。 <DocHint label="上传回退" kind="detail" text="上传失败时回退为 Base64 数据。" />
 - 表情回应仅用于展示消息的处理状态，适配器会忽略入站的表情回应事件。
 - 权限组通过服务器角色实现，接受角色 ID 或角色名称。
 - 消息节点由框架渲染为图片后发送。
 - 链接管理与内容审核分别由 core 的 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。
 
-## 私聊与群聊
+## 会话规则
 
 - 群聊的目标前缀为 `Satori|Channel`，私聊的目标前缀为 `Satori|Private`，2 个前缀均属于 `Satori` 客户端身份。场景 ID 中包含平台名称，例如 `Satori|Channel|qq|<服务器 ID>|<频道 ID>`。
 - 适配器首次发送私聊消息时请求服务端创建私聊频道，并缓存返回的频道 ID。
 - 群聊消息以 `@` 机器人开头时，适配器会将其视为对机器人的命令。是否必须 `@` 机器人由 core 的 `config.mention_required` 控制。
 - 适配器会忽略以 `@` 其他成员开头的群聊消息。
 - 群聊消息以 `@` 机器人开头且无其他内容时，按帮助命令 <CommandInline command="help" /> 处理。
-- 机器人默认忽略自身与其他机器人发送的消息。启用 `satori_enable_listening_self_message` 后，机器人也会处理自身发送的消息。
-- 启用 core 的 `config.enable_tos` 后，当机器人被其他成员移出服务器时，适配器会记录违规行为并封禁相关场景。
+- 机器人默认忽略自身与其他机器人发送的消息。 <DocHint label="监听与违规" kind="detail" text="启用 `satori_enable_listening_self_message` 后，机器人也会处理自身发送的消息。\n启用 core 的 `config.enable_tos` 后，当机器人被其他成员移出服务器时，适配器会记录违规行为并封禁相关场景。" />
 
 ## 外部依赖
 

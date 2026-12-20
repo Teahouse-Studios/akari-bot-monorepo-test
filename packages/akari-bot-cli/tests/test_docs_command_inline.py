@@ -118,6 +118,22 @@ def _test_skips_code_comments_frontmatter_and_other_tags():
     )
 
 
+def _test_doc_hint_skips_attrs_and_expands_slot():
+    source = (
+        '<DocHint label="属性" text="可用 `a` 与 <CommandInline command=&quot;attr_skip&quot; />" /> '
+        '<DocHint label="说明" kind="rule">执行 <CommandInline command="module enable dice" /> 启用。</DocHint> '
+        '后续命令：<CommandInline command="status" />。\n'
+    )
+    warnings: list[str] = []
+    rendered = compile_command_inlines(source, "/", source="demo/hint.md", warnings=warnings)
+    return (
+        warnings == []
+        and '<DocHint label="属性" text="可用 `a` 与 <CommandInline command=&quot;attr_skip&quot; />" />' in rendered
+        and '<DocHint label="说明" kind="rule">执行 `/module enable dice` 启用。</DocHint>' in rendered
+        and "后续命令：`/status`。" in rendered
+    )
+
+
 def _test_malformed_tags_record_warnings_and_continue():
     source = (
         "缺少命令：<CommandInline />\n"
@@ -243,6 +259,7 @@ async def test_docs_command_inline(tester: Tester):
     await tester.test(
         _test_skips_code_comments_frontmatter_and_other_tags, "跳过代码区、注释、front matter 与其他组件标签"
     )
+    await tester.test(_test_doc_hint_skips_attrs_and_expands_slot, "跳过 DocHint 起始标签属性并展开插槽内命令")
     await tester.test(_test_malformed_tags_record_warnings_and_continue, "标签缺失命令或未闭合时记录警告并保留原样")
     await tester.test(
         _test_generator_reads_config_prefix_and_fallback_locales, "站点生成从实例配置读取前缀并覆盖多语言与回退页"

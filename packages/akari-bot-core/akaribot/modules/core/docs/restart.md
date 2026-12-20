@@ -12,22 +12,15 @@ order: 56
 
 <CommandUsage usage="restart [--force]" permission="superuser" excluded="Web" :options="[{flag: '--force', desc: '跳过确认与等待强制重启'}]" />
 
-此命令用于重启机器人的全部子进程：
-
-- 默认先请求确认，确认后再等待正在执行的命令结束。若确认消息发送失败，机器人会取消重启并提示改用 `--force`。若 60 秒内仍有命令未结束，机器人会提示超时并强制重启。
-- 若已有重启流程正在等待或执行，再次发送 <CommandInline command="restart" /> 会提示机器人已在重启中。
-- 指定 `--force` 时会跳过确认与等待。若此时已有重启处于等待状态，该选项会将其立即转为强制重启。
-- 执行前将发起会话写入 `data/private/<client>/.cache_restart_author`。
-- Server 进程返回退出码 33，随后由守护进程重启全部子进程。重启完成后，机器人会在原场景发送提示信息。
-- 此命令仅在子进程模式下可用，在 Web 平台中不可用。
+通知守护进程重启机器人的全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="detail" label="退出与提示" text="执行前将发起会话写入 `data/private/<client>/.cache_restart_author`。\nServer 返回退出码 33 后由守护进程重启全部子进程，完成后在原场景发送提示。" />
 
 <ChatExample
   :messages="[
     { role: 'user', text: '~restart' },
-    { role: 'bot', key: 'core.message.restart.wait', params: { count: 1 } },
+    { role: 'bot', key: 'core.message.restart.wait', params: { count: 1 }, hint: { kind: 'rule', label: '确认与超时', text: '默认先确认再等待在执行命令结束。\n确认发送失败则取消并提示改用 `--force`，60 秒后仍未结束则提示超时并强制重启。' } },
     { role: 'user', text: '~restart' },
-    { role: 'bot', key: 'core.message.restart.in_progress' },
+    { role: 'bot', key: 'core.message.restart.in_progress', hint: { kind: 'detail', label: '防重入', text: '已有重启处于等待或执行状态时，再次发送会返回此提示。' } },
     { role: 'user', text: '~restart --force' },
-    { role: 'bot', key: 'core.message.restart.restarting' },
+    { role: 'bot', key: 'core.message.restart.restarting', hint: { kind: 'rule', label: '强制升级', text: '指定 `--force` 时跳过确认与等待，并将等待中的重启立即转为强制重启。' } },
   ]"
 />

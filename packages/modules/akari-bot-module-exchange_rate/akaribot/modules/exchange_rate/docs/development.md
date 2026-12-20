@@ -26,9 +26,11 @@ akaribot module add akari-bot-module-exchange_rate
 
 未配置密钥时，命令会返回配置缺失的提示。
 
-## 权限与平台能力
+## 平台能力
 
 此模块无平台限制与特殊权限要求。
+
+## 请求流程
 
 换算流程会依次发起 2 次接口请求。首次请求获取受支持的货币列表以校验货币代码，校验通过后再发起第二次请求获取换算结果。
 
@@ -38,8 +40,10 @@ akaribot module add akari-bot-module-exchange_rate
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-exchange_rate" />
+
+## 外部服务
 
 外部服务为 ExchangeRate-API（`v6.exchangerate-api.com`），提供货币列表与换算 2 个接口。

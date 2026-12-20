@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-idlist
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开。此模块支持所有已接入的平台。
 
@@ -30,8 +30,10 @@ akaribot module add akari-bot-module-idlist
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-idlist" />
+
+## 外部服务
 
 此模块调用外部查询接口 `https://idlist.projectxero.top/search`，完整结果页面也由该站点提供。每次查询均附带 `limit=6` 参数，用于判断是否存在更多结果。接口格式约定参见 caidlist 项目的 API 文档。

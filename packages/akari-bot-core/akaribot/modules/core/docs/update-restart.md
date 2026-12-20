@@ -12,11 +12,7 @@ order: 59
 
 <CommandUsage usage="update&restart [--force]" permission="superuser" excluded="Web" :options="[{flag: '--force', desc: '跳过确认，强制重置与更新源代码并强制重启'}]" :aliases="['u&r']" />
 
-此命令仅在子进程模式下可用，在 Web 平台中不可用。触发后先更新，随后进入重启流程。
-
-指定 `--force` 选项时跳过确认与等待。未指定该选项时，你需要先完成确认，机器人随后等待其他正在执行的命令结束。
-
-更新成功并发送报告后，进程按 `restart` 流程退出，由守护进程重启全部子进程。未指定 `--force` 且更新未成功时，机器人会取消重启并输出提示信息。
+先执行更新，再按 `restart` 流程退出并由守护进程重启全部子进程。<DocHint kind="limit" label="运行条件" text="仅在子进程模式下可用，在 Web 平台中不可用。" /><DocHint kind="rule" label="确认与中止" text="默认需要先确认并等待其他命令结束，更新未成功时取消重启并提示。\n指定 `--force` 时跳过确认与等待。" />
 
 <ChatExample
   :messages="[
@@ -50,6 +46,6 @@ order: 59
         },
       ],
     },
-    { role: 'bot', key: 'core.message.restart.restarting' },
+    { role: 'bot', key: 'core.message.restart.restarting', hint: { kind: 'detail', label: '强制模式', text: '指定 `--force` 时发送报告后直接进入重启流程。' } },
   ]"
 />

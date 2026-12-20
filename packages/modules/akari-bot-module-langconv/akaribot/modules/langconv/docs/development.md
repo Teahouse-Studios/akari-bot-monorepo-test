@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-langconv
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，可以在所有已接入平台上正常使用。转换目标完全由命令参数指定，适用于任意会话语言。
 
@@ -30,7 +30,7 @@ akaribot module add akari-bot-module-langconv
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-langconv" />
 

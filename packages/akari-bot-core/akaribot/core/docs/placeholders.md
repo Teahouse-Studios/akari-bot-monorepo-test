@@ -43,15 +43,14 @@ KE 码与 I18N 标记可以互相嵌套，参数值中的结构字符必须按�
 
 说明：
 
-- 所有参数值解析前都会执行 HTML 实体反转义。`plain`、`markdown`、`card`、`url`、`action_text` 与按钮的文本参数还会执行 URL 解码。
+- 所有参数值解析前都会执行 HTML 实体反转义。 <DocHint label="URL 解码" kind="detail" text="`plain`、`markdown`、`card`、`url`、`action_text` 与按钮的文本参数还会执行 URL 解码。" />
 - 行内提及用户建议使用 AT 码。
 - `button` 默认仅发送者可点击（可设 `permission=all`），`click_limit=0` 表示不限制点击次数。
-- `button_frame` 的 `data` 建议由 `ButtonFrameElement.kecode()` 生成。
-- 参数值中应避免直接出现 `[KE:`，否则解析器扫描消息块时会在该处提前截断。
+- `button_frame` 的 `data` 建议由 `ButtonFrameElement.kecode()` 生成。 <DocHint label="截断风险" kind="limit" text="参数值中应避免直接出现 `[KE:`，否则解析器扫描消息块时会在该处提前截断。" />
 
 ## I18N 标记
 
-语法为 `{I18N:键名,参数1=值1,参数2=值2}`，由 `Locale.t_str()` 递归展开（深度上限 10 层）。
+语法为 `{I18N:键名,参数1=值1,参数2=值2}`，由 `Locale.t_str()` 递归展开。 <DocHint label="深度上限" kind="limit" text="递归展开深度上限为 10 层。" />
 
 示例：
 
@@ -61,12 +60,12 @@ KE 码与 I18N 标记可以互相嵌套，参数值中的结构字符必须按�
 
 说明：
 
-- 键名不可包含空白字符、逗号或花括号。参数名必须匹配 `\w+`，参数值不可直接包含逗号（使用 `&#44;` 转义）。
+- 键名不可包含空白字符、逗号或花括号。 <DocHint label="参数格式" kind="rule" text="参数名必须匹配 `\w+`，参数值不可直接包含逗号（使用 `&#44;` 转义）。" />
 - `{I18N:...}` 在字符串内直接替换文本，`[KE:i18n]` 则生成独立的 `I18NContextElement`。在 Python 代码中建议直接使用 `I18NContext("键名", ...)`。
 
 ## AT 码
 
-语法为 `<AT:客户端|用户 ID>` 或 `<@:客户端|用户 ID>`，支持在中间附带子平台段（解析时提取最后一段作为用户 ID）。
+语法为 `<AT:客户端|用户 ID>` 或 `<@:客户端|用户 ID>`，支持在中间附带子平台段。 <DocHint label="子平台解析" kind="detail" text="附带子平台段时，解析器提取最后一段作为用户 ID。" />
 
 示例：
 
@@ -80,7 +79,7 @@ KE 码与 I18N 标记可以互相嵌套，参数值中的结构字符必须按�
 
 - 可使用 <CommandInline command="bind whoami" /> 查看当前账号的完整 ID，格式为 `客户端|平台 ID` 或 `客户端|子平台|平台 ID`。
 - 客户端与当前平台不一致时原样保留文本，用户 ID 非纯数字时按全体提及处理。
-- 相邻的 AT 码会合并为一次提及（仅保留最后一个 ID），需要分别提及时请在两者间插入文本分隔。
+- 相邻的 AT 码会合并为一次提及。 <DocHint label="合并规则" kind="limit" text="合并时仅保留最后一个 ID。需要分别提及时，请在两者之间插入文本分隔。" />
 
 ## 转义规则
 

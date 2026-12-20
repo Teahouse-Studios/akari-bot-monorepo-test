@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-mojang_status
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，适用于全部已接入平台。此命令依次请求 3 个接口，将 3 项结果整合在单条消息中返回。
 
@@ -28,9 +28,11 @@ akaribot module add akari-bot-module-mojang_status
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mojang_status" />
+
+## 外部服务
 
 此模块会请求以下 3 个外部接口：
 

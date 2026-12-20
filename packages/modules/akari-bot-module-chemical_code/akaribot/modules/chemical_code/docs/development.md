@@ -20,9 +20,11 @@ akaribot module add akari-bot-module-chemical_code
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的所有命令均为公开权限。对局运行需要平台支持发送图片消息，并支持在会话中等待后续回复。
+
+## 出题机制
 
 随机出题时，PubChem 化合物编号（CID）的取值范围为 1 至 200000000。出题时，此模块向 PubChem 请求对应化合物的分子结构表达式（SMILES）属性，获取失败时最多尝试 3 次。
 
@@ -32,7 +34,7 @@ akaribot module add akari-bot-module-chemical_code
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-chemical_code" />
 
@@ -41,5 +43,7 @@ akaribot module add akari-bot-module-chemical_code
 - `rdkit`：用于解析与绘制分子结构，在首次出题时按需导入。
 - `Pillow`：用于将绘制结果保存为图片文件，在首次出题时按需导入。
 - `tenacity`：用于处理 PubChem 接口的请求重试。
+
+## 外部服务
 
 出题数据来自外部服务 PubChem PUG REST 接口（`pubchem.ncbi.nlm.nih.gov/rest/pug`）。

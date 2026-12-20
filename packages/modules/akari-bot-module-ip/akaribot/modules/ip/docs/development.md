@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-ip
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 <CommandInline command="ip" /> 命令对所有用户开放。此模块支持全部已接入平台。
 
@@ -30,8 +30,12 @@ akaribot module add akari-bot-module-ip
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-ip" />
 
-归属地查询使用 `https://api.ip.sb/geoip/{ip}` 接口。反向解析调用 Python 标准库的 `socket.getnameinfo` 函数。
+反向解析调用 Python 标准库的 `socket.getnameinfo` 函数。
+
+## 外部服务
+
+归属地查询使用 `https://api.ip.sb/geoip/{ip}` 接口。

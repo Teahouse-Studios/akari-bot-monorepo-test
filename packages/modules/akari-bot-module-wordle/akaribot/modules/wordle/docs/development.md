@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-wordle
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户公开，适用于全部已接入平台。
 
@@ -36,8 +36,10 @@ akaribot module add akari-bot-module-wordle
 
 对局状态与冷却时间均保存在进程内存中。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-wordle" />
+
+## 本地资源
 
 答案词表与可提交词表随模块安装包分发，分别位于 `assets/answers.txt` 与 `assets/words.txt`。对局计算与词典链接拼接均在本机完成，链接指向剑桥词典网站。

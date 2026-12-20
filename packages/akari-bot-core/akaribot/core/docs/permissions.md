@@ -26,8 +26,7 @@ demo = module("demo", required_admin=True)
 
 说明：
 
-- 非基础模块仍需要在场景内执行 <CommandInline command="module enable" /> 后才可使用。声明了 `required_superuser=True` 的模块仅允许超级用户启用。
-- 声明了 `available_without_enable=True` 的命令不受场景启用状态限制。
+- 非基础模块仍需要在场景内执行 <CommandInline command="module enable" /> 后才可使用。 <DocHint label="启用例外" kind="rule" text="声明 `required_superuser=True` 的模块仅允许超级用户启用。\n声明 `available_without_enable=True` 的命令不受场景启用状态限制。" />
 
 ### 命令级权限
 
@@ -62,9 +61,9 @@ demo = module("demo", required_bot_permissions=["can_manage_messages"])
 说明：
 
 - `event` 与 `regex` 模块自动附带 `can_read_all_messages`，`rss` 模块自动附带 `can_send_proactive_messages`。
-- 仅当平台明确返回 `False` 时判定为缺少权限，返回 `None` 或查询失败时按未知状态放行。<CommandInline command="module enable all" /> 会跳过缺少机器人权限的模块。
+- 仅当平台明确返回 `False` 时判定为缺少权限。 <DocHint label="未知状态" kind="detail">平台返回 `None` 或查询失败时按未知状态放行。<CommandInline command="module enable all" /> 会跳过缺少机器人权限的模块。</DocHint>
 
-## 运行时管理与授权
+## 运行时权限管理
 
 ### 场景管理员
 
@@ -74,18 +73,20 @@ demo = module("demo", required_bot_permissions=["can_manage_messages"])
 
 | 命令 | 说明 |
 | --- | --- |
-| <CommandInline command="admin add <user>" /> | 添加场景自定义管理员（需要与发送者处于同一平台，已是原生管理员时拒绝） |
-| <CommandInline command="admin remove <user>" /> | 移除场景自定义管理员（移除自己时要求确认） |
+| <CommandInline command="admin add <user>" /> | 添加场景自定义管理员 <DocHint label="校验规则" kind="rule" text="需要与发送者处于同一平台，目标已是原生管理员时拒绝添加。" /> |
+| <CommandInline command="admin remove <user>" /> | 移除场景自定义管理员 <DocHint label="安全确认" kind="rule" text="移除自己时要求确认。" /> |
 | <CommandInline command="admin list" /> | 列出当前场景的自定义管理员 |
 
-### 超级用户与基础超级用户
+### 超级用户
 
 超级用户由 `superuser` 模块（别名 `su`）管理，`<user>` 必须为形如 `QQ|284719305` 的完整用户 ID。常用命令如下：
 
 | 命令 | 说明 |
 | --- | --- |
-| <CommandInline command="superuser add <user>" /> | 标记为超级用户（数据库中尚无记录时先交互确认并初始化 Union） |
-| <CommandInline command="superuser remove <user>" /> | 撤销超级用户标志（移除自己时要求确认） |
+| <CommandInline command="superuser add <user>" /> | 标记为超级用户 <DocHint label="首次初始化" kind="detail" text="数据库中尚无该用户记录时，先交互确认并初始化 Union。" /> |
+| <CommandInline command="superuser remove <user>" /> | 撤销超级用户标志 <DocHint label="安全确认" kind="rule" text="移除自己时要求确认。" /> |
+
+### 基础超级用户
 
 `base_superuser` 仅能通过 `config.toml` 的 `[config]` 配置表维护（支持列表或单个字符串）。
 
@@ -99,6 +100,8 @@ demo = module("demo", required_bot_permissions=["can_manage_messages"])
 
 </NoticeBox>
 
+## 角色授权
+
 ### 单模块授权
 
 超级用户可通过 `auth` 模块将单个 `required_superuser` 模块的执行权授予普通用户。常用命令如下：
@@ -109,7 +112,7 @@ demo = module("demo", required_bot_permissions=["can_manage_messages"])
 | <CommandInline command="auth remove <user> <module>" /> | 撤销当前发送者授予的权限 |
 | <CommandInline command="auth list <user>" /> | 列出该用户持有的模块授权 |
 
-授权记录保存在 `SenderUnionInfo.sender_data["module_auth"]`。授权者不再具备超级用户身份时，其授予的权限自动失效。
+授权记录保存在 `SenderUnionInfo.sender_data["module_auth"]`。 <DocHint label="自动失效" kind="rule" text="授权者失去超级用户身份时，其授予的权限自动失效。" />
 
 ## 相关文档
 

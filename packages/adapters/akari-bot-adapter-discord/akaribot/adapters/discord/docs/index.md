@@ -36,7 +36,7 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 ## 必填信息
 
 - `discord_token`：在 Discord 开发者门户（Discord Developer Portal）的 Bot 页面获取。
-- 在 Discord 开发者门户的 Bot 页面启用 Message Content Intent 与 Server Members Intent。未启用时，机器人无法接收消息正文与成员事件。
+- 在 Discord 开发者门户的 Bot 页面启用 Message Content Intent 与 Server Members Intent。 <DocHint label="影响" kind="limit" text="未启用时，机器人无法接收消息正文与成员事件。" />
 - 机器人需要读取频道、发送消息、管理消息以及添加表情回应的权限。
 
 ## 平台能力
@@ -49,7 +49,7 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 - 用户添加表情回应时可触发命令处理。
 - 群组管理支持禁止发言、踢出与封禁。
 
-## 私聊与群聊
+## 会话规则
 
 会话与事件目标前缀：
 
@@ -59,8 +59,7 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 
 消息触发规则：
 
-- 私聊无需 `@` 机器人。频道消息是否必须 `@` 机器人，由 core 的 `config.mention_required` 控制。
-- 机器人忽略自身和其他机器人发送的消息。
+- 私聊无需 `@` 机器人。频道消息是否必须 `@` 机器人，由 core 的 `config.mention_required` 控制。 <DocHint label="过滤规则" kind="detail" text="机器人忽略自身和其他机器人发送的消息。" />
 
 ## 外部依赖
 

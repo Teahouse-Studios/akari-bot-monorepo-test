@@ -12,7 +12,7 @@ order: 51
 
 <CommandUsage usage="say <display_msg>" :params="['display_msg=要复述的消息内容']" permission="superuser" />
 
-此命令将输入内容按消息链解析并发送。文本中包含发送者平台前缀的用户 ID 会被转换为 AT 码（行内用户提及占位符，参见[占位符](../../../core/docs/placeholders.md)），消息发送后渲染为对该用户的提及。
+将输入内容按消息链格式解析并发送，跳过引用原消息。<DocHint kind="detail" label="AT 码转换">文本中包含发送者平台前缀的用户 ID 会转换为 AT 码（行内用户提及占位符，参见[占位符](../../../core/docs/placeholders.md)），发送后渲染为对该用户的提及。</DocHint>
 
 <ChatExample
   :messages="[

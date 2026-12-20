@@ -12,7 +12,7 @@ order: 20
 
 <CommandUsage usage="config get <k> [<table_name>]" :params="['k=配置项键名', 'table_name=配置表名，省略时查主表']" permission="superuser" :aliases="['cfg get']" />
 
-此命令用于读取配置项的值。省略配置表名时，此命令在 `config.toml` 的主配置表中查找。
+读取指定配置项的值。<DocHint kind="detail" label="默认配置表" text="省略配置表名时在 `config.toml` 主配置表中查找。" />
 
 <ChatExample
   :messages="[
@@ -25,11 +25,7 @@ order: 20
 
 <CommandUsage usage="config write <k> <v> [<table_name>] [-s]" :params="['k=配置项键名', 'v=配置值，按类型解析', 'table_name=配置表名，省略时写主表']" permission="superuser" :options="[{flag: '-s', desc: '是否为密钥配置项'}]" :aliases="['cfg write']" />
 
-此命令用于写入配置项并按类型解析输入值。其中 `true` 与 `false` 转换为布尔值，数字转换为数值，`[...]` 按 JSON 解析为列表，其余内容按字符串写入。
-
-指定 `-s` 时按密钥项处理，核心配置写入 `[secret]` 配置表，平台与模块配置写入对应的 `_secret` 配置表。
-
-写入尚不存在的键会改变配置文件的结构，此时命令会在执行前要求确认。
+写入配置项并按输入格式自动解析值。<DocHint kind="rule" label="解析与密钥路由" text="`true`/`false` 转为布尔值，数字转为数值，`[...]` 按 JSON 解析为列表，其余作为字符串。\n指定 `-s` 时核心配置写入 `[secret]`，平台与模块配置写入对应的 `_secret` 配置表。" /><DocHint kind="rule" label="新建确认" text="写入尚不存在的键会改变配置文件结构，执行前会要求确认。" />
 
 <ChatExample
   :messages="[
@@ -42,11 +38,7 @@ order: 20
 
 <CommandUsage usage="config delete <k> [<table_name>]" :params="['k=配置项键名', 'table_name=配置表名，省略时查主表']" permission="superuser" :aliases="['cfg delete']" />
 
-此命令用于删除配置项，使其恢复为默认值。省略配置表名时，从主配置表中删除。
-
-配置表名格式为 `bot_<平台>` 与 `module_<模块>`。配置处于只读状态时，直接写入会被 `CFGManager` 拒绝。
-
-写入与删除操作在内部通过 `edit_write()` 与 `edit_delete()` 临时解锁后再提交。完整机制参见[配置](../../../core/docs/config.md)。
+删除指定配置项，使其恢复为默认值。<DocHint kind="detail" label="表名与写入机制">省略配置表名时从主配置表删除，表名格式为 `bot_<平台>` 与 `module_<模块>`。只读配置直接写入会被 `CFGManager` 拒绝，内部通过 `edit_write()` 与 `edit_delete()` 临时解锁提交，完整机制参见[配置](../../../core/docs/config.md)。</DocHint>
 
 <ChatExample
   :messages="[

@@ -12,11 +12,7 @@ order: 58
 
 <CommandUsage usage="update [--force]" permission="superuser" :options="[{flag: '--force', desc: '强制重置与更新源代码'}]" />
 
-- 更新通过 `akaribot module update --all --non-interactive --defer-runtime --json` 执行。
-- 机器人与 Server 进程仅以只读方式读取配置，配置写入与数据库迁移均由 CLI 子进程执行。
-- 在使用 Nuitka 打包的运行环境下，此命令会拒绝执行，并提示手动下载新版本完成替换。
-- 执行报告列出成功、失败与跳过的包。
-- 若存在尚未热加载的包，机器人会提示执行 <CommandInline command="restart" />。若全部包均已完成热加载，执行报告会直接说明该状态。
+调用 CLI 子进程更新机器人及其依赖包，并返回成功、失败与跳过的执行报告。<DocHint kind="detail" label="执行方式" text="内部执行 `akaribot module update --all --non-interactive --defer-runtime --json`。\n机器人与 Server 进程仅以只读方式读取配置，配置写入与数据库迁移由 CLI 子进程完成。" /><DocHint kind="limit" label="环境限制" text="在使用 Nuitka 打包的运行环境下，此命令会拒绝执行并提示手动下载新版本完成替换。" />
 
 <ChatExample
   :messages="[
@@ -53,6 +49,7 @@ order: 58
           params: { items: 'akari-bot-core' },
         },
       ],
+      hint: { kind: 'detail', label: '热加载状态', text: '存在未热加载的包时提示执行 `~restart`，全部完成热加载时报告会直接说明该状态。' },
     },
   ]"
 />

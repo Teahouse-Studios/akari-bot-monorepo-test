@@ -20,15 +20,18 @@ akaribot module add akari-bot-module-phigros
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 权限
 
-各命令的权限与会话限制如下：
+<CommandInline command="phigros update" /> 要求超级用户权限，其余命令对所有用户开放。
 
-- <CommandInline command="phigros update" />：要求超级用户权限。
-- <CommandInline command="phigros login" />：仅限私聊使用，在目标平台支持发送图片时发送二维码与授权链接，否则仅提供授权链接。
-- <CommandInline command="phigros bind" />：在 Discord 频道、KOOK 群组、Matrix 房间、QQ 群聊、QQBot 群聊与频道、Telegram 群组与超级群组中执行时，机器人会先发送警告并撤回命令消息。
+## 平台能力
 
-执行 <CommandInline command="phigros b30" /> 时会生成图片结果，执行 <CommandInline command="phigros score" />、<CommandInline command="phigros song" /> 与 <CommandInline command="phigros random" /> 时，若本机存在对应曲目封面则会附带发送。图片渲染依赖 `akari-bot-assets-fonts` 提供的字体资源。
+各命令的会话与平台能力要求如下：
+
+- <CommandInline command="phigros login" />：仅限私聊使用。<DocHint label="平台回退" kind="rule" text="目标平台支持发送图片时发送二维码与授权链接，否则仅提供授权链接。" />
+- <CommandInline command="phigros bind" />：在公开群聊中执行时，机器人会先发送警告并撤回命令消息。<DocHint label="适用平台" kind="detail" text="包含 Discord 频道、KOOK 群组、Matrix 房间、QQ 群聊、QQBot 群聊与频道、Telegram 群组与超级群组。" />
+
+执行 <CommandInline command="phigros b30" /> 时会生成图片结果，执行 <CommandInline command="phigros score" />、<CommandInline command="phigros song" /> 与 <CommandInline command="phigros random" /> 时，若本机存在对应曲目封面则会附带发送。<DocHint label="字体依赖" kind="detail" text="图片渲染依赖 `akari-bot-assets-fonts` 提供的字体资源。" />
 
 ## 数据表
 
@@ -53,9 +56,11 @@ akaribot module add akari-bot-module-phigros
 
 定时任务每小时自动检查资源版本，更新失败时仅记录警告日志，等待下一周期重试。
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-phigros" />
+
+## 外部服务
 
 外部服务接口如下：
 

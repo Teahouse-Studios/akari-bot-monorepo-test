@@ -34,24 +34,27 @@ akaribot module add akari-bot-module-wiki
 
 <ModuleConfigFields table="module_wiki" />
 
-设置未列入全局允许列表且未被阻止的 Wiki 时，成功提示后会附带 `wiki_allowlist_url` 对应的申请地址。若目标站点已列入阻止列表，命令会拒绝设置。
+<DocHint label="允许列表与阻止列表" kind="rule" text="设置未列入全局允许列表且未被阻止的 Wiki 时，成功提示后会附带 `wiki_allowlist_url` 对应的申请地址。\n目标站点已列入阻止列表时拒绝设置。" />
 
-## 权限与平台能力
+## 权限
 
 各命令与模块的权限要求如下：
 
 - `wiki` 的查询、搜索、随机页面、魔术字、InterWiki 查看与请求标头查看对所有用户公开。
-- `wiki` 的场景配置类子命令需要会话管理员权限，包括默认站点（<CommandInline command="wiki set" />）、InterWiki（<CommandInline command="wiki iw add" /> 与 <CommandInline command="wiki iw remove" />）、请求标头（<CommandInline command="wiki headers add" />、<CommandInline command="wiki headers remove" /> 与 <CommandInline command="wiki headers reset" />）、前缀（<CommandInline command="wiki prefix set" /> 与 <CommandInline command="wiki prefix reset" />），以及 <CommandInline command="wiki redlink" />、<CommandInline command="wiki render" /> 与 <CommandInline command="wiki style" />。其中 <CommandInline command="wiki style" /> 仅限 QQ（官方）机器人的群聊与私聊。
-- `wiki-audit`、`wiki-bot` 与 `wikilog` 均需要超级用户权限。`wikilog` 在代码中同时声明了 `required_admin=True` 与 `required_superuser=True`，按框架权限校验规则以更严格的超级用户门槛为准。
+- `wiki` 的场景配置类子命令需要会话管理员权限，包括默认站点（<CommandInline command="wiki set" />）、InterWiki（<CommandInline command="wiki iw add" /> 与 <CommandInline command="wiki iw remove" />）、请求标头（<CommandInline command="wiki headers add" />、<CommandInline command="wiki headers remove" /> 与 <CommandInline command="wiki headers reset" />）、前缀（<CommandInline command="wiki prefix set" /> 与 <CommandInline command="wiki prefix reset" />），以及 <CommandInline command="wiki redlink" />、<CommandInline command="wiki render" /> 与 <CommandInline command="wiki style" />。
+- `wiki-audit`、`wiki-bot` 与 `wikilog` 均需要超级用户权限。<DocHint label="权限叠加" kind="detail" text="`wikilog` 在代码中同时声明了 `required_admin=True` 与 `required_superuser=True`，按框架权限校验规则以更严格的超级用户门槛为准。" />
 - `wiki-inline` 通过正则表达式直接匹配消息内容触发，无命令前缀要求。
+
+## 平台能力
 
 运行机制与平台能力约束如下：
 
-- 页面截图与部分 Infobox 预览依赖 WebRender。未启用 WebRender 时，页面回复展示为纯文本或网页链接。
-- 在 QQ 平台执行 <CommandInline command="rc" />（最近更改）与 <CommandInline command="ab" />（滥用过滤器日志）时，若平台支持合并转发节点或实例已启用 WebRender，命令优先返回合并转发消息或渲染图片，否则展示为纯文本。
-- URL 允许列表与阻止列表由 core 的全局规则管理。未通过检查的 Wiki 会被阻止，或被标记为不信任。
-- `wikilog` 每 60 秒轮询 1 次已加入监控列表的 Wiki 站点。全局 URL 策略生效时，被监控 Wiki 的地址必须在允许列表内。
-- `weekly` 支持简体中文与繁体中文，繁体中文请求使用 `variant=zh-tw`。
+- <CommandInline command="wiki style" /> 仅限 QQ（官方）机器人的群聊与私聊。
+- 页面截图与部分 Infobox 预览依赖 WebRender。<DocHint label="回退方式" kind="rule" text="未启用 WebRender 时，页面回复展示为纯文本或网页链接。" />
+- QQ 平台的 <CommandInline command="rc" /> 与 <CommandInline command="ab" /> 优先返回合并转发消息或渲染图片。<DocHint label="能力要求" kind="detail" text="需要平台支持合并转发节点或实例已启用 WebRender，否则展示为纯文本。" />
+- URL 允许列表与阻止列表由 core 的全局规则管理。<DocHint label="未通过检查时" kind="rule" text="目标 Wiki 会被阻止或标记为不信任。\n全局 URL 策略生效时，`wikilog` 要求被监控 Wiki 的地址位于允许列表内。" />
+- `wikilog` 每 60 秒轮询 1 次已加入监控列表的 Wiki 站点。
+- `weekly` 支持简体中文与繁体中文。<DocHint label="繁体参数" kind="detail" text="繁体中文请求使用 `variant=zh-tw`。" />
 
 ## 数据表
 
@@ -68,11 +71,13 @@ akaribot module add akari-bot-module-wiki
 
 `module_wiki_target_set_info` 与 `module_wikilog_target_set_info` 按场景划分所属范围。包内 `migrations/` 目录提供数据表结构迁移脚本。
 
-## 依赖与外部服务
+## 运行依赖
 
 该包的运行依赖如下：
 
 <PackageDependencies package="akari-bot-module-wiki" />
+
+## 外部服务
 
 外部服务接口如下：
 

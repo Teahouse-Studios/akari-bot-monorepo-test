@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-hitokoto
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 <CommandInline command="hitokoto" /> 命令对所有用户开放，此模块适用于所有已接入平台。由于回复内容包含链接，运行平台需要支持 URL 消息元素。
 
@@ -30,8 +30,10 @@ akaribot module add akari-bot-module-hitokoto
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-hitokoto" />
+
+## 外部服务
 
 此模块调用一言 API（`https://v1.hitokoto.cn/`），并通过查询参数 `c` 传递类型代码。回复中的链接指向一言主页（`https://hitokoto.cn`）。

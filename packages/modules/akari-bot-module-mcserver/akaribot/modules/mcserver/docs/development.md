@@ -20,11 +20,11 @@ akaribot module add akari-bot-module-mcserver
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，适用于全部已接入平台（`available_for` 使用默认值 `*`）。
 
-运行说明：
+## 运行机制
 
 - 此模块在查询时会直接连接目标服务器，运行环境的网络需要允许访问对应端口。
 - Java 版查询会解析域名的服务记录（SRV）。
@@ -35,8 +35,10 @@ akaribot module add akari-bot-module-mcserver
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mcserver" />
+
+## 外部服务
 
 外部服务包括目标 Minecraft 服务器（Java 版协议与基岩版 RakNet 协议）及超时回退接口 `motd.wd-api.com`。

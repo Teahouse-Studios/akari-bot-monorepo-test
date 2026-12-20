@@ -26,7 +26,7 @@ akaribot module add akari-bot-module-github
 
 当 `github_pat` 为空时，模块发送匿名请求访问 GitHub API，速率限制较低。
 
-## 权限与平台能力
+## 平台能力
 
 所有命令均为公开权限，对所有用户开放。此模块无平台限制，所有已接入平台均可以正常使用。
 
@@ -36,9 +36,11 @@ akaribot module add akari-bot-module-github
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-github" />
+
+## 外部服务
 
 此模块访问以下外部服务：
 

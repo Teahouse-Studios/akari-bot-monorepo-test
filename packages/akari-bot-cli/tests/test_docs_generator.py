@@ -129,7 +129,7 @@ async def _test_generate_site_layout():
             "custom_css": (source / ".vitepress" / "theme" / "custom.css").is_file(),
             "components": all(
                 (source / ".vitepress" / "theme" / "components" / name).is_file()
-                for name in ("ModuleMeta.vue", "NoticeBox.vue", "CommandUsage.vue")
+                for name in ("ModuleMeta.vue", "NoticeBox.vue", "CommandUsage.vue", "DocHint.vue")
             ),
         }
     return (
@@ -157,7 +157,7 @@ async def _test_generate_site_layout():
         and "[Demo](/demo/)" in index
         and "示例包" in group
         and "DefaultTheme" in theme
-        and all(name in theme for name in ("ModuleMeta", "NoticeBox", "CommandUsage"))
+        and all(name in theme for name in ("ModuleMeta", "NoticeBox", "CommandUsage", "DocHint"))
     )
 
 
@@ -1460,8 +1460,17 @@ async def _test_chat_i18n_and_generated_datasets_in_generate():
         generated_cfg = _theme_config(source)["akari"]["generated"]
         copied_components = all(
             (source / ".vitepress" / "theme" / "generated" / name).is_file()
-            for name in ("DocMetric.vue", "PackageCatalog.vue", "CliCommandList.vue", "FactList.vue", "generated.ts")
+            for name in (
+                "DocMetric.vue",
+                "PackageCatalog.vue",
+                "CliCommandList.vue",
+                "FactList.vue",
+                "DocHint.vue",
+                "generated.ts",
+            )
         )
+        site_entry = (source / ".vitepress" / "theme" / "index.ts").read_text(encoding="utf-8")
+        doc_hint_sfc = (source / ".vitepress" / "theme" / "generated" / "DocHint.vue").read_text(encoding="utf-8")
     metrics = generated_cfg["metrics"]
     facts_map = generated_cfg["facts"]
     catalog_map = generated_cfg["catalog"]
@@ -1469,6 +1478,11 @@ async def _test_chat_i18n_and_generated_datasets_in_generate():
     return (
         warnings == []
         and copied_components
+        and 'if (!context.app.component("DocHint"))' in site_entry
+        and '<Teleport v-if="mounted" to="body">' in doc_hint_sfc
+        and "v-html" not in doc_hint_sfc
+        and "doc-hint__close" not in doc_hint_sfc
+        and "matchMedia" in doc_hint_sfc
         and '<ModuleAlias names="d" />' in rendered_md
         and '<ModuleData tables="module_demo_info" />' in rendered_md
         and "你好 小可，欢迎来到群聊。" in rendered_md
@@ -1483,6 +1497,106 @@ async def _test_chat_i18n_and_generated_datasets_in_generate():
         and catalog_map["packages"]["akari-bot-module-demo"]["key"] == "module-demo"
         and "docs" in cli_groups
         and "*" in cli_groups
+    )
+
+
+async def _test_doc_hint_links_are_rewritten_at_build_time():
+    from akaribot.cli.docs_engine.generator import _rewrite_doc_hint_links
+
+    with TemporaryDirectory(prefix="akari-docs-hint-links-") as raw:
+        root = Path(raw)
+        core_doc = root / "core" / "docs"
+        other_doc = root / "other" / "docs"
+        _write(
+            core_doc,
+            {
+                "index.md": "# Core\n",
+                "config.md": (
+                    "# 配置\n\n"
+                    '生成配置文件时注释会一并写入。 <DocHint label="切换语言" kind="detail" '
+                    'text="切换 `default_locale` 后，`CFGManager.repair_i18n_comments()` 会按新语言重写用户层注释。" />\n\n'
+                    '参见 <DocHint label="同包" text="先读 [表达式](expressions.md) 与 [首页](index.md#top)\\n'
+                    '跨包见 [其他页](../../other/docs/page.md#sec)。" />\n\n'
+                    '多行属性：<DocHint label="多行" text="第一段 [表达式](expressions.md)\n'
+                    '第二段 [首页](index.md)。" />\n\n'
+                    '跳过 `<DocHint text="[行内](skip.md)" />` 与 '
+                    '<!-- <DocHint text="[注释](skip.md)" /> -->。\n'
+                ),
+                "expressions.md": "# 表达式\n",
+            },
+        )
+        _write(other_doc, {"page.md": "# 其他\n"})
+        api_catalog = {
+            "groups": [
+                {
+                    "name": "akaribot.core.api",
+                    "entries": [
+                        {
+                            "name": "CFGManager",
+                            "kind": "class",
+                            "module": "akaribot.core.api",
+                            "methods": [{"name": "repair_i18n_comments", "description": "重写注释"}],
+                        }
+                    ],
+                }
+            ]
+        }
+        core_pkg = DocPackage(
+            key="core",
+            group="core",
+            dist="akari-bot-core",
+            name="core",
+            version="1.0.0",
+            title="core",
+            summary="",
+            doc_path=core_doc,
+            pages=(
+                DocPage("index.md", "概览", 0),
+                DocPage("config.md", "配置", 1),
+                DocPage("expressions.md", "表达式", 2),
+            ),
+            api_catalog=api_catalog,
+        )
+        other_pkg = DocPackage(
+            key="other",
+            group="module",
+            dist="akari-bot-other",
+            name="other",
+            version="1.0.0",
+            title="other",
+            summary="",
+            doc_path=other_doc,
+            pages=(DocPage("page.md", "其他", 0),),
+        )
+        source = root / "cache" / "docs" / "src"
+        generate(DocCatalog(packages=(core_pkg, other_pkg)), source, _docs(root))
+        config_md = (source / "core" / "config.md").read_text(encoding="utf-8")
+
+        roots = {core_doc.resolve(): core_pkg, other_doc.resolve(): other_pkg}
+        non_clean = _rewrite_doc_hint_links(
+            '<DocHint text="见 [说明](guide/sub.md#s) 和 [首页](index.md) 与 [跨包](../../other/docs/page.md#sec) '
+            '以及 [外站](https://example.org/a.md) 和 [锚点](#local)。" />',
+            "config.md",
+            core_pkg,
+            roots,
+            prefix="/en-US",
+            clean_urls=False,
+        )
+    return (
+        "(/core/api/cfgmanager#cfgmanager-repair-i18n-comments)" in config_md
+        and "api/cfgmanager.md#" not in config_md
+        and "(/core/expressions)" in config_md
+        and "(/core/#top)" in config_md
+        and "[首页](/core/#top)\\n跨包见" in config_md
+        and "第一段 [表达式](/core/expressions)\n第二段 [首页](/core/)。" in config_md
+        and "(/other/page#sec)" in config_md
+        and '`<DocHint text="[行内](skip.md)" />`' in config_md
+        and '<!-- <DocHint text="[注释](skip.md)" /> -->' in config_md
+        and "(/en-US/core/guide/sub.html#s)" in non_clean
+        and "(/en-US/core/)" in non_clean
+        and "(/en-US/other/page.html#sec)" in non_clean
+        and "(https://example.org/a.md)" in non_clean
+        and "(#local)" in non_clean
     )
 
 
@@ -1530,5 +1644,9 @@ async def test_docs_generator(tester: Tester):
     await tester.test(
         _test_chat_i18n_and_generated_datasets_in_generate,
         "构建阶段展开 ChatExample、注入模块属性并输出统计与清单",
+    )
+    await tester.test(
+        _test_doc_hint_links_are_rewritten_at_build_time,
+        "DocHint text 属性中的相对 Markdown 链接在构建阶段重写为站点 URL",
     )
     return tester

@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-mkey
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块的命令对所有用户开放，适用于全部已接入平台（`available_for` 使用默认值 `*`）。
 
@@ -28,9 +28,11 @@ akaribot module add akari-bot-module-mkey
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-mkey" />
+
+## 本地资源
 
 密钥数据随模块安装包存放在 `assets/data` 目录中，资源目录在 `manifest.toml` 中通过 `assets = "assets"` 声明。所有密码计算均在本机离线完成，无需访问外部网络服务。
 

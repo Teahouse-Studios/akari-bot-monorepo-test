@@ -18,7 +18,7 @@
 | `LICENSE` | 品牌资产许可证 |
 | `manifest.toml` | 包说明清单，声明清单结构版本与兼容的 core API 版本范围 |
 
-## 安装与定位
+## 安装方式
 
 在实例虚拟环境中执行以下命令可单独安装该包：
 
@@ -26,7 +26,9 @@
 uv pip install akari-bot-assets-brand
 ```
 
-`akari-bot-core[full]` 已包含该包。`akaribot init` 默认安装该可选依赖组（extra），指定 `--minimal` 时不会安装。
+`akari-bot-core[full]` 已包含该包。 <DocHint label="精简安装" kind="detail" text="`akaribot init` 默认安装该可选依赖组（extra），指定 `--minimal` 时跳过安装。" />
+
+## 资源定位
 
 调用方通过 `brand_dir()` 获取品牌资源根目录。以下示例展示如何定位角色立绘文件：
 
@@ -36,9 +38,7 @@ from akaribot.assets.brand import brand_dir
 path = brand_dir() / "character_marked.png"
 ```
 
-core 的 `find_brand_asset(name)` 按先资源包、后实例 `assets/` 目录的顺序查找，均缺失时返回 `None`。
-
-调用方会对缺失资源自动回退。例如 <CommandInline command="about" /> 缺少图片时仍正常回复文字，SMTP 报告缺少标志时也正常发送。
+core 的 `find_brand_asset(name)` 按先资源包、后实例 `assets/` 目录的顺序查找，均缺失时返回 `None`。 <DocHint label="回退行为" kind="detail">调用方会对缺失资源自动回退。例如 <CommandInline command="about" /> 缺少图片时仍正常回复文字，SMTP 报告缺少标志时也正常发送。</DocHint>
 
 ## 像素人物
 
@@ -64,13 +64,7 @@ core 的 `find_brand_asset(name)` 按先资源包、后实例 `assets/` 目录�
 
 该包在 `pyproject.toml` 的 `[project.entry-points."akaribot.tui.slots"]` 中声明 `mascot` 入口，指向 `akaribot.assets.brand.tui_slot:create_mascot_slot`。元数据与动作响应配置保存在同目录的 `tui_slot.toml` 中。
 
-TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动与页面状态反应。
-
-入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。
-
-画布边长的取值范围为 25 到 100 像素，默认尺寸为 28 像素。
-
-像素渲染依赖可选安装的 Pillow。运行环境未安装 Pillow 时，`create_mascot_slot()` 返回 `None`，TUI 自动隐藏该装饰区域。
+TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动与页面状态反应。 <DocHint label="入场与尺寸" kind="detail" text="入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。\n画布边长的取值范围为 25 到 100 像素，默认尺寸为 28 像素。\n像素渲染依赖可选安装的 Pillow，缺失时 `create_mascot_slot()` 返回 `None`，TUI 自动隐藏该装饰区域。" />
 
 ## 文档站点的品牌插槽
 
@@ -96,9 +90,7 @@ pixel_worker = "pixel/review/pyodide-worker.js"
 
 当 `pixel_runtime` 与 `pixel_worker` 均有效时，文档引擎会将对应文件发布至站点 `public/pixel-preview/`，并将访问路径写入 `themeConfig.akari.pixelPreview`。外部主题与内置默认主题中的 `<PixelPreview />` 组件均可读取该配置。
 
-文档引擎在已安装的文档包中寻找首个 `brand = true` 的提供方。路径必须位于包目录内，指向包目录之外的路径会被拒绝并发出警告。
-
-旧包未声明 `brand` 字段时，引擎仍兼容首个声明 `logo` 或 `avatar` 的包。明确声明 `brand = true` 的包始终优先。
+文档引擎在已安装的文档包中寻找首个 `brand = true` 的提供方。路径必须位于包目录内，指向包目录之外的路径会被拒绝并发出警告。 <DocHint label="旧包兼容" kind="detail" text="旧包未声明 `brand` 字段时，引擎仍兼容首个声明 `logo` 或 `avatar` 的包。明确声明 `brand = true` 的包始终优先。" />
 
 ### 由实例覆盖
 
@@ -139,11 +131,7 @@ credits = "assets/credits.txt"
 }
 ```
 
-内置顶栏、侧边栏、页脚与首页通过 `useBrandAsset()` 读取插槽，外部组件直接读取 `themeConfig.akari.brand` 即可。
-
-兼容字段 `akari.appBar.logo`、`akari.appBar.logoDark` 与 `akari.chatAvatar` 分别映射自 `logo`、`logoDark` 与 `avatar`。
-
-深色模式是否生效由主题的明暗状态确定。切换明暗模式时，首页、顶栏、侧边栏与页脚会重新选择 `logo` 或 `logoDark`，主题配色也会从当前标志重新采样。
+内置顶栏、侧边栏、页脚与首页通过 `useBrandAsset()` 读取插槽，外部组件直接读取 `themeConfig.akari.brand` 即可。 <DocHint label="兼容与主题配色" kind="detail" text="兼容字段 `akari.appBar.logo`、`akari.appBar.logoDark` 与 `akari.chatAvatar` 分别映射自 `logo`、`logoDark` 与 `avatar`。切换明暗模式时，首页、顶栏、侧边栏与页脚会重新选择 `logo` 或 `logoDark`，主题配色也会从当前标志重新采样。" />
 
 ### 内置回退
 

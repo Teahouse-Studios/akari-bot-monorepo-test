@@ -8,24 +8,52 @@
 
 <CommandUsage usage="mod-dl <mod_name> [<version>]" :params="['mod_name=Mod 名称，作为搜索关键词', 'version=游戏版本号，如 1.20.1']" permission="public" :aliases="['mod_dl', 'moddl']" />
 
-此命令用于按 Mod 名称搜索并提供下载链接。搜索结果以编号列表返回，CurseForge 结果排列在前，Modrinth 结果排列在后。
+此命令按 Mod 名称同时搜索 CurseForge 与 Modrinth，以编号列表引导选择目标 Mod 与游戏版本后返回下载链接与文件名。<DocHint label="版本参数规则" kind="rule" text="`<version>` 符合 `x.y.z`、`x.y` 或快照格式（例如 `24w14a`）时按该版本筛选，否则并入 Mod 名称一同搜索。" /><DocHint label="列表上限" kind="limit" text="2 个站点各获取最多 10 条结果，CurseForge 在前，Modrinth 在后。\n其中一站点无结果时展示为“无”，均无结果时返回未找到结果的提示。" />
 
-参数规则：
+示例：
 
-- 当 `<version>` 符合 `x.y.z`、`x.y` 或快照版本格式（例如 `24w14a`）时，机器人会按该版本筛选搜索结果。
-- 当 `<version>` 不符合上述格式时，机器人会将其并入 Mod 名称一同搜索。
-- 未指定 `<version>` 时，机器人在你选定 Mod 后列出候选版本，并等待你再次回复。
-
-交互流程：
-
-1. 机器人从 2 个站点各获取最多 10 条结果并分组展示。其中一个站点无结果时展示为“无”。
-2. 你回复编号选择目标 Mod。输入非数字或编号超出范围时，机器人返回对应的错误提示。
-3. 未指定版本时，机器人列出候选版本并等待你再次回复版本号。
-4. 机器人返回下载链接与文件名。Modrinth 结果额外附带加载器列表，CurseForge 结果额外附带文件支持的游戏版本。
-
-以下情况会结束当前查询：
-
-- 2 个站点均未搜索到匹配项时，机器人返回未找到结果的提示。
-- 命令中指定的 `<version>` 未包含在所选 Mod 的候选列表中时，机器人返回未找到指定版本的提示。
-- 选择 CurseForge Mod 后，回复的版本号未包含在候选列表中时，机器人返回未找到指定版本的提示。
-- 选择 Modrinth Mod 后，回复的版本号未包含在候选列表中时，机器人直接结束当前会话。
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~mod-dl sodium' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'mod_dl.message.curseforge.result' },
+        '1. Sodium',
+        { key: 'mod_dl.message.modrinth.result' },
+        '2. Sodium',
+        { key: 'mod_dl.message.prompt' },
+      ],
+      hint: { label: '输入校验', kind: 'detail', text: '回复非数字或编号超出范围时返回对应错误提示并结束查询。' },
+    },
+    { role: 'user', text: '2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'mod_dl.message.version' },
+        '1.21.4',
+        '1.21.1',
+        '1.20.4',
+        { key: 'mod_dl.message.version.prompt' },
+      ],
+      hint: { label: '版本不存在', kind: 'rule', text: '命令指定 `<version>` 但未在候选列表中时返回未找到指定版本的提示。\n未指定版本而回复不存在的版本号时，CurseForge 返回未找到指定版本的提示，Modrinth 直接结束当前会话。' },
+    },
+    { role: 'user', text: '1.21.1' },
+    {
+      role: 'bot',
+      lines: [
+        'fabric neoforge',
+        { parts: [{ key: 'mod_dl.message.download_url' }, 'https://cdn.modrinth.com/data/AANobbMI/versions/mc1.21.1-0.6.5/sodium-fabric-0.6.5%2Bmc1.21.1.jar'] },
+        { parts: [{ key: 'mod_dl.message.filename' }, 'sodium-fabric-0.6.5+mc1.21.1.jar'] },
+      ],
+      hint: { label: '首行差异', kind: 'detail', text: 'Modrinth 结果额外附带加载器列表，CurseForge 结果额外附带文件支持的游戏版本。' },
+    },
+    { role: 'divider', text: '无匹配结果与编号错误' },
+    { role: 'user', text: '~mod-dl nonexistentmodxyz' },
+    { role: 'bot', key: 'mod_dl.message.not_found' },
+    { role: 'user', text: 'abc' },
+    { role: 'bot', key: 'mod_dl.message.invalid.non_digital' },
+    { role: 'user', text: '99' },
+    { role: 'bot', key: 'mod_dl.message.invalid.out_of_range' },
+  ]"
+/>

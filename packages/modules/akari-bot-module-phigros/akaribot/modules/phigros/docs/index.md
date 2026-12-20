@@ -10,12 +10,49 @@ hero:
 
 此模块可以查询 Phigros 曲目资料与随机曲目，并在绑定云存档后查询 B30、单曲成绩、解锁进度与游戏设置。
 
-首次使用建议按以下步骤操作：
+## 快速开始
 
-1. 在私聊中执行 <CommandInline command="phigros login" />（国服扫码登录）或 <CommandInline command="phigros bind <SessionToken>" /> 绑定云存档。
-2. 绑定完成后，使用 <CommandInline command="phigros b30" />、<CommandInline command="phigros score" /> 等命令查询成绩。
+1. 在私聊中执行 [<CommandInline command="phigros login" />](#phigros-login)（国服扫码登录）或 [<CommandInline command="phigros bind <SessionToken>" />](#phigros-bind) 绑定云存档。
+2. 绑定完成后，使用 [<CommandInline command="phigros b30" />](#phigros-b30)、[<CommandInline command="phigros score" />](#phigros-score) 等命令查询成绩。<DocHint label="免绑定命令" kind="tip" text="查询曲目资料（`phigros song`）与随机抽取曲目（`phigros random`）无需绑定账号。" />
 
-查询曲目资料（<CommandInline command="phigros song" />）与随机抽取曲目（<CommandInline command="phigros random" />）无需绑定账号。
+示例：
+
+<ChatExample
+  :image-width="180"
+  :messages="[
+    { role: 'user', text: '~phigros login' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.login.prompt', params: { seconds: 120 } },
+        '![TapTap 登录二维码](assets/phigros-login-qr.png)',
+        '`https://accounts.taptap.cn/device?user_code=DEMO-AKARI-0000`',
+      ],
+    },
+    { role: 'divider', text: '在 TapTap 中确认授权' },
+    { role: 'bot', key: 'phigros.message.bind.success', params: { username: 'PlayerA' } },
+    { role: 'divider', text: '绑定后查询单曲成绩' },
+    { role: 'user', text: '~phigros score Dlyrotz' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.song.title', params: { name: 'Dlyrotz', artist: 'Likey' } },
+        { key: 'phigros.message.score.record', params: { difficulty: 'IN', constant: '13.7', score: 992450, acc: '99.45', rank: 'V', rks: '13.55' } },
+        { key: 'phigros.message.score.no_record', params: { difficulty: 'HD', constant: '9.1' } },
+      ],
+    },
+    { role: 'divider', text: '免绑定查询曲目资料' },
+    { role: 'user', text: '~phigros song Dlyrotz' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.song.title', params: { name: 'Dlyrotz', artist: 'Likey' } },
+        { key: 'phigros.message.song.illustrator', params: { illustrator: 'DoublePian' } },
+        { key: 'phigros.message.song.chart', params: { difficulty: 'IN', constant: '13.7', charter: 'XMT小咩兔 vs. Barbarianerman' } },
+      ],
+    },
+  ]"
+/>
 
 ## 命令
 
@@ -23,17 +60,49 @@ hero:
 
 <CommandUsage usage="phigros bind <sessiontoken> [-i]" :params="['sessiontoken=云存档 SessionToken']" permission="public" :options="[{flag: '-i', desc: '表示国际服账号。'}]" :aliases="['pgr bind', 'phi bind']" />
 
-此命令用于绑定 Phigros 云存档账号。执行时传入云存档 SessionToken，传入 `-i` 选项时绑定国际服账号。若 SessionToken 格式无效，机器人会提示格式错误并中止绑定。
+此命令用于通过云存档 SessionToken 绑定 Phigros 账号。<DocHint label="令牌格式" kind="rule" text="SessionToken 为 25 位小写字母与数字组合，格式无效时会提示错误并中止绑定。\n传入 `-i` 选项时绑定国际服账号。" />
 
-在群聊等公开会话中执行时，机器人会先发送令牌泄露警告并撤回命令消息。
+示例：
+
+<ChatExample
+  scope="qq.group"
+  :messages="[
+    { role: 'user', text: '~phigros bind abcd1234efgh5678ijkl90123' },
+    {
+      role: 'bot',
+      key: 'phigros.message.bind.warning',
+      scope: 'qq.group',
+      hint: { label: '公开会话保护', kind: 'rule', text: '在群聊等公开会话中执行时，机器人会先发送令牌泄露警告并撤回命令消息。' },
+    },
+    { role: 'bot', key: 'phigros.message.bind.success', params: { username: 'PlayerA' } },
+  ]"
+/>
 
 ### `phigros login`
 
 <CommandUsage usage="phigros login" permission="public" :aliases="['pgr login', 'phi login']" />
 
-此命令仅限私聊使用，通过 TapTap 扫码登录并绑定国服账号。
+此命令仅限私聊使用，通过 TapTap 扫码登录并绑定国服账号。<DocHint label="异常处理" kind="detail" text="二维码过期、授权被取消或登录失败时，机器人会返回对应提示且保留原有绑定。" />
 
-执行后，机器人会发送授权二维码或链接，并在你确认授权后自动获取 SessionToken 完成绑定。若二维码过期、授权被取消或登录失败，机器人会返回对应提示。
+示例：
+
+<ChatExample
+  :image-width="180"
+  :messages="[
+    { role: 'user', text: '~phigros login' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.login.prompt', params: { seconds: 120 } },
+        '![TapTap 登录二维码](assets/phigros-login-qr.png)',
+        '`https://accounts.taptap.cn/device?user_code=DEMO-AKARI-0000`',
+      ],
+      hint: { label: '无图片回退', kind: 'rule', text: '平台支持发送图片时发送二维码与授权链接，否则仅发送授权链接。' },
+    },
+    { role: 'divider', text: '在群聊等公开会话中触发' },
+    { role: 'bot', key: 'phigros.message.login.private_only' },
+  ]"
+/>
 
 ### `phigros unbind`
 
@@ -54,37 +123,122 @@ hero:
 
 <CommandUsage usage="phigros refresh" permission="public" :aliases="['pgr refresh', 'phi refresh']" />
 
-此命令用于刷新当前账号的 SessionToken，原有令牌会立即失效。刷新后，机器人会在后台自动保存新令牌并隐藏令牌明文。使用前需要先绑定账号。
+此命令用于刷新当前账号的 SessionToken。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。刷新后原有令牌立即失效，新令牌在后台保存且隐藏明文。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~phigros refresh' },
+    { role: 'bot', key: 'phigros.message.refresh.success' },
+  ]"
+/>
 
 ### `phigros b30`
 
 <CommandUsage usage="phigros b30" permission="public" :aliases="['pgr b30', 'phi b30']" />
 
-此命令用于查询当前账号的 B30 列表，并以图片形式返回排名结果。使用前需要先绑定账号。
+此命令用于查询当前账号的 B30 列表，并以图片形式返回排名结果。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
 
 ### `phigros info`
 
 <CommandUsage usage="phigros info" permission="public" :aliases="['pgr info', 'phi info']" />
 
-此命令用于查询当前账号的概览信息，包括昵称、RKS、课题分、版本、各难度统计与 Data 值。使用前需要先绑定账号。
+此命令用于查询当前账号的概览信息。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~phigros info' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.info.player', params: { username: 'PlayerA' } },
+        { key: 'phigros.message.info.rks', params: { rks: '15.42' } },
+        { key: 'phigros.message.info.challenge', params: { rank: '金', score: '42' } },
+        { key: 'phigros.message.info.game_version', params: { version: '3.10.0' } },
+        { key: 'phigros.message.info.difficulty_stat', params: { difficulty: 'IN', cleared: 210, full_combo: 120, phi: 35 } },
+        { key: 'phigros.message.info.data', params: { data: '12.34 MB' } },
+      ],
+    },
+  ]"
+/>
 
 ### `phigros unlock`
 
 <CommandUsage usage="phigros unlock" permission="public" :aliases="['pgr unlock', 'phi unlock']" />
 
-此命令用于查询当前账号的解锁进度，包括已解锁曲目、收藏品、背景、头像数量以及第八章进度。使用前需要先绑定账号。
+此命令用于查询当前账号的解锁进度。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~phigros unlock' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.unlock.single', params: { count: 220 } },
+        { key: 'phigros.message.unlock.collection', params: { count: 145 } },
+        { key: 'phigros.message.unlock.collection_read', params: { count: 98 } },
+        { key: 'phigros.message.unlock.background', params: { count: 60 } },
+        { key: 'phigros.message.unlock.avatar', params: { count: 48 } },
+        { key: 'phigros.message.unlock.chapter8', params: { begin: '是', second: '是', passed: '是' } },
+      ],
+    },
+  ]"
+/>
 
 ### `phigros settings`
 
 <CommandUsage usage="phigros settings" permission="public" :aliases="['pgr settings', 'phi settings']" />
 
-此命令用于查询当前账号的游戏设置，包括设备名称、背景亮度、音量、谱面延迟、按键缩放与各项辅助开关状态。使用前需要先绑定账号。
+此命令用于查询当前账号的游戏设置。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~phigros settings' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.settings.device', params: { name: 'iPad Air' } },
+        { key: 'phigros.message.settings.bright', params: { value: '0.6' } },
+        { key: 'phigros.message.settings.music_volume', params: { value: '1.0' } },
+        { key: 'phigros.message.settings.offset', params: { value: '0' } },
+        { key: 'phigros.message.settings.note_scale', params: { value: '1.0' } },
+        { key: 'phigros.message.settings.chord_support', params: { value: '开' } },
+        { key: 'phigros.message.settings.fcap_indicator', params: { value: '开' } },
+        { key: 'phigros.message.settings.low_resolution', params: { value: '关' } },
+      ],
+      hint: { label: '完整字段', kind: 'detail', text: '实际回复还包含界面音效音量、打击音效与打击音效音量。' },
+    },
+  ]"
+/>
 
 ### `phigros score`
 
 <CommandUsage usage="phigros score <song_name>" :params="['song_name=曲名，匹配时忽略标点与大小写']" permission="public" :aliases="['pgr score', 'phi score']" />
 
-此命令用于查询指定曲目各难度的成绩，存在对应曲目封面时会附带发送。未找到匹配曲目时，机器人会返回未找到曲目的提示。使用前需要先绑定账号。
+此命令用于查询指定曲目各难度的成绩，存在对应曲目封面时会附带发送。<DocHint label="前置条件" kind="rule" text="使用前需要先绑定账号。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~phigros score Dlyrotz' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'phigros.message.song.title', params: { name: 'Dlyrotz', artist: 'Likey' } },
+        { key: 'phigros.message.score.record', params: { difficulty: 'IN', constant: '13.7', score: 992450, acc: '99.45', rank: 'V', rks: '13.55' } },
+        { key: 'phigros.message.score.no_record', params: { difficulty: 'HD', constant: '9.1' } },
+      ],
+    },
+  ]"
+/>
 
 ### `phigros song`
 
@@ -139,7 +293,7 @@ hero:
 
 <CommandUsage usage="phigros update [--no-illus]" permission="superuser" :options="[{flag: '--no-illus', desc: '跳过曲绘下载。'}]" :aliases="['pgr update', 'phi update']" />
 
-此命令用于更新曲目信息与曲目封面，传入 `--no-illus` 时仅更新曲目信息。除定时自动更新外，超级用户也可以通过此命令手动更新。
+此命令用于更新曲目信息与曲目封面，传入 `--no-illus` 时仅更新曲目信息。<DocHint label="自动更新" kind="detail" text="除定时自动更新外，超级用户也可以通过此命令手动更新。" />
 
 示例：
 
@@ -150,8 +304,22 @@ hero:
   ]"
 />
 
-常见异常提示如下：
+## 常见异常提示
 
-- 本机曲目资料尚未初始化或格式过旧时，机器人会提示先执行 <CommandInline command="phigros update" />。
-- 登录令牌失效时，机器人会提示重新绑定账号。
-- 云存档读取失败且无可用本机缓存时，机器人会返回获取失败的提示。
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'divider', text: '曲目资料未初始化或格式过旧' },
+    { role: 'bot', key: 'phigros.message.file_not_found', params: { cmd: '~phigros update' } },
+    { role: 'bot', key: 'phigros.message.file_outdated', params: { cmd: '~phigros update' } },
+    { role: 'divider', text: '登录令牌失效' },
+    { role: 'bot', key: 'phigros.message.token_invalid', params: { cmd: '~phigros bind' } },
+    { role: 'divider', text: '云存档读取失败' },
+    {
+      role: 'bot',
+      key: 'phigros.message.use_cache',
+      hint: { label: '无缓存时', kind: 'rule', text: '无可用本机缓存时返回获取云存档失败的提示。' },
+    },
+  ]"
+/>

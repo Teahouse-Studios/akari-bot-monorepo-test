@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-convert
 
 <ModuleConfig />
 
-## 权限与平台能力
+## 平台能力
 
 此模块适用于所有平台，无特殊权限要求。
 
@@ -32,7 +32,7 @@ akaribot module add akari-bot-module-convert
 
 <ModuleData />
 
-## 依赖与外部服务
+## 运行依赖
 
 <PackageDependencies package="akari-bot-module-convert" />
 

@@ -2,7 +2,7 @@
 
 本文介绍 `akari-bot-html2text` 的用法与使用边界。该包是 AkariBot 维护的 `html2text` 分支，用于将 HTML 转换为 Markdown 纯文本，供模块离线处理网页正文时调用。代码基于上游 `html2text` 2020.1.16 版本，包内 `__version__` 同为 `(2020, 1, 16)`。
 
-## 输入与输出
+## Python 接口
 
 该库接收 HTML 字符串并输出 Markdown 风格的纯文本，仅依赖 Python 标准库，可完全离线运行。
 
@@ -23,6 +23,8 @@ text = parser.handle("<p><a href=\"https://example.com\">链接</a></p>")
 - `html2text(html, baseurl="", bodywidth=None, url_formatter=str)`：一次完成转换的快捷函数。
 - `HTML2Text(out=None, baseurl="", bodywidth=..., url_formatter=str)`：核心转换类。你可以先设置 `ignore_links`、`ignore_images`、`pad_tables` 等属性，再调用 `handle()`。也可以分次调用 `feed()` 传入片段，最后调用 `finish()` 获取结果。
 - `url_formatter`：处理每个链接和图片 URL 的函数，默认值 `str` 表示保持 URL 原样。
+
+## 命令行调用
 
 以下为命令行调用示例：
 
@@ -45,9 +47,7 @@ python -m html2text --ignore-links --body-width 0 page.html
 - **`</script>` 处理**：`feed()` 会直接将 `</script>` 替换为 `</ignore>`，使 `HTMLParser` 停留在 `script` 的字符数据（CDATA）模式，第一个 `<script>` 之后的正文会丢失。包含脚本的 HTML 需要先移除 `<script>` 块，再传入该库。
 - **自定义 URL 处理**：`HTML2Text` 与 `html2text()` 新增 `url_formatter` 参数用于传入 URL 处理函数，默认值为 `str`。行内链接、图片 `alt` 文本、图片 URL 与引用式链接定义均会调用该函数。
 - **异常处理差异**：内部移除了上游的 `assert ... is not None` 检查。遇到异常输入时，会抛出 `TypeError` 或 `AttributeError` 而非 `AssertionError`。
-- **类型标注与实现细节**：`OutCallback.__call__` 的方法体为 `raise NotImplementedError`，类型标注使用 Python 内置泛型，部分辅助函数采用与上游语义等价的写法。
-
-该分支基于上游 2020.1.16 版本，未包含上游后续版本的变更。如果需要上游新版行为（例如保留链接 `title`），请直接使用上游 `html2text` 包。
+- **类型标注与实现细节**：`OutCallback.__call__` 的方法体为 `raise NotImplementedError`，类型标注使用 Python 内置泛型，部分辅助函数采用与上游语义等价的写法。 <DocHint label="版本边界" kind="limit" text="该分支基于上游 2020.1.16 版本，未包含上游后续版本的变更。\n需要上游新版行为（例如保留链接 `title`）时，请直接使用上游 `html2text` 包。" />
 
 ## 使用边界
 

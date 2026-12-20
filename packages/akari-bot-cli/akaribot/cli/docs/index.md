@@ -1,4 +1,4 @@
-# CLI 与 TUI
+# CLI 工具
 
 `akaribot` 是 AkariBot 的实例管理工具，提供命令行子命令与终端界面（TUI）。
 
@@ -33,9 +33,7 @@ akaribot --version
 
 CLI 独立于实例环境运行。实例所需的 core、适配器与模块，由 `akaribot init` 安装至独立的实例虚拟环境（venv）中。
 
-## 实例解析与目录结构
-
-### 实例解析顺序
+## 实例解析
 
 多数子命令需要一个实例根目录（包含 `akaribot.toml` 的目录），解析顺序固定如下：
 
@@ -43,13 +41,9 @@ CLI 独立于实例环境运行。实例所需的 core、适配器与模块，�
 2. 环境变量 `AKARI_INSTANCE_DIR`。
 3. 从当前目录向上逐级查找到的 `akaribot.toml` 所在目录。
 
-若 3 种方式均未找到实例，命令会输出异常提示，要求先初始化实例或指定实例目录。
+若 3 种方式均未找到实例，命令会输出异常提示，要求先初始化实例或指定实例目录。 <DocHint label="例外" kind="detail" text="直接运行 `akaribot` 或 `akaribot tui` 时，若当前路径下未找到实例，界面会改用注册表中的默认实例。\n注册表位于 `~/.akaribot/instances.toml`，由 `akaribot instance` 子命令维护。" />
 
-直接运行 `akaribot` 或 `akaribot tui` 时属于例外。若当前路径下未找到实例，界面会改用注册表中的默认实例。
-
-注册表位于 `~/.akaribot/instances.toml`，由 `akaribot instance` 子命令维护。
-
-### 实例目录结构
+## 实例目录结构
 
 | 路径 | 内容 |
 | --- | --- |
@@ -80,13 +74,9 @@ CLI 与 core 通过子进程隔离。需要 core 参与的读写操作均由实�
 CLI 向子进程注入 `AKARI_INSTANCE_DIR` 与 `AKARI_CONFIG_PATH`，由命令层解析标准输出与退出码。读写职责划分如下：
 
 - **进程内直接读取**：目录结构、锁文件、日志文件与注册表等本机状态。
-- **交由子进程执行**：配置结构、模块清单、数据库读写与环境检查。
+- **交由子进程执行**：配置结构、模块清单、数据库读写与环境检查。 <DocHint label="解释器解析" kind="detail" text="使用 Nuitka 打包后，`sys.executable` 指向二进制文件本身，因此 CLI 始终通过实例记录的虚拟环境解释器或系统 Python 解释器启动实例子进程。\n未启用托管虚拟环境时，CLI 通过 `system_python()` 解析系统 Python 解释器，并支持通过 `AKARIBOT_PYTHON` 覆盖。" />
 
-使用 Nuitka 打包后，`sys.executable` 指向二进制文件本身，因此 CLI 始终通过实例记录的虚拟环境解释器或系统 Python 解释器启动实例子进程。
-
-未启用托管虚拟环境时，CLI 通过 `system_python()` 解析系统 Python 解释器，并支持通过 `AKARIBOT_PYTHON` 覆盖。
-
-### 界面与命令的关系
+### TUI 命令调度
 
 在可交互终端直接运行 `akaribot` 或执行 `akaribot tui` 即可进入界面。
 
@@ -94,9 +84,7 @@ CLI 向子进程注入 `AKARI_INSTANCE_DIR` 与 `AKARI_CONFIG_PATH`，由命令�
 
 ### 本地化
 
-界面文案由 CLI 内置语言文件提供，可通过全局选项 `--lang zh_cn` 或 `--lang en_us` 指定本次调用语言。
-
-执行 `akaribot init --locale` 时会将实例默认语言写入元数据，`--lang` 仅影响本次调用。
+界面文案由 CLI 内置语言文件提供，可通过全局选项 `--lang zh_cn` 或 `--lang en_us` 指定本次调用语言。 <DocHint label="作用域" kind="detail" text="执行 `akaribot init --locale` 时会将实例默认语言写入元数据，`--lang` 仅影响本次调用。" />
 
 ## 相关文档
 
