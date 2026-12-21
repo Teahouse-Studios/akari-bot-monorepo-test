@@ -96,6 +96,15 @@ hero:
 />
 
 <ChatExample
+  caption="指定 -l 查询该页面对应的其他语言版本。"
+  :log="[
+    '用户：~wiki 泥土 -l en',
+    '机器人：Dirt is a block found abundantly in most biomes under a layer of grass blocks at the top of the Overworld.',
+    '`https://minecraft.wiki/w/Dirt`',
+  ]"
+/>
+
+<ChatExample
   caption="尚未设置默认 Wiki 时，查询会提示先设置，并附带推荐 Wiki 按钮。"
   :messages="[
     { role: 'user', text: '~wiki 泥土' },
@@ -127,6 +136,9 @@ hero:
   :log="[
     '用户：~wiki magic #expr:6*7',
     '机器人：42',
+    '--- 指定页面上下文（-p） ---',
+    '用户：~wiki magic {{PAGENAME}} -p 泥土',
+    '机器人：泥土',
   ]"
 />
 
@@ -143,6 +155,10 @@ hero:
     '用户：~wiki id 6054',
     '机器人：苦力怕（Creeper）是常见的敌对生物，它会悄无声息地接近玩家，当距离目标3格以内时就会开始爆炸。',
     '`https://zh.minecraft.wiki/w/苦力怕`',
+    '--- 查询其他语言版本（-l） ---',
+    '用户：~wiki id 6054 -l en',
+    '机器人：A creeper is a common hostile mob that silently approaches players and then explodes.',
+    '`https://minecraft.wiki/w/Creeper`',
   ]"
 />
 

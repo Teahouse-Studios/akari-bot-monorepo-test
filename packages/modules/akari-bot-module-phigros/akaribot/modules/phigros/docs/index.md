@@ -75,6 +75,14 @@ hero:
       hint: { label: '公开会话保护', kind: 'rule', text: '在群聊等公开会话中执行时，机器人会先发送令牌泄露警告并撤回命令消息。' },
     },
     { role: 'bot', key: 'phigros.message.bind.success', params: { username: 'PlayerA' } },
+    { role: 'divider', text: '绑定国际服账号（-i）' },
+    { role: 'user', text: '~phigros bind abcd1234efgh5678ijkl90123 -i' },
+    {
+      role: 'bot',
+      key: 'phigros.message.bind.success',
+      params: { username: 'GlobalPlayer' },
+      hint: { label: '服务器选择', kind: 'detail', text: '传入 `-i` 时连接国际服云存档接口读取玩家信息，建议在私聊中执行。' },
+    },
   ]"
 />
 
@@ -301,6 +309,13 @@ hero:
   :messages="[
     { role: 'user', text: '~phigros update' },
     { role: 'bot', key: 'message.success' },
+    { role: 'divider', text: '跳过曲绘下载（--no-illus）' },
+    { role: 'user', text: '~phigros update --no-illus' },
+    {
+      role: 'bot',
+      key: 'message.success',
+      hint: { label: '更新范围', kind: 'detail', text: '仅更新曲目信息与定数表，跳过曲绘图片下载。' },
+    },
   ]"
 />
 

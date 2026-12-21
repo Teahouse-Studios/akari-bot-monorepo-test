@@ -20,9 +20,7 @@ akaribot module add akari-bot-adapter-telegram
 
 ## 配置
 
-<ModuleConfigFields table="bot_telegram" instance="telegram" />
-
-<ModuleConfigFields table="bot_telegram_secret" />
+完整配置字段与默认值参见[配置项](config.md)。 <DocHint label="文件位置" kind="detail" text="默认值保存在 `config/global/bot_telegram.global.toml`。\n修改配置或填写密钥请编辑 `config/bot_telegram.toml`。" /> <DocHint label="多实例" kind="tip" text="需要多个实例时，执行 `akaribot adapter instance add telegram <实例 ID>`，会生成独立配置文件 `config/bot_telegram-<实例 ID>.toml`。" />
 
 以下示例通过 CLI 启用适配器并设置机器人令牌：
 
@@ -42,13 +40,16 @@ akaribot config set telegram_token <令牌> --table bot_telegram_secret
 
 ## 平台能力
 
-<AdapterCapabilities adapter="telegram" />
-
-平台特性补充说明：
-
-- 文档附件按多用途互联网邮件扩展（MIME）类型归入图片、音频或视频。
-- 按钮回调与行内查询均可触发命令。
-- 群组管理支持禁止发言、踢出与封禁。
+<AdapterCapabilities
+  adapter="telegram"
+  :notes="{
+    image: { label: 'MIME 归类', kind: 'detail', text: '文档附件按多用途互联网邮件扩展（MIME）类型归入图片、音频或视频。' },
+    audio: { label: 'MIME 归类', kind: 'detail', text: '文档附件按多用途互联网邮件扩展（MIME）类型归入图片、音频或视频。' },
+    video: { label: 'MIME 归类', kind: 'detail', text: '文档附件按多用途互联网邮件扩展（MIME）类型归入图片、音频或视频。' },
+    button: { label: '触发命令', kind: 'detail', text: '按钮回调与行内查询均可触发命令。' },
+    manage: { label: '管理范围', kind: 'detail', text: '群组管理支持禁止发言、踢出与封禁。' },
+  }"
+/>
 
 ## 会话规则
 

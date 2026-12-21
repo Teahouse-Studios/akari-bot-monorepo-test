@@ -61,6 +61,31 @@
   ]"
 />
 
+<ChatExample
+  caption="组合使用 --hard 与 --trial 开启困难挑战模式。"
+  :image-width="320"
+  :messages="[
+    { role: 'user', text: '~wordle --hard --trial' },
+    {
+      role: 'bot',
+      lines: [
+        '![棋盘](wordle-start-board.png)',
+        '![键盘](wordle-start-keyboard.png)',
+        { key: 'wordle.message.start' },
+        { key: 'wordle.message.start.hard' },
+        { key: 'wordle.message.start.trial' },
+      ],
+    },
+    { role: 'divider', text: '违反困难模式约束时拦截' },
+    { role: 'user', text: 'plumb' },
+    {
+      role: 'bot',
+      key: 'wordle.message.hard.not_matched',
+      hint: { label: '约束校验', kind: 'rule', text: '未沿用上一回合已标绿或标黄的字母时，机器人拒绝本次猜测且不消耗剩余机会。' },
+    },
+  ]"
+/>
+
 ### `wordle stop`
 
 <CommandUsage usage="wordle stop" permission="public" />

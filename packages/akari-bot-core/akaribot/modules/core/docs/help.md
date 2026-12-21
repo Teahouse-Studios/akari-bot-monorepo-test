@@ -65,8 +65,12 @@ order: 43
 <ChatExample
   :image-width="720"
   :messages="[
-    { role: 'user', text: '~help' },
-    { role: 'bot', text: '![模块列表（示例数据）](help-modules.png)' },
+    { role: 'user', text: '~help --img' },
+    {
+      role: 'bot',
+      text: '![模块列表（示例数据）](help-modules.png)',
+      hint: { label: '强制图片', kind: 'detail', text: '传入 `--img` 时跳过 Markdown 表格，强制以图片渲染模块列表。' },
+    },
   ]"
 />
 

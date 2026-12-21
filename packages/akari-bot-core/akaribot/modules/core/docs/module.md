@@ -15,6 +15,7 @@ order: 12
 列出当前平台可用的模块及其启用状态。<DocHint kind="detail" label="输出模式" text="默认以图片表格呈现，指定 `--legacy` 时使用文本表格呈现。" />
 
 <ChatExample
+  :image-width="720"
   :messages="[
     { role: 'user', text: '~module list --legacy' },
     {
@@ -25,6 +26,9 @@ order: 12
         { key: 'core.message.help.detail', params: { cmd: '~help ' } },
       ],
     },
+    { role: 'divider', text: '强制图片模式（--img）' },
+    { role: 'user', text: '~module list --img' },
+    { role: 'bot', text: '![模块列表（示例数据）](help-modules.png)' },
   ]"
 />
 

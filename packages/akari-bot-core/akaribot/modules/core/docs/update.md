@@ -51,5 +51,25 @@ order: 58
       ],
       hint: { kind: 'detail', label: '热加载状态', text: '存在未热加载的包时提示执行 `~restart`，全部完成热加载时报告会直接说明该状态。' },
     },
+    { role: 'divider', text: '强制更新（--force）' },
+    { role: 'user', text: '~update --force' },
+    {
+      role: 'bot',
+      lines: [
+        {
+          key: 'core.message.update.report.success',
+          params: {
+            updated: 1,
+            source: {
+              key: 'core.message.update.report.source',
+              params: { path: '/usr/local/bin/akaribot', returncode: 0 },
+            },
+          },
+        },
+        { key: 'core.message.update.report.line_updated', params: { items: 'akari-bot-core' } },
+        { key: 'core.message.update.report.reloaded' },
+      ],
+      hint: { kind: 'detail', label: '强制同步', text: '传入 `--force` 时向 CLI 透传该选项，覆盖本地改动并强制更新源码。' },
+    },
   ]"
 />

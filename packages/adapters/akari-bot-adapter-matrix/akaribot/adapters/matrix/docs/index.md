@@ -31,14 +31,17 @@ akaribot module add akari-bot-adapter-matrix
 
 ## 平台能力
 
-<AdapterCapabilities adapter="matrix" />
-
-说明：
-
-- 媒体附件分别按 `m.image`、`m.audio` 与 `m.video` 转换。
-- `m.reaction` 事件可触发命令处理。
-- 引用回复支持富回复与线程根消息。
-- 撤回消息通过 Matrix 的 `redact` 接口实现。
+<AdapterCapabilities
+  adapter="matrix"
+  :notes="{
+    image: { label: 'm.image', kind: 'detail', text: '媒体附件按 `m.image` 转换。' },
+    audio: { label: 'm.audio', kind: 'detail', text: '媒体附件按 `m.audio` 转换。' },
+    video: { label: 'm.video', kind: 'detail', text: '媒体附件按 `m.video` 转换。' },
+    reaction: { label: '触发命令', kind: 'detail', text: '`m.reaction` 事件可触发命令处理。' },
+    quote: { label: '富回复', kind: 'detail', text: '引用回复支持富回复与线程根消息。' },
+    delete: { label: 'redact', kind: 'detail', text: '撤回消息通过 Matrix 的 `redact` 接口实现。' },
+  }"
+/>
 
 ## 会话规则
 

@@ -30,11 +30,17 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
   :messages="[
     { role: 'user', text: '~chunithm base 14.8' },
     { role: 'bot', lines: [{ key: 'maimai.message.base', params: { constant: '14.8' } }, '118 - 腐れ外道とチョコレゐト Ultima 14+ (14.8)'] },
-    { role: 'divider', text: '分页与回退' },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~chunithm base 14.0 14.5 -p 2' },
     {
       role: 'bot',
-      text: '结果超过 1 页时将列表渲染为图片发送。',
-      hint: { label: '渲染回退', kind: 'rule', text: '渲染失败时以纯文本形式发送，并附带页码提示。' },
+      lines: [
+        { key: 'maimai.message.base.range', params: { constant: '14.0', constant_max: '14.5' } },
+        '118 - 腐れ外道とチョコレゐト Ultima 14+ (14.5)',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 4 } },
+      ],
+      hint: { label: '渲染回退', kind: 'rule', text: '结果超过 1 页时渲染为图片发送，渲染失败时以纯文本形式发送并附带页码提示。' },
     },
   ]"
 />
@@ -51,6 +57,17 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
   :messages="[
     { role: 'user', text: '~chunithm level 14+' },
     { role: 'bot', lines: [{ key: 'maimai.message.level', params: { level: '14+' } }, '7 - 初音ミクの消失 Master 14+ (14.5)'] },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~chunithm level 14+ -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.level', params: { level: '14+' } },
+        '118 - 腐れ外道とチョコレゐト Ultima 14+ (14.8)',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 3 } },
+      ],
+    },
   ]"
 />
 
@@ -66,6 +83,17 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
   :messages="[
     { role: 'user', text: '~chunithm search Grievous' },
     { role: 'bot', lines: [{ key: 'maimai.message.search', params: { keyword: 'Grievous' } }, '751 - Grievous Lady'] },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~chunithm search 初音 -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.search', params: { keyword: '初音' } },
+        '7 - 初音ミクの消失',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 2 } },
+      ],
+    },
   ]"
 />
 
@@ -233,6 +261,13 @@ CHUNITHM 的曲目资料与封面均来自落雪咖啡屋。成绩数据按照�
   :messages="[
     { role: 'user', text: '~chunithm update' },
     { role: 'bot', key: 'message.success' },
+    { role: 'divider', text: '跳过封面下载（--no-cover）' },
+    { role: 'user', text: '~chunithm update --no-cover' },
+    {
+      role: 'bot',
+      key: 'message.success',
+      hint: { label: '更新范围', kind: 'detail', text: '仅更新曲目表，跳过封面图片下载。' },
+    },
   ]"
 />
 

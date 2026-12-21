@@ -31,6 +31,13 @@ order: 20
   :messages="[
     { role: 'user', text: '~config write enable_joke false' },
     { role: 'bot', key: 'message.success' },
+    { role: 'divider', text: '写入密钥配置（-s）' },
+    { role: 'user', text: '~config write bot_token sk-demo-token bot_demo -s' },
+    {
+      role: 'bot',
+      key: 'message.success',
+      hint: { label: '写入目标', kind: 'detail', text: '传入 `-s` 后写入 `config/bot_demo.toml` 的 `[bot_demo_secret]` 配置表。' },
+    },
   ]"
 />
 

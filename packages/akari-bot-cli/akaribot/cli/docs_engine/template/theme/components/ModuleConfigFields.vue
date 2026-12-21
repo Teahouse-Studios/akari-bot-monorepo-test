@@ -18,16 +18,53 @@ interface AkariThemeConfig {
   };
 }
 
+type HintKind = "detail" | "tip" | "rule" | "limit";
+interface FieldHint {
+  label?: string;
+  kind?: HintKind;
+  text: string;
+}
+type FieldNoteInput = string | FieldHint;
+
 const props = withDefaults(
   defineProps<{
     table: string;
     file?: string;
     globalFile?: string | false;
     instance?: string;
+    notes?: Record<string, FieldNoteInput>;
+    hints?: FieldNoteInput[];
   }>(),
   {
     globalFile: undefined,
   },
+);
+
+function normalizeHint(input?: FieldNoteInput): FieldHint | undefined {
+  if (!input) return undefined;
+  if (typeof input === "string") {
+    const text = input.trim();
+    return text ? { kind: "detail", text } : undefined;
+  }
+  const text = input.text?.trim() ?? "";
+  if (!text) return undefined;
+  return {
+    label: input.label,
+    kind: input.kind ?? "detail",
+    text,
+  };
+}
+
+function noteFor(fieldName: string): FieldHint | undefined {
+  const notes = props.notes;
+  if (!notes) return undefined;
+  return normalizeHint(notes[fieldName]);
+}
+
+const tableHints = computed<FieldHint[]>(() =>
+  (props.hints ?? [])
+    .map(normalizeHint)
+    .filter((item): item is FieldHint => Boolean(item)),
 );
 const { site } = useData();
 const { label } = useGeneratedLabels();
@@ -118,7 +155,18 @@ function formatDefault(field: BundledConfigField): string {
               <th>{{ label("gen_field") }}</th>
               <th>{{ label("gen_type") }}</th>
               <th>{{ label("gen_default") }}</th>
-              <th>{{ label("gen_comment") }}</th>
+              <th>
+                <span class="config-fields__comment-header">
+                  <span>{{ label("gen_comment") }}</span>
+                  <DocHint
+                    v-for="(hint, idx) in tableHints"
+                    :key="idx"
+                    :label="hint.label"
+                    :kind="hint.kind"
+                    :text="hint.text"
+                  />
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -132,7 +180,15 @@ function formatDefault(field: BundledConfigField): string {
                 <code v-if="hasDefault(field)">{{ formatDefault(field) }}</code>
                 <span v-else>{{ label("gen_placeholder") }}</span>
               </td>
-              <td>{{ field.comment || "" }}</td>
+              <td>
+                {{ field.comment || "" }}
+                <DocHint
+                  v-if="noteFor(field.name)"
+                  :label="noteFor(field.name)!.label"
+                  :kind="noteFor(field.name)!.kind"
+                  :text="noteFor(field.name)!.text"
+                />
+              </td>
             </tr>
           </tbody>
         </table>

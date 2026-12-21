@@ -31,15 +31,18 @@ akaribot module add akari-bot-adapter-milky
 
 ## 平台能力
 
-<AdapterCapabilities adapter="milky" />
-
-说明：
-
-- 表情回应仅在群聊中可用。
-- 输入状态通过为消息添加回应表情表示正在处理。
-- 群组管理包括禁止发言、移出群聊与管理员设置。
-- 合并转发按消息节点处理。
-- 链接管理与内容审核分别由 core 配置 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。
+<AdapterCapabilities
+  adapter="milky"
+  :notes="{
+    reaction: { label: '仅群聊', kind: 'limit', text: '表情回应仅在群聊中可用。' },
+    typing: { label: '回应表情', kind: 'detail', text: '输入状态通过为消息添加回应表情表示正在处理。' },
+    manage: { label: '管理范围', kind: 'detail', text: '群组管理包括禁止发言、移出群聊与管理员设置。' },
+    handle_message_nodes: { label: '合并转发', kind: 'detail', text: '合并转发按消息节点处理。' },
+  }"
+  :hints="[
+    { label: '运行开关', kind: 'detail', text: '链接管理与内容审核分别由 core 配置 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。' },
+  ]"
+/>
 
 ## 会话规则
 

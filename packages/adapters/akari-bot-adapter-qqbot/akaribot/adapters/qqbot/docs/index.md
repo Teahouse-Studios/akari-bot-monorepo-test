@@ -41,16 +41,16 @@ Webhook 模式下由平台通过 HTTP 回调推送事件。 <DocHint label="HTTP
 
 ## 平台能力
 
-<AdapterCapabilities adapter="qqbot" />
-
-补充说明：
-
-- Markdown、Markdown 扩展、按钮交互、操作文本与消息节点在运行时由 `qq_use_markdown` 控制。 <DocHint label="频道限制" kind="limit" text="服务器频道始终按纯文本发送。\n启用 Markdown 后仍可在会话中停用渲染，停用时按钮、操作文本与消息节点同步停用。" />
-- 适配器按会话类型提供不同的输入状态提示：
-  - 服务器频道：为触发消息添加回应表情。
-  - C2C 单聊：调用平台原生输入状态接口。
-  - 群聊：超时未回复时发送临时提示消息，处理完成后自动撤回。
-- 权限组仅在服务器频道中可用。
+<AdapterCapabilities
+  adapter="qqbot"
+  :notes="{
+    markdown: { label: '频道限制', kind: 'limit', text: 'Markdown、Markdown 扩展、按钮交互、操作文本与消息节点在运行时由 `qq_use_markdown` 控制。\n服务器频道始终按纯文本发送。\n启用 Markdown 后仍可在会话中停用渲染，停用时按钮、操作文本与消息节点同步停用。' },
+    typing: { label: '按场景呈现', kind: 'detail', text: '服务器频道为触发消息添加回应表情。\nC2C 单聊调用平台原生输入状态接口。\n群聊超时未回复时发送临时提示消息，处理完成后自动撤回。' },
+  }"
+  :hints="[
+    { label: '权限组', kind: 'limit', text: '权限组仅在服务器频道中可用。' },
+  ]"
+/>
 
 ## 会话规则
 

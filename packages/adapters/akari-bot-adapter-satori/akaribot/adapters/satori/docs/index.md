@@ -40,15 +40,19 @@ akaribot module add akari-bot-adapter-satori
 
 ## 平台能力
 
-<AdapterCapabilities adapter="satori" />
-
-各项能力的具体表现如下：
-
-- 本机媒体文件会优先上传至服务端，再转换为图片、音频或视频消息元素。 <DocHint label="上传回退" kind="detail" text="上传失败时回退为 Base64 数据。" />
-- 表情回应仅用于展示消息的处理状态，适配器会忽略入站的表情回应事件。
-- 权限组通过服务器角色实现，接受角色 ID 或角色名称。
-- 消息节点由框架渲染为图片后发送。
-- 链接管理与内容审核分别由 core 的 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。
+<AdapterCapabilities
+  adapter="satori"
+  :notes="{
+    image: { label: '上传回退', kind: 'detail', text: '本机媒体文件优先上传至服务端，上传失败时回退为 Base64 数据。' },
+    audio: { label: '上传回退', kind: 'detail', text: '本机媒体文件优先上传至服务端，上传失败时回退为 Base64 数据。' },
+    video: { label: '上传回退', kind: 'detail', text: '本机媒体文件优先上传至服务端，上传失败时回退为 Base64 数据。' },
+    reaction: { label: '仅出站', kind: 'limit', text: '表情回应仅用于展示消息的处理状态，适配器会忽略入站的表情回应事件。' },
+    permission_group: { label: '角色映射', kind: 'detail', text: '权限组通过服务器角色实现，接受角色 ID 或角色名称。' },
+  }"
+  :hints="[
+    { label: '运行开关', kind: 'detail', text: '消息节点由框架渲染为图片后发送。\n链接管理与内容审核分别由 core 配置 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。' },
+  ]"
+/>
 
 ## 会话规则
 

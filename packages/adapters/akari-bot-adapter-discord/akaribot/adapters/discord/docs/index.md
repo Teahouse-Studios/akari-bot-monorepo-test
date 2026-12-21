@@ -20,9 +20,7 @@ akaribot module add akari-bot-adapter-discord
 
 ## 配置
 
-<ModuleConfigFields table="bot_discord" instance="discord" />
-
-<ModuleConfigFields table="bot_discord_secret" />
+完整配置字段与默认值参见[配置项](config.md)。 <DocHint label="文件位置" kind="detail" text="默认值保存在 `config/global/bot_discord.global.toml`。\n修改配置或填写密钥请编辑 `config/bot_discord.toml`。" /> <DocHint label="多实例" kind="tip" text="需要多个实例时，执行 `akaribot adapter instance add discord <实例 ID>`，会生成独立配置文件 `config/bot_discord-<实例 ID>.toml`。" />
 
 以下示例启用 Discord 适配器并设置机器人令牌：
 
@@ -39,13 +37,16 @@ akaribot config set discord_token <令牌> --table bot_discord_secret
 
 ## 平台能力
 
-<AdapterCapabilities adapter="discord" />
-
-说明：
-
-- 入站附件按媒体类型转换为图片、音频或视频元素，出站图片、音频与视频元素以附件形式发送。
-- 用户添加表情回应时可触发命令处理。
-- 群组管理支持禁止发言、踢出与封禁。
+<AdapterCapabilities
+  adapter="discord"
+  :notes="{
+    image: { label: '附件收发', kind: 'detail', text: '入站附件按媒体类型转换为图片、音频或视频元素，出站以附件形式发送。' },
+    audio: { label: '附件收发', kind: 'detail', text: '入站附件按媒体类型转换为图片、音频或视频元素，出站以附件形式发送。' },
+    video: { label: '附件收发', kind: 'detail', text: '入站附件按媒体类型转换为图片、音频或视频元素，出站以附件形式发送。' },
+    reaction: { label: '触发命令', kind: 'detail', text: '用户添加表情回应时可触发命令处理。' },
+    manage: { label: '管理范围', kind: 'detail', text: '群组管理支持禁止发言、踢出与封禁。' },
+  }"
+/>
 
 ## 会话规则
 

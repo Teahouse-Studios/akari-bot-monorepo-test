@@ -52,13 +52,15 @@ akaribot module add akari-bot-adapter-web
 
 ## 平台能力
 
-<AdapterCapabilities adapter="web" />
-
-补充说明：
-
-- 出站支持发送图片、音频与视频，入站支持文本与图片。
-- 你可以在控制台界面中切换是否渲染 Markdown。
-- 控制台始终可用，无需按会话启用模块。
+<AdapterCapabilities
+  adapter="web"
+  :notes="{
+    audio: { label: '仅出站', kind: 'limit', text: '出站支持发送图片、音频与视频，入站支持文本与图片。' },
+    video: { label: '仅出站', kind: 'limit', text: '出站支持发送图片、音频与视频，入站支持文本与图片。' },
+    markdown_toggle: { label: '界面切换', kind: 'detail', text: '可以在控制台界面中切换是否渲染 Markdown。' },
+    require_enable_modules: { label: '始终可用', kind: 'detail', text: '控制台始终可用，无需按会话启用模块。' },
+  }"
+/>
 
 ## 会话规则
 

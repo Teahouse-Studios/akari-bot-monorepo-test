@@ -299,6 +299,17 @@
   margin: 0;
 }
 
+.adapter-capabilities__cell {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.adapter-capabilities--single th:last-child,
+.adapter-capabilities--single td:last-child {
+  min-width: 11rem;
+}
+
 .config-fields__header {
   display: flex;
   flex-wrap: wrap;
@@ -335,6 +346,13 @@
 
 .config-fields__header + .generated-table {
   margin-top: 0;
+}
+
+.config-fields__comment-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .config-fields__flag {
@@ -813,7 +831,14 @@
     0 4px 16px rgba(0, 0, 0, 0.1),
     0 1px 4px rgba(0, 0, 0, 0.06);
   font-size: 13.5px;
+  font-weight: 400;
+  font-style: normal;
   line-height: 1.6;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  text-indent: 0;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 

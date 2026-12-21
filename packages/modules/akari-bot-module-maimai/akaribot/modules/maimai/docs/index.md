@@ -81,6 +81,17 @@ hero:
       ],
       hint: { label: '分页输出', kind: 'detail', text: '结果超过 1 页时，以图片形式输出。' },
     },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~maimai base 14.0 14.5 -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.base.range', params: { constant: '14.0', constant_max: '14.5' } },
+        '22 - In Chaos [Re:MASTER] 14+ (14.5)',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 5 } },
+      ],
+    },
   ]"
 />
 
@@ -96,6 +107,17 @@ hero:
   :messages="[
     { role: 'user', text: '~maimai level 14+' },
     { role: 'bot', lines: [{ key: 'maimai.message.level', params: { level: '14+' } }, '22 - In Chaos [Re:MASTER] 14+ (14.8)'] },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~maimai level 14+ -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.level', params: { level: '14+' } },
+        '834 - PANDORA PARADOXXX [MASTER] 14+ (14.7)',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 3 } },
+      ],
+    },
   ]"
 />
 
@@ -111,6 +133,17 @@ hero:
   :messages="[
     { role: 'user', text: '~maimai new' },
     { role: 'bot', lines: [{ key: 'maimai.message.new' }, '1736 - プリズム△▽リズム', '1819 - AFTER PANDORA'] },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~maimai new -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.new' },
+        '1820 - Sample Track (DX)',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 2 } },
+      ],
+    },
   ]"
 />
 
@@ -126,6 +159,17 @@ hero:
   :messages="[
     { role: 'user', text: '~maimai search PANDORA' },
     { role: 'bot', lines: [{ key: 'maimai.message.search', params: { keyword: 'PANDORA' } }, '834 - PANDORA PARADOXXX', '1819 - AFTER PANDORA'] },
+    { role: 'divider', text: '指定页码（-p）' },
+    { role: 'user', text: '~maimai search STAR -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.search', params: { keyword: 'STAR' } },
+        '11663 - Sample Star Track',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 3 } },
+      ],
+    },
   ]"
 />
 
@@ -354,17 +398,74 @@ hero:
 
 查看已绑定账号的名牌板完成进度，`<plate>` 按游戏内名称填写，指定 `-l` 时输出完成表图片。<DocHint label="不支持列表" kind="limit" text="真将以及除“霸者”与“覇者”以外的“者”类名牌板均不支持查询。" />
 
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~maimai plate 舞神' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.plate.prompt', params: { plate: '舞神' } },
+        { key: 'maimai.message.plate.master', params: { song_remain: 12 } },
+        { key: 'maimai.message.plate.difficult', params: { song_remain: 5 } },
+      ],
+    },
+    { role: 'divider', text: '输出完成表图片（-l）' },
+    { role: 'user', text: '~maimai plate 舞神 -l' },
+    {
+      role: 'bot',
+      text: '[舞神完成表图片]',
+      hint: { label: '选项效果', kind: 'detail', text: '传入 `-l` 时改为发送该名牌板的完成表图片。' },
+    },
+  ]"
+/>
+
 ### `maimai process`
 
 <CommandUsage usage="maimai process <level> <goal> [-l]" :params="['level=等级，如 13+ 或 15', 'goal=目标评价，如 AP 或 FDX+']" permission="public" :options="[{flag: '-l', desc: '输出完成表图片。'}]" :aliases="['mai process']" />
 
 查看玩家在指定等级的目标评价完成进度，指定 `-l` 时输出完成表图片。<DocHint label="可选参数" kind="detail" text="等级为 `1`–`15`（`7+`–`14+`）。\n目标支持 `A`–`SSS+`、`FC`/`AP` 或 `SYNC`/`FDX+`。" />
 
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~maimai process 14+ SSS+' },
+    { role: 'bot', key: 'maimai.message.process', params: { song_remain: 8, level: '14+', goal: 'SSS+' } },
+    { role: 'divider', text: '输出完成表图片（-l）' },
+    { role: 'user', text: '~maimai process 14+ SSS+ -l' },
+    {
+      role: 'bot',
+      text: '[14+ 级 SSS+ 完成表图片]',
+      hint: { label: '选项效果', kind: 'detail', text: '传入 `-l` 时改为发送该等级目标的完成表图片。' },
+    },
+  ]"
+/>
+
 ### `maimai scorelist`
 
 <CommandUsage usage="maimai scorelist <level> [-p <page>]" :params="['level=等级，如 13+ 或 15', 'page=页码，默认为 1']" permission="public" :options="[{flag: '-p', desc: '指定页数。'}]" :aliases="['mai scorelist']" />
 
 查看已绑定账号在指定等级的分数列表。<DocHint label="页码回退" kind="rule" text="`-p` 参数不是数字时，机器人按照第 1 页处理。" />
+
+示例：
+
+<ChatExample
+  :messages="[
+    { role: 'user', text: '~maimai scorelist 14+ -p 2' },
+    {
+      role: 'bot',
+      lines: [
+        { key: 'maimai.message.scorelist', params: { user: 'PlayerA', level: '14+' } },
+        '22 - In Chaos [Re:MASTER] 14.8 100.5120% FC+',
+        '...',
+        { key: 'maimai.message.pages', params: { page: 2, total_pages: 3 } },
+      ],
+      hint: { label: '页码说明', kind: 'detail', text: '传入 `-p 2` 跳转至第 2 页成绩列表。' },
+    },
+  ]"
+/>
 
 ### `maimai rank`
 
@@ -507,6 +608,13 @@ hero:
   :messages="[
     { role: 'user', text: '~maimai update' },
     { role: 'bot', key: 'message.success' },
+    { role: 'divider', text: '跳过曲绘下载（--no-cover）' },
+    { role: 'user', text: '~maimai update --no-cover' },
+    {
+      role: 'bot',
+      key: 'message.success',
+      hint: { label: '更新范围', kind: 'detail', text: '仅更新曲目库与别名库，跳过曲绘图片下载。' },
+    },
   ]"
 />
 

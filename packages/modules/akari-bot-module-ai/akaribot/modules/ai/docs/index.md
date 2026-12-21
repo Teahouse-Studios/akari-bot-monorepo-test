@@ -26,6 +26,16 @@
     },
     { role: 'user', text: '~ai --ctx a7c3f1 第二条展开讲讲' },
     { role: 'bot', lines: ['第二条新闻的具体进展如下……', { key: 'ai.message.context.id', params: { turn_id: 'b8e204' } }] },
+    { role: 'divider', text: '指定模型并关闭工具（--llm / --no-tools）' },
+    { role: 'user', text: '~ai --llm gemini-2.5-flash --no-tools 用一句话解释什么是哈希表' },
+    {
+      role: 'bot',
+      lines: [
+        '哈希表通过哈希函数将键映射到数组下标，以实现接近常数时间的查找与插入。',
+        { key: 'ai.message.context.id', params: { turn_id: 'c4d912' } },
+      ],
+      hint: { label: '选项效果', kind: 'detail', text: '`--llm` 临时指定本次回答使用的模型，`--no-tools` 禁用联网检索等工具调用，仅依赖模型自身知识作答。' },
+    },
   ]"
 />
 

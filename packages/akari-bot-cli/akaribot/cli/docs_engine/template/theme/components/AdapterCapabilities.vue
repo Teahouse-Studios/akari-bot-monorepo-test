@@ -2,12 +2,21 @@
 import { computed } from "vue";
 import { useData } from "vitepress";
 
+import DocHint from "./DocHint.vue";
 import {
   featureLabelKey,
   featureName,
   useGeneratedLabels,
   type BundledPackageEntry,
 } from "./generated";
+
+type HintKind = "detail" | "tip" | "rule" | "limit";
+interface CapabilityHint {
+  label?: string;
+  kind?: HintKind;
+  text: string;
+}
+type CapabilityNoteInput = string | CapabilityHint;
 
 interface AdapterColumn {
   key: string;
@@ -22,7 +31,41 @@ interface AkariThemeConfig {
   };
 }
 
-const props = withDefaults(defineProps<{ adapter?: string }>(), { adapter: "" });
+const props = withDefaults(
+  defineProps<{
+    adapter?: string;
+    notes?: Record<string, CapabilityNoteInput>;
+    hints?: CapabilityNoteInput[];
+  }>(),
+  { adapter: "" },
+);
+
+function normalizeHint(input?: CapabilityNoteInput): CapabilityHint | undefined {
+  if (!input) return undefined;
+  if (typeof input === "string") {
+    const text = input.trim();
+    return text ? { kind: "detail", text } : undefined;
+  }
+  const text = input.text?.trim() ?? "";
+  if (!text) return undefined;
+  return {
+    label: input.label,
+    kind: input.kind ?? "detail",
+    text,
+  };
+}
+
+function noteFor(featureKey: string): CapabilityHint | undefined {
+  const notes = props.notes;
+  if (!notes) return undefined;
+  return normalizeHint(notes[featureKey] ?? notes[featureName(featureKey)]);
+}
+
+const tableHints = computed<CapabilityHint[]>(() =>
+  (props.hints ?? [])
+    .map(normalizeHint)
+    .filter((item): item is CapabilityHint => Boolean(item)),
+);
 const { site } = useData();
 const { labels, label } = useGeneratedLabels();
 
@@ -93,20 +136,45 @@ const empty = computed(() => !columns.value.length || !capabilityNames.value.len
 </script>
 
 <template>
-  <section class="adapter-capabilities" :aria-label="label('gen_aria_capabilities')">
+  <section
+    class="adapter-capabilities"
+    :class="{ 'adapter-capabilities--single': Boolean(props.adapter) }"
+    :aria-label="label('gen_aria_capabilities')"
+  >
     <p v-if="empty" class="generated-hint">{{ label("gen_missing_features") }}</p>
     <div v-else-if="props.adapter" class="generated-table">
       <table>
         <thead>
           <tr>
             <th>{{ label("gen_capability") }}</th>
-            <th>{{ label("gen_status") }}</th>
+            <th>
+              <span class="adapter-capabilities__cell">
+                <span>{{ label("gen_status") }}</span>
+                <DocHint
+                  v-for="(hint, idx) in tableHints"
+                  :key="idx"
+                  :kind="hint.kind"
+                  :label="hint.label"
+                  :text="hint.text"
+                />
+              </span>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="name in capabilityNames" :key="name">
             <td>{{ capabilityLabel(name) }}</td>
-            <td>{{ status(columns[0]?.features ?? {}, name) }}</td>
+            <td>
+              <span class="adapter-capabilities__cell">
+                <span>{{ status(columns[0]?.features ?? {}, name) }}</span>
+                <DocHint
+                  v-if="noteFor(name)"
+                  :kind="noteFor(name)!.kind"
+                  :label="noteFor(name)!.label"
+                  :text="noteFor(name)!.text"
+                />
+              </span>
+            </td>
           </tr>
         </tbody>
       </table>

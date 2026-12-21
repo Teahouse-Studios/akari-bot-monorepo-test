@@ -22,26 +22,25 @@ akaribot module add akari-bot-adapter-onebot
 
 完整配置字段与默认值参见[配置项](config.md)。 <DocHint label="文件位置" kind="detail" text="默认值保存在 `config/global/bot_onebot.global.toml`。\n修改配置或填写密钥请编辑 `config/bot_onebot.toml`。" /> <DocHint label="多实例" kind="tip" text="需要多个实例时，执行 `akaribot adapter instance add onebot <实例 ID>`，会生成独立配置文件 `config/bot_onebot-<实例 ID>.toml`。" />
 
-## 必填信息
-
-- `qq_access_token`：协议端设置的访问令牌。协议端未启用鉴权时可不填写。
-
 ## 服务监听
 
-- 适配器按 `qq_host` 监听本机地址与端口，默认值来自 `config/global/bot_onebot.global.toml`（`127.0.0.1:8080`），可在 `config/bot_onebot.toml` 中修改为其他 `host:port`。
+- 适配器按 `qq_host` 监听本机地址与端口。
 - OneBot 协议端需要通过反向 WebSocket 连接，可用路径为 `/ws`、`/ws/event` 与 `/ws/api`。 <DocHint label="启动超时" kind="detail" text="服务启动超时时间为 120 秒。" />
 
 ## 平台能力
 
-<AdapterCapabilities adapter="onebot" />
-
-各项能力在 OneBot 平台上的补充说明如下：
-
-- 表情回应通过群消息表情点赞实现。
-- 输入状态仅在群聊中生效，通过添加回应表情或在部分协议端发送戳一戳表示正在处理。
-- 群组管理支持禁止发言、踢出成员与管理员设置。
-- 合并转发按消息节点处理。
-- 链接管理与内容审核分别由 core 的 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。
+<AdapterCapabilities
+  adapter="onebot"
+  :notes="{
+    reaction: { label: '表情点赞', kind: 'detail', text: '表情回应通过群消息表情点赞实现。' },
+    typing: { label: '仅群聊', kind: 'limit', text: '输入状态仅在群聊中生效，通过添加回应表情或在部分协议端发送戳一戳表示正在处理。' },
+    manage: { label: '管理范围', kind: 'detail', text: '群组管理支持禁止发言、踢出成员与管理员设置。' },
+    handle_message_nodes: { label: '合并转发', kind: 'detail', text: '合并转发按消息节点处理。' },
+  }"
+  :hints="[
+    { label: '运行开关', kind: 'detail', text: '链接管理与内容审核分别由 core 配置 `config.enable_urlmanager` 与 `config.enable_dirty_check` 控制。' },
+  ]"
+/>
 
 ## 会话规则
 

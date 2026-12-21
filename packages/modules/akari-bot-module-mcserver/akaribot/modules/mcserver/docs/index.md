@@ -23,6 +23,21 @@
         { parts: [{ key: 'server.message.player' }, '19399 / 200000'] },
       ],
     },
+    { role: 'divider', text: '保留格式并列出在线玩家（-r / -p）' },
+    { role: 'user', text: '~mcserver play.example.net -r -p' },
+    {
+      role: 'bot',
+      lines: [
+        '[JE]',
+        '§aExample Survival §7[1.21.4]',
+        { parts: [{ key: 'server.message.player' }, '2 / 20'] },
+        { key: 'server.message.player.current' },
+        'Steve',
+        'Alex',
+        { parts: [{ key: 'server.message.version' }, 'Paper 1.21.4'] },
+      ],
+      hint: { label: '选项效果', kind: 'detail', text: '`-r` 保留 MOTD 中的 `§` 颜色代码，`-p` 在 Java 版查询结果中附加在线玩家样本名单。' },
+    },
     { role: 'divider', text: '无响应与地址拦截' },
     { role: 'user', text: '~mcserver offline.hypixel.net' },
     {
