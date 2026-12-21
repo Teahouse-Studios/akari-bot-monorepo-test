@@ -171,6 +171,8 @@ async def _stop_cli(process) -> None:
         except psutil.Error:
             pass
     await process.wait()
+    if descendants:
+        await asyncio.to_thread(psutil.wait_procs, descendants, 5.0)
 
 
 def extract_update_payload(stdout: str) -> dict | None:

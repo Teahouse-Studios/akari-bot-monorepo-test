@@ -50,9 +50,10 @@ async def _test_cancelled_update_reaps_cli_subprocess():
     with tempfile.TemporaryDirectory(prefix="akari-update-process-") as raw:
         marker = Path(raw) / "child.pid"
         script = (
-            "import subprocess,sys,time;from pathlib import Path;"
+            "import os,subprocess,sys,time;from pathlib import Path;"
             "child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)']);"
-            "Path(sys.argv[1]).write_text(str(child.pid));time.sleep(30)"
+            "marker=Path(sys.argv[1]);tmp=marker.with_suffix('.tmp');"
+            "tmp.write_text(str(child.pid));os.replace(tmp,marker);time.sleep(30)"
         )
         with patch.object(asyncio, "create_subprocess_exec", capture):
             task = asyncio.create_task(update._run_cli(sys.executable, ["-c", script, str(marker)]))
