@@ -11,8 +11,6 @@ tab_label: 进阶
 
 ## 配置项
 
-<ModuleConfig table="webrender" />
-
 <ModuleConfigFields table="webrender" />
 
 ## 文本回退

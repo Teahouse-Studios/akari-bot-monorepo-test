@@ -22,13 +22,14 @@ from uuid import uuid4
 
 from akaribot.core.constants import Info
 from akaribot.core.entrypoints import rpc
+from akaribot.core.i18n import t_core
 from akaribot.core.loader import ModulesManager
 from akaribot.core.paths import Paths
 from akaribot.core.queue.base import JobQueueBase
 from akaribot.core.queue.memory import InMemoryBroker, InMemoryJobQueueBackend
 from akaribot.core.queue.server import JobQueueServer
 from akaribot.core.registry import PackageEntry, PackageRegistry
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 
 
 def _production_handlers() -> dict:
@@ -127,12 +128,17 @@ async def _test_subprocess_entry_contract():
         run("--help"),
         run("server.post_package_nuke", "x"),
     )
+    accepted = t_core("message.delimiter").join(sorted(rpc.REMOTE_METHODS))
     return (
         help_code == 0
         and "server.post_package_install" in help_out
         and unknown_code == rpc.EXIT_USAGE
         and unknown_out.strip() == ""
-        and "未知的 remote" in unknown_err
+        and await HasI18N(
+            "entrypoint.rpc.error.unknown_remote",
+            remote=repr("server.post_package_nuke"),
+            accepted=accepted,
+        ).match({"output": unknown_err})
     )
 
 

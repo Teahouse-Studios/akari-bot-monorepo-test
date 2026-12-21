@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 from akaribot.core.builtins.session.info import SessionInfo
 from akaribot.core.builtins.session.internal import MessageSession
 from akaribot.core.constants.exceptions import SessionFinished
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 from akaribot.core.types.module import Module
 from akaribot.modules.core.admin_tools.modules import config_modules
 
@@ -77,8 +77,8 @@ async def _test_base_module_reload_is_not_blocked():
         reload_mock.await_args.args == ("unit_base",)
         and reload_mock.await_count == 1
         and not confirms
-        and "成功重载模块" in output
-        and "此操作已被阻止" not in output
+        and await HasI18N("core.message.module.reload.success", module="unit_base").match({"output": output})
+        and not await HasI18N("core.message.module.reload.failed").match({"output": output})
     )
 
 
@@ -86,15 +86,18 @@ async def _test_base_module_reload_keeps_related_confirmation():
     output, confirms, reload_mock = await _run_reload("unit_base", base=True, related=["unit_related"])
     return (
         reload_mock.await_count == 1
-        and "此操作将额外重载以下模块" in confirms
-        and "unit_related" in confirms
-        and "成功重载模块" in output
+        and await HasI18N("core.message.module.reload.confirm", modules="unit_related").match({"output": confirms})
+        and await HasI18N("core.message.module.reload.success", module="unit_base").match({"output": output})
     )
 
 
 async def _test_rejected_related_confirmation_skips_reload():
     output, confirms, reload_mock = await _run_reload("unit_base", base=True, related=["unit_related"], confirm=False)
-    return reload_mock.await_count == 0 and not output and "此操作将额外重载以下模块" in confirms
+    return (
+        reload_mock.await_count == 0
+        and not output
+        and await HasI18N("core.message.module.reload.confirm", modules="unit_related").match({"output": confirms})
+    )
 
 
 @func_case

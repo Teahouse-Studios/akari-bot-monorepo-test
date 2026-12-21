@@ -18,10 +18,6 @@ akaribot module add akari-bot-module-exchange_rate
 
 ## 配置项
 
-<ModuleConfig table="module_exchange_rate_secret" />
-
-此模块包含以下密钥配置项：
-
 <ModuleConfigFields table="module_exchange_rate_secret" />
 
 未配置密钥时，命令会返回配置缺失的提示。

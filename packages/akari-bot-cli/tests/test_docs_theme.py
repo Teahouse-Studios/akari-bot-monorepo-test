@@ -151,7 +151,6 @@ async def _test_bundled_generated_components_take_text_from_labels():
     keys: set[str] = set()
     offenders: list[str] = []
     for name in (
-        "ModuleConfig.vue",
         "ModuleData.vue",
         "ModuleAlias.vue",
         "ModuleConfigFields.vue",
@@ -180,8 +179,8 @@ async def _test_external_theme_supplements_typescript_dependency():
         from_pkg = resolve_theme(DocsConfig(root=root, theme=DocsThemeConfig(source=f"file:{with_pkg}")))
 
         with_vue = _external(root, name="with-vue")
-        (with_vue / "docs/.vitepress/theme/ModuleConfig.vue").write_text(
-            '<script setup lang="ts">\nconst props = defineProps<ConfigFacts>();\n</script>\n',
+        (with_vue / "docs/.vitepress/theme/SampleWidget.vue").write_text(
+            '<script setup lang="ts">\nconst props = defineProps<SampleProps>();\n</script>\n',
             encoding="utf-8",
         )
         from_vue = resolve_theme(DocsConfig(root=root, theme=DocsThemeConfig(source=f"file:{with_vue}")))

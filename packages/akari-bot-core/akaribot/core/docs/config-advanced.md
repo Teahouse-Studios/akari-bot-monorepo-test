@@ -23,6 +23,8 @@ tab_label: 进阶
 | `bot_<平台>.toml` | `[bot_<平台>]`、`[bot_<平台>_secret]` | 适配器配置 |
 | `module_<模块>.toml` | `[module_<模块>]`、`[module_<模块>_secret]` | 模块配置 |
 
+实例根目录由环境变量 `AKARI_INSTANCE_DIR` 指定，未设置时使用进程当前目录。 <DocHint label="配置覆盖" kind="detail" text="配置目录可通过环境变量 `AKARI_CONFIG_PATH` 单独覆盖。" />
+
 ## 全局默认层
 
 `config/global/` 存放只读的默认配置文件（`<表名>.global.toml` 或 `<表名>.global.json`）。

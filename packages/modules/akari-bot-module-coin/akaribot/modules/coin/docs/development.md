@@ -18,10 +18,6 @@ akaribot module add akari-bot-module-coin
 
 ## 配置项
 
-<ModuleConfig table="module_coin" />
-
-配置字段说明：
-
 <ModuleConfigFields table="module_coin" />
 
 `coin_limit` 必须大于 0，3 项结果权重均不得小于 0。配置值超出范围时，命令会返回配置错误提示。

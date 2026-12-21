@@ -37,12 +37,10 @@ export function templateSegments(rendered: string): FactSegment[] {
   return segments;
 }
 
-export interface ConfigFacts {
-  table?: string;
-  secret?: boolean | string;
+export interface ConfigLocationOptions {
+  table: string;
   file?: string;
   globalFile?: string | false;
-  instance?: string;
 }
 
 function stripSecretSuffix(name: string): string {
@@ -52,101 +50,54 @@ function stripSecretSuffix(name: string): string {
   return name.endsWith("_secret") ? name.slice(0, -"_secret".length) : name;
 }
 
-function resolveConfigTables(props: ConfigFacts): {
-  publicTable: string;
-  secretTable: string;
-  base: string;
-} {
-  const rawTable = (props.table ?? "").trim();
-  if (
-    rawTable.endsWith("_secret") &&
-    (props.secret === undefined || props.secret === false)
-  ) {
-    const base = stripSecretSuffix(rawTable);
-    return { publicTable: "", secretTable: rawTable, base };
-  }
-  const publicTable = rawTable;
-  let secretTable = "";
-  if (typeof props.secret === "string" && props.secret.trim()) {
-    secretTable = props.secret.trim();
-  } else if ((props.secret === true || props.secret === "") && publicTable) {
-    secretTable = publicTable === "config" ? "secret" : `${publicTable}_secret`;
-  }
-  const base = publicTable || (secretTable ? stripSecretSuffix(secretTable) : "");
-  return { publicTable, secretTable, base };
+export function isSecretTableName(table: string): boolean {
+  const name = table.trim();
+  return name === "secret" || name.endsWith("_secret");
 }
 
-export function configParagraphs(
-  props: ConfigFacts,
+export function configLocationText(
+  props: ConfigLocationOptions,
   resolveLabel: FactLabelResolver,
-): FactSegment[][] {
-  const { publicTable, secretTable, base } = resolveConfigTables(props);
+): string {
+  const rawTable = props.table.trim();
+  if (!rawTable) {
+    return "";
+  }
+  const isSecret = isSecretTableName(rawTable);
+  const base = stripSecretSuffix(rawTable);
+  const file = (props.file ?? "").trim() || `config/${base}.toml`;
+  if (isSecret) {
+    return resolveLabel("gen_config_secret", {
+      table: rawTable,
+      secret: rawTable,
+      file,
+    });
+  }
+  const globalFile =
+    props.globalFile === false
+      ? ""
+      : (typeof props.globalFile === "string" ? props.globalFile.trim() : "") ||
+        `config/global/${base}.global.toml`;
+  const key = globalFile ? "gen_config_public" : "gen_config_public_no_global";
+  return resolveLabel(key, {
+    table: rawTable,
+    secret: rawTable,
+    file,
+    global_file: globalFile,
+  });
+}
+
+export function configInstanceText(
+  props: { table?: string; instance?: string },
+  resolveLabel: FactLabelResolver,
+): string {
   const instance = (props.instance ?? "").trim();
-  const paragraphs: FactSegment[][] = [];
-
-  if (!publicTable && !secretTable) {
-    const none = templateSegments(resolveLabel("gen_config_none"));
-    if (none.length) {
-      paragraphs.push(none);
-    }
-  } else {
-    const file = (props.file ?? "").trim() || `config/${base}.toml`;
-    const globalFile =
-      props.globalFile === false
-        ? ""
-        : (typeof props.globalFile === "string" ? props.globalFile.trim() : "") ||
-          `config/global/${base}.global.toml`;
-    let line = "";
-    if (publicTable && secretTable) {
-      line = resolveLabel("gen_config_public_secret", {
-        table: publicTable,
-        secret: secretTable,
-        file,
-        global_file: globalFile,
-      });
-    } else if (publicTable) {
-      line = globalFile
-        ? resolveLabel("gen_config_public", {
-            table: publicTable,
-            file,
-            global_file: globalFile,
-          })
-        : resolveLabel("gen_config_public_no_global", {
-            table: publicTable,
-            file,
-          });
-    } else {
-      line = globalFile
-        ? resolveLabel("gen_config_secret_only", {
-            secret: secretTable,
-            file,
-            global_file: globalFile,
-          })
-        : resolveLabel("gen_config_secret_no_global", {
-            secret: secretTable,
-            file,
-          });
-    }
-    const primary = templateSegments(line);
-    if (primary.length) {
-      paragraphs.push(primary);
-    }
+  if (!instance) {
+    return "";
   }
-
-  if (instance) {
-    const instanceBase = base || `bot_${instance}`;
-    const extra = templateSegments(
-      resolveLabel("gen_config_instance", {
-        instance,
-        base: instanceBase,
-      }),
-    );
-    if (extra.length) {
-      paragraphs.push(extra);
-    }
-  }
-
-  return paragraphs;
+  const rawTable = (props.table ?? "").trim();
+  const base = rawTable ? stripSecretSuffix(rawTable) : `bot_${instance}`;
+  return resolveLabel("gen_config_instance", { instance, base });
 }
 
 export interface DataFacts {

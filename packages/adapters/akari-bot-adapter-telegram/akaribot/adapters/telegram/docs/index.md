@@ -20,13 +20,7 @@ akaribot module add akari-bot-adapter-telegram
 
 ## 配置
 
-<ModuleConfig table="bot_telegram" secret instance="telegram" />
-
-公开配置表 `bot_telegram` 包含以下字段：
-
-<ModuleConfigFields table="bot_telegram" />
-
-密钥配置表 `bot_telegram_secret` 包含以下字段：
+<ModuleConfigFields table="bot_telegram" instance="telegram" />
 
 <ModuleConfigFields table="bot_telegram_secret" />
 

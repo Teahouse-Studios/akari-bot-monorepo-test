@@ -106,7 +106,7 @@
 前置条件⇒版本要求参见 `docs-theme.json`/由主题清单声明·不复述具体版本号
 范围⇒当前仓库中的模块/每个内置模块/相关页面·禁“有多少个模块”“有多少个页面”
 行为限制可保留但须写清是代码上限而非仓库统计(如 最多处理 5 个页面)·示例输出里的版本号与数量仅示例值·不当规格·能占位就占位·配置模板与接口文档里无法组件化的接口约定值按源码原样保留
-可计算事实与参数化列举用生成组件·跨页重复固定段落放 `docs_engine/snippets/*.md` 用 `<!-- @include: @/_snippets/<文件名>.md -->` 复用·禁正文另写手写副本:常用组件 `<CommandInline>`/`<ModuleConfig>`/`<ModuleConfigFields>`/`<CliCommandOptions>`/`<AdapterCapabilities>`/`<PackageDependencies>`/`<DocMetric>`/`<PackageCatalog>`/`<CliCommandList>`/`<FactList>` 及支持省略参数自动补齐的 `<ModuleData />`/`<ModuleAlias />`·组件文字取 `defaults.toml` 的 `gen_` 文案(禁写死)·Vue 与构建阶段文档组件(含 `<CommandInline>`)仅用于 VitePress 包文档(`packages/**/docs/**/*.md`)，仓库根文档与内部 README 禁插 Vue 标签(按 S10 写概括描述、常规行内代码 `` `~...` `` 并指向文档或命令)
+可计算事实与参数化列举用生成组件·跨页重复固定段落放 `docs_engine/snippets/*.md` 用 `<!-- @include: @/_snippets/<文件名>.md -->` 复用·禁正文另写手写副本:常用组件 `<CommandInline>`/`<ModuleConfigFields>`/`<CliCommandOptions>`/`<AdapterCapabilities>`/`<PackageDependencies>`/`<DocMetric>`/`<PackageCatalog>`/`<CliCommandList>`/`<FactList>` 及支持省略参数自动补齐的 `<ModuleData />`/`<ModuleAlias />`·组件文字取 `defaults.toml` 的 `gen_` 文案(禁写死)·Vue 与构建阶段文档组件(含 `<CommandInline>`)仅用于 VitePress 包文档(`packages/**/docs/**/*.md`)，仓库根文档与内部 README 禁插 Vue 标签(按 S10 写概括描述、常规行内代码 `` `~...` `` 并指向文档或命令)
 组件读不到数据显示提示·先查看构建告警定位·禁改正文绕开
 自动生成计数(`<DocMetric>`/组件统计与渲染文本)及文档/配置/文案/注释中的明确列举与统计数量统一用阿拉伯数字并留空格(如 `2 种模式`/`3 个模块`/`5 道检查`)，禁中文数字
 包文档目录统一 `docs/`·禁旧路径 `doc/`(仅兼容说明例外)
@@ -115,7 +115,7 @@
 `global`=只读默认层·保存仅写用户层·用户层缺键回退默认层·删除用户键回到默认值
 写配置说明先交代默认值来自哪个文件·再写用户层如何覆盖·禁把手写默认值写成唯一来源·路径/文件名/表名以当前代码与配置为准·禁把旧目录/旧文件名写进操作步骤·包文档与 `CHANGELOG.md` 禁引用内部临时生成路径（如 `generated_docs/...`）或未决猜测性表述，仅陈述已核实事实
 API 名称禁手写链接(生成器构建时按导出清单自动加)·仅链接导出清单中有独立条目的名字·方法名称按当前类上下文匹配·跨类写完整名(`Bot.post_message`)·代码块与已有链接不处理·别名/属性/无独立条目的名字保持纯文本
-含公开表与密钥表用 `<ModuleConfig table="<表名>" secret />`(适配器首页加 `instance="<平台>"`)·仅包含密钥表的模块用 `<ModuleConfig table="<名>_secret" />`·禁填不存在的表名·独立配置表 `config.comments.<表名>.*` 注释无需重复“使用 `<平台>` 协议时，”“`<模块名>` 模块……”等冗余表前缀
+含配置表时用 `<ModuleConfigFields table="<表名>" />` 展示表名与文件位置角标(适配器首页或配置页首张表加 `instance="<平台>"`)·无配置表时直接写“模块没有配置项。”·禁填不存在的表名·独立配置表 `config.comments.<表名>.*` 注释无需重复“使用 `<平台>` 协议时，”“`<模块名>` 模块……”等冗余表前缀
 TOML 配置中的表称“配置表”·数据库表与模块持久化的表称“数据表”·禁混用·`pyproject.toml` 依赖注释与 `description`、`manifest.toml` 注释同受“仅描述当前状态”与禁否定定位约束(禁旧任务号/时间词/拆包由来·`manifest.toml` 仅注释实际声明的键，删模板残留未声明字段注释·`config_table` 注释统一称“配置表”·禁 `# 本包不是模块或适配器`)
 依赖段=`<PackageDependencies package="<包 key 或分发名>" />`(禁 `>=`/`<=`)·组件读已安装包 `Requires-Dist`·跳过 `extra` 可选依赖·按包 key 与分发名建索引
 `pyproject.toml` 示例仅写包名+说明版本范围从包根目录 `dependencies` 读取·组件仅在 VitePress 构建产物渲染·包内 Markdown 仍须直接可读·代码块依赖示例与 `manifest.toml` 接口字段属格式约定(保持原样)
@@ -131,7 +131,7 @@ VitePress 包文档(`packages/**/docs/**/*.md`)正文行内会话命令统一用
 Markdown 链接空格:中文紧邻首字为中文的`[链接文本]`不加空格(`参见[项目文档](…)`)·紧邻首字为英文字母或数字的`[链接文本]`留1个半角空格(`参见 [tos](tos.md)`)·链接文本末字为英文或数字且右括号后紧接非标点中文时在 `)` 后留 1 个半角空格(`通过[消息 API](message-api.md) 了解`)
 禁全角括号双层嵌套(`（…（revision）…）`⇒内层说明拆为独立句子；括号说明内首现需展开缩写如 `Jira 查询语言（JQL）` 同样改独立句子或列表·`locales/zh_cn.json` 中嵌进外层括号模板的子键自身不带外层全角括号，如 `（推断）`⇒`，推断`)·正文段落禁在源码中按固定列宽手动硬折行
 句内平铺举例统一用“，例如 a、b。”(禁句中插“示例：a、b。”)·括号内举例写“（例如…）”(禁“（例：…）”)·句末括号在句号前(“…（补充说明）。”禁“…。（补充说明）”)·数字或规则编号范围用 `–` 或“至”(如 `1–4`/`1 至 4`·禁波浪号 `~`)·代码块或截图前背景/完整动作陈述句末用句号“。”(禁直接挂冒号“：”)·以裸 URL 结尾的纯文本配置注释/行注释/界面文案句末不加中文句号“。”防粘入链接
-相邻 2 个异构无序列表、表格或 Vue 数据组件(如 `<ModuleConfig>` 与 `<ModuleConfigFields>` 之间、多个 `<ModuleConfigFields>` 之间，以及 `<AdapterCapabilities>` 与补充说明列表之间)须插过渡引导语防粘连合并；段落或列表后紧接 `<ChatExample>` 时补“示例：”引导语·选项或子命令列表每项仅描述1个选项或子命令(禁单条塞入多个“选项：说明”)·注释与文档中的语法示例(如 `` `[[属性::值]]` ``)须加行内反引号并保留原有半角符号
+相邻 2 个异构无序列表、表格或 Vue 数据组件(如多个 `<ModuleConfigFields>` 之间，以及 `<AdapterCapabilities>` 与补充说明列表之间)须插过渡引导语防粘连合并；段落或列表后紧接 `<ChatExample>` 时补“示例：”引导语·选项或子命令列表每项仅描述1个选项或子命令(禁单条塞入多个“选项：说明”)·注释与文档中的语法示例(如 `` `[[属性::值]]` ``)须加行内反引号并保留原有半角符号
 
 ## S12 截图
 终端/界面截图保留页面名称+表头或操作上下文·禁仅截一行数据·禁大片空白

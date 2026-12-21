@@ -2,13 +2,11 @@
 
 本文整理了 Matrix 适配器的配置项与填写注意事项。
 
-<ModuleConfig table="bot_matrix" secret />
+## 公开配置
 
-## 配置表 `bot_matrix`
+<ModuleConfigFields table="bot_matrix" instance="matrix" />
 
-<ModuleConfigFields table="bot_matrix" />
-
-## 密钥表 `bot_matrix_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_matrix_secret" />
 

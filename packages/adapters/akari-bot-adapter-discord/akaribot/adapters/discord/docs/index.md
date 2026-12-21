@@ -20,13 +20,7 @@ akaribot module add akari-bot-adapter-discord
 
 ## 配置
 
-<ModuleConfig table="bot_discord" secret instance="discord" />
-
-公开配置表 `bot_discord` 包含以下字段：
-
-<ModuleConfigFields table="bot_discord" />
-
-密钥配置表 `bot_discord_secret` 包含以下字段：
+<ModuleConfigFields table="bot_discord" instance="discord" />
 
 <ModuleConfigFields table="bot_discord_secret" />
 

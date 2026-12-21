@@ -14,7 +14,7 @@ from akaribot.core.builtins.session.info import SessionInfo
 from akaribot.core.constants.exceptions import SessionFinished
 from akaribot.core.i18n import Locale
 from akaribot.core.logger import Logger
-from akaribot.testing import func_case, Tester
+from akaribot.testing import HasI18N, Tester, func_case
 from akaribot.core.types import Module
 from akaribot.core.types.module.component_meta import CommandMeta
 from akaribot.core.utils.table import TABLE_MAX_ROWS, format_table_code
@@ -293,7 +293,7 @@ async def _test_help_doc_template_includes_regex_disable_tip():
         repattern=object,
         use_font_mirror=False,
     )
-    return "提示：" in rendered and "“.”" in rendered and "临时关闭本条消息" in rendered
+    return await HasI18N("core.help.regex.disable_tip", prefixes=".").match({"output": rendered})
 
 
 async def _test_image_templates_follow_dark_mode():
@@ -466,13 +466,13 @@ async def _test_markdown_help_header_permissions_and_width():
     msg = _FakeSession(session_info)
     names = [f"m{i}" for i in range(41)]
     expected_permissions = {
-        "user": "权限：普通用户",
-        "admin": "权限：场景管理员",
-        "superuser": "权限：超级用户",
+        "user": "core.message.help.header.permission.user",
+        "admin": "core.message.help.header.permission.admin",
+        "superuser": "core.message.help.header.permission.superuser",
     }
     try:
         with patch("akaribot.modules.core.common_tools.help.get_version_display", return_value=None):
-            for permission, display in expected_permissions.items():
+            for permission, permission_key in expected_permissions.items():
                 parts = build_module_table(
                     msg,
                     [(TABLE_TITLE_KEY, names)],
@@ -481,7 +481,10 @@ async def _test_markdown_help_header_permissions_and_width():
                 )
                 lines = [line for line in _render_lines(session_info, parts) if line]
                 separator_width = lines[1].count("|")
-                if display not in lines[0] or "版本：未知" not in lines[0]:
+                header_result = {"output": lines[0], "session_info": session_info}
+                if not await HasI18N(permission_key).match(header_result) or not await HasI18N(
+                    "core.message.help.header.version.unknown"
+                ).match(header_result):
                     return False
                 if any(line.count("|") != separator_width for line in lines):
                     return False
@@ -884,7 +887,11 @@ async def _test_hint_not_glued_to_module_list():
     if lines[3].strip() != "[wiki] | [dice]":
         Logger.error(f"The module list line should carry modules only, got {lines[3]!r}")
         return False
-    if "查看详细信息" not in lines[4] or "查看全部可用模块" not in lines[5]:
+    if not await HasI18N("core.message.help.detail", prefix=prefix, cmd=f"[{prefix}help ]").match(
+        {"output": lines[4], "session_info": session_info}
+    ) or not await HasI18N("core.message.help.all_modules", prefix=prefix, cmd=f"[{prefix}module list]").match(
+        {"output": lines[5], "session_info": session_info}
+    ):
         Logger.error(f"Both hints should stand on their own lines, got {lines[4]!r} and {lines[5]!r}")
         return False
     return True

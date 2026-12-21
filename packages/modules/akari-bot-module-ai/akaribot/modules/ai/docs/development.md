@@ -18,17 +18,11 @@ akaribot module add akari-bot-module-ai
 
 ## 配置项
 
-<ModuleConfig table="module_ai" secret />
-
-配置表 `module_ai` 字段说明如下：
-
 <ModuleConfigFields table="module_ai" />
-
-密钥表 `module_ai_secret` 字段说明如下。 <DocHint label="默认模型约束" kind="rule" text="`ai_default_llm` 的取值必须出现在模型清单中。" />
 
 <ModuleConfigFields table="module_ai_secret" />
 
-模型配置与提示词文件保存在实例数据目录 `data/module/ai/` 中。各文件用途如下： <DocHint label="工具注册" kind="detail" text="仅在填写 `e2b_api_key` 后，模块才会注册代码执行工具。" />
+模型配置与提示词文件保存在实例数据目录 `data/module/ai/` 中。各文件用途如下： <DocHint label="默认模型约束" kind="rule" text="`ai_default_llm` 的取值必须出现在模型清单中。" /> <DocHint label="工具注册" kind="detail" text="仅在填写 `e2b_api_key` 后，模块才会注册代码执行工具。" />
 
 | 文件 | 内容 |
 | --- | --- |

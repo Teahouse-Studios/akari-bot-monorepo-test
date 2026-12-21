@@ -3,12 +3,22 @@
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from akaribot.cli import i18n
 from akaribot.cli.docs_engine.config import DocsConfig, load_config, site_asset_path
 from akaribot.cli.docs_engine.model import DocsError
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
+
+
+async def _has_i18n(text: str, key: str, locale_code: str = "zh_cn") -> bool:
+    session = SimpleNamespace(
+        locale=i18n.Locale(locale_code, fallback_lng=["zh_cn"]),
+        support_embed=True,
+        support_card=False,
+    )
+    return await HasI18N(key).match({"output": text, "session_info": session})
 
 
 class _Instance:
@@ -125,10 +135,10 @@ async def _test_site_asset_path_resolves_and_rejects_unsafe_files():
         and missing == "cli.docs.error.site_asset_missing"
         and unsafe == "cli.docs.error.unsafe_path"
         and config.icons["home"] == "home"
-        and config.labels["overview"] == "概览"
+        and await _has_i18n(config.labels["overview"], "cli.docs.label.overview")
         and config.site.logo == ""
         and config.site.favicon == ""
-        and config.site.title == "小可（AkariBot） · 文档"
+        and await _has_i18n(config.site.title, "cli.docs.site.title")
     )
 
 
@@ -142,9 +152,9 @@ async def _test_labels_and_group_titles_override():
         config = load_config(_Instance(root))
     return (
         config.labels["home"] == "主页"
-        and config.labels["overview"] == "概览"
+        and await _has_i18n(config.labels["overview"], "cli.docs.label.overview")
         and config.group_titles["module"] == "功能模块"
-        and config.group_titles["core"] == "核心"
+        and await _has_i18n(config.group_titles["core"], "cli.docs.group_title.core")
     )
 
 
@@ -213,7 +223,7 @@ async def _test_site_title_defaults_and_override():
         default = DocsConfig(root=root)
         (root / "docs.toml").write_text('[site]\ntitle = "实例文档"\n', encoding="utf-8")
         overridden = load_config(_Instance(root))
-    return default.site.title == "小可（AkariBot） · 文档" and overridden.site.title == "实例文档"
+    return await _has_i18n(default.site.title, "cli.docs.site.title") and overridden.site.title == "实例文档"
 
 
 async def _test_site_defaults_cover_lang_base_and_out_dir():
@@ -267,9 +277,11 @@ async def _test_locales_declare_languages_and_inherit_defaults():
         and config.locales[1].label == "English"
         and config.locales[1].title == "Docs"
         and config.locales[1].labels["home"] == "Home"
-        and config.locales[1].labels["usage"] == "使用方法"
+        and await _has_i18n(config.locales[1].labels["usage"], "cli.docs.label.usage", "en_us")
         and config.locales[1].group_titles["module"] == "Modules"
-        and config.locales[1].group_titles["core"] == "核心"
+        and await _has_i18n(config.locales[1].group_titles["core"], "cli.docs.group_title.core", "en_us")
+        and await _has_i18n(english.site.title, "cli.docs.site.title", "en_us")
+        and await _has_i18n(english.footer.title, "cli.docs.footer.title", "en_us")
     )
 
 
@@ -306,19 +318,21 @@ async def _test_locales_reject_undefined_and_invalid_tags():
 async def _test_footer_defaults():
     with TemporaryDirectory(prefix="akari-docs-config-") as raw:
         footer = DocsConfig(root=Path(raw)).footer
+    paragraphs = footer.text or ()
+    links = footer.links or ()
     return (
         footer.enabled
-        and footer.title == "关于小可"
-        and footer.text
+        and await _has_i18n(footer.title, "cli.docs.footer.title")
+        and len(paragraphs) == 2
+        and await _has_i18n(paragraphs[0], "cli.docs.footer.text_1")
+        and await _has_i18n(paragraphs[1], "cli.docs.footer.text_2")
+        and tuple((link.link, link.icon) for link in links)
         == (
-            "小可是由 Teahouse Studios 出品的多功能、跨平台、可自由扩展的聊天机器人助手，基于 AGPL-3.0 协议开源。",
-            "请支持开发团队的工作，以便持续开发与维护。",
+            ("https://afdian.com/a/teahouse", "afdian"),
+            ("https://github.com/Teahouse-Studios/akari-bot", "github"),
         )
-        and tuple((link.text, link.link, link.icon) for link in footer.links or ())
-        == (
-            ("爱发电", "https://afdian.com/a/teahouse", "afdian"),
-            ("GitHub", "https://github.com/Teahouse-Studios/akari-bot", "github"),
-        )
+        and await _has_i18n(links[0].text, "cli.docs.footer.link_afdian")
+        and await _has_i18n(links[1].text, "cli.docs.footer.link_github")
     )
 
 
@@ -348,7 +362,7 @@ async def _test_footer_sections_override_and_can_be_emptied():
         == (("https://example.test/sponsor", "https://example.test/sponsor", "sponsor.svg"),)
         and emptied.footer.text == ()
         and emptied.footer.links == ()
-        and emptied.footer.title == "关于小可"
+        and await _has_i18n(emptied.footer.title, "cli.docs.footer.title")
     )
 
 
@@ -391,6 +405,41 @@ async def _test_pyodide_url_config_and_env_override():
     return from_file == "https://mirror.example.test/pyodide/" and from_env == "https://env.example.test/pyodide/"
 
 
+async def _test_gen_config_labels_load_from_i18n_and_allow_override():
+    with TemporaryDirectory(prefix="akari-docs-config-") as raw:
+        root = Path(raw)
+        (root / "docs.toml").write_text(
+            "[site]\n"
+            'locales = ["zh-CN", "en-US", "ja-JP"]\n'
+            "\n[locales.en-US]\n"
+            'label = "English"\n'
+            "\n[locales.en-US.labels]\n"
+            'gen_config_location = "Custom location."\n'
+            "\n[locales.ja-JP]\n"
+            'label = "日本語"\n',
+            encoding="utf-8",
+        )
+        config = load_config(_Instance(root))
+    zh, en, ja = config.locales
+    return (
+        await _has_i18n(zh.title, "cli.docs.site.title")
+        and await _has_i18n(en.title, "cli.docs.site.title", "en_us")
+        and await _has_i18n(ja.title, "cli.docs.site.title")
+        and await _has_i18n(zh.labels["gen_config_location"], "cli.docs.gen_config.location")
+        and await _has_i18n(zh.labels["gen_config_public"], "cli.docs.gen_config.public")
+        and await _has_i18n(zh.labels["home"], "cli.docs.label.home")
+        and await _has_i18n(zh.group_titles["core"], "cli.docs.group_title.core")
+        and en.labels["gen_config_location"] == "Custom location."
+        and await _has_i18n(en.labels["gen_config_public"], "cli.docs.gen_config.public", "en_us")
+        and await _has_i18n(en.labels["home"], "cli.docs.label.home", "en_us")
+        and await _has_i18n(en.group_titles["core"], "cli.docs.group_title.core", "en_us")
+        and await _has_i18n(ja.labels["gen_config_location"], "cli.docs.gen_config.location")
+        and await _has_i18n(ja.labels["home"], "cli.docs.label.home")
+        and await _has_i18n(ja.group_titles["core"], "cli.docs.group_title.core")
+        and await _has_i18n(config.labels["gen_config_location"], "cli.docs.gen_config.location")
+    )
+
+
 def _use_cli_locale() -> None:
     i18n.build_locale_snapshot(list(i18n.SUPPORTED_LOCALES), [i18n.locales_dir()], "akaribot-cli")
     i18n.connect_locale_snapshot("akaribot-cli")
@@ -422,4 +471,8 @@ async def test_docs_config(tester: Tester):
     )
     await tester.test(_test_footer_rejects_bad_values, "页脚取值类型错误时抛出异常并指出位置")
     await tester.test(_test_pyodide_url_config_and_env_override, "Pyodide 镜像地址支持配置与环境变量覆盖")
+    await tester.test(
+        _test_gen_config_labels_load_from_i18n_and_allow_override,
+        "配置表角标文案按语言从 CLI i18n 加载并允许覆盖",
+    )
     return tester

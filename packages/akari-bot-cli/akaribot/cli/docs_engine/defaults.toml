@@ -1,8 +1,9 @@
-# 站点标题、输出位置、构建开关、界面文案与侧边栏导航的内置默认值。
-# 实例的 docs.toml 可以逐键覆盖此处的取值，未覆盖的键使用该文件中的默认值。
+# 站点展示、输出位置、构建开关与侧边栏导航的内置默认值。
+# 站点标题、界面文案、分组标题与页脚文字的默认值由 CLI 语言包（locales/）提供，
+# 实例的 docs.toml 可逐键覆盖此处的取值与默认文案。
 
 [site]
-title = "小可（AkariBot） · 文档"
+# 默认标题由 locales/ 中的 cli.docs.site.title 提供。
 lang = "zh-CN"
 base = "/"
 out_dir = "cache/docs/site"
@@ -13,105 +14,12 @@ webp = true
 webp_keep_original = true
 
 [labels]
-home = "首页"
-overview = "概览"
-usage = "使用方法"
-development = "安装与开发"
-index_intro = "本页汇总当前实例中已安装包的文档。"
-footer = "由 AkariBot 文档引擎生成"
-generated_header = "// 由 akaribot docs 生成，请勿手动修改。"
-# gen_ 开头的键供生成组件读取，在构建阶段写入 themeConfig.akari.generated.labels。
-gen_field = "字段"
-gen_type = "类型"
-gen_default = "默认值"
-gen_comment = "说明"
-gen_required = "必填"
-gen_secret = "（敏感）"
-gen_placeholder = "—"
-gen_true = "True"
-gen_false = "False"
-gen_missing_config = "未找到配置表 {table} 的生成数据。"
-gen_empty_config = "该配置表暂无字段。"
-gen_capability = "能力"
-gen_status = "状态"
-gen_package = "包"
-gen_supported = "支持"
-gen_missing_features = "未找到适配器能力数据。"
-gen_option = "选项"
-gen_value = "取值"
-gen_flag = "开关"
-gen_arguments = "参数："
-gen_argument_required = "必填"
-gen_argument_optional = "可选"
-gen_argument_separator = "、"
-gen_missing_command = "未找到命令 {command} 的生成数据。"
-gen_missing_catalog = "未找到对应的包清单数据。"
-gen_missing_cli_list = "未找到对应的命令清单数据。"
-gen_missing_fact = "未找到 {source} 的生成数据。"
-gen_aria_config_fields = "配置字段"
-gen_aria_capabilities = "适配器能力"
-gen_aria_command_options = "命令选项"
-gen_aria_package_catalog = "包清单"
-gen_aria_cli_commands = "命令清单"
-gen_aria_fact_list = "自动生成清单"
-gen_col_command = "命令"
-gen_col_group = "分类"
-gen_col_summary = "用途"
-gen_col_name = "名称"
-gen_col_module = "模块"
-gen_and_separator = " 与 "
-gen_config_none = "此模块无配置项。"
-gen_config_public = "配置表为 `{table}`。只读默认值位于 `{global_file}`，用户覆盖项保存在 `{file}` 中。"
-gen_config_public_no_global = "配置表为 `{table}`，配置文件位于 `{file}`。"
-gen_config_public_secret = "配置表为 `{table}`，密钥表为 `{secret}`。只读默认值位于 `{global_file}`，用户覆盖项与密钥保存在 `{file}` 中。"
-gen_config_secret_only = "密钥表为 `{secret}`。只读默认值位于 `{global_file}`，密钥保存在 `{file}` 中。"
-gen_config_secret_no_global = "密钥表为 `{secret}`，配置文件位于 `{file}`。"
-gen_config_instance = "需要运行多个实例时，可执行 `akaribot adapter instance add {instance} <实例 ID>` 新增实例。对应配置文件为 `config/{base}-<实例 ID>.toml`，配置表与密钥表分别为 `{base}-<实例 ID>` 与 `{base}-<实例 ID>_secret`。"
-gen_data_none = "模块不保存数据。"
-gen_data_count = "模块共有 {count} 张数据表，表结构位于 `{model}`。"
-gen_data_list = "模块的数据表为 `{declaration}`，表结构位于 `{model}`。"
-gen_alias_label = "别名："
-gen_feature_image = "图片"
-gen_feature_audio = "音频"
-gen_feature_video = "视频"
-gen_feature_mention = "提及"
-gen_feature_markdown = "Markdown"
-gen_feature_markdown_extension = "Markdown 扩展"
-gen_feature_markdown_toggle = "Markdown 切换"
-gen_feature_button = "按钮交互"
-gen_feature_action_text = "操作文本"
-gen_feature_embed = "嵌入卡片"
-gen_feature_card = "卡片消息"
-gen_feature_handle_message_nodes = "消息节点"
-gen_feature_reaction = "表情回应"
-gen_feature_quote = "引用回复"
-gen_feature_typing = "输入状态"
-gen_feature_wait = "会话等待"
-gen_feature_delete = "消息撤回"
-gen_feature_manage = "群组管理"
-gen_feature_permission_group = "权限组"
-gen_feature_private_msg = "私聊"
-gen_feature_rss = "RSS 推送"
-gen_feature_use_url_md_format = "Markdown 链接格式"
-gen_feature_use_url_manager = "链接管理"
-gen_feature_use_running_mention = "处理中提及"
-gen_feature_require_check_dirty_words = "内容审核"
-gen_feature_require_enable_modules = "按会话启用模块"
-gen_feature_read_all_messages = "读取全部消息"
+# 默认界面文案与生成组件文案由 CLI 语言包（locales/）中的 cli.docs.label.* 与 cli.docs.gen_config.* 提供，
+# 实例可在 docs.toml 中按需覆盖。
 
 [group_titles]
-core = "核心"
-builtin = "内置模块"
-cli = "命令行"
-module = "模块"
-modules = "模块"
-adapter = "适配器"
-adapters = "适配器"
-testing = "测试"
-assets = "资源"
-asset = "资源"
-library = "库"
-docs = "文档"
+# 默认侧边栏分组标题由 CLI 语言包（locales/）中的 cli.docs.group_title.* 提供，
+# 实例可在 docs.toml 中按需覆盖。
 
 [icons]
 home = "home"
@@ -151,22 +59,15 @@ favicon = "favicon.ico"
 [locales.zh-CN]
 label = "简体中文"
 
-# 页脚关于区块的配图默认使用品牌立绘，按钮图标可使用内置名称 afdian、github。
+# 页脚关于区块的配图默认使用品牌立绘，标题、段落与按钮文字由 CLI 语言包（locales/）中的 cli.docs.footer.* 提供。
 # 实例 docs.toml 中配置 [footer] 可覆盖文字，配置 [[footer.links]] 可覆盖按钮。
 # text 与 links 设为空数组表示不显示该部分。
 [footer]
-title = "关于小可"
-text = [
-  "小可是由 Teahouse Studios 出品的多功能、跨平台、可自由扩展的聊天机器人助手，基于 AGPL-3.0 协议开源。",
-  "请支持开发团队的工作，以便持续开发与维护。",
-]
 
 [[footer.links]]
-text = "爱发电"
 link = "https://afdian.com/a/teahouse"
 icon = "afdian"
 
 [[footer.links]]
-text = "GitHub"
 link = "https://github.com/Teahouse-Studios/akari-bot"
 icon = "github"

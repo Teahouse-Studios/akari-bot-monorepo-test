@@ -160,9 +160,7 @@ order: 42
 
 ## 模块配置
 
-<ModuleConfig table="config" />
-
-花瓣相关配置项按用途分为 3 组：
+花瓣相关配置项按用途分为 3 组： <DocHint label="文件位置" kind="detail" text="默认值保存在 `config/global/config.global.toml`。\n修改配置请编辑 `config/config.toml`。" />
 
 - **获取开关**：`enable_get_petal` 控制是否允许获取花瓣。
 - **单次限额**：`petal_gained_limit` 与 `petal_lost_limit` 限制单次增减上限。

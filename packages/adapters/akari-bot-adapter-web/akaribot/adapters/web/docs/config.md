@@ -2,13 +2,11 @@
 
 本文整理了 Web 控制台的配置字段与默认值。
 
-<ModuleConfig table="bot_web" secret />
+## 公开配置
 
-## 配置表 `bot_web`
+<ModuleConfigFields table="bot_web" instance="web" />
 
-<ModuleConfigFields table="bot_web" />
-
-## 密钥表 `bot_web_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_web_secret" />
 

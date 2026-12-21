@@ -220,7 +220,7 @@ S3 密钥仅从环境变量 `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 与可
 
 | 分类 | 组件 | 用途 |
 | --- | --- | --- |
-| 元数据与目录 | `ModuleMeta`、`ModuleAlias`、`ModuleConfig`、`ModuleData`、`ModuleConfigFields`、`AdapterCapabilities`、`PackageDependencies`、`ApiCatalog`、`SupportedLanguages` | 展示模块与适配器元数据、配置表、依赖与接口目录。 <DocHint label="自动补齐与依赖过滤" kind="detail" text="`ModuleData` 与 `ModuleAlias` 省略 `tables` 或 `names` 时在构建阶段自动补齐。\n`PackageDependencies` 按包元数据 `Requires-Dist` 过滤可选依赖组（`extra`）后渲染。" /> |
+| 元数据与目录 | `ModuleMeta`、`ModuleAlias`、`ModuleData`、`ModuleConfigFields`、`AdapterCapabilities`、`PackageDependencies`、`ApiCatalog`、`SupportedLanguages` | 展示模块与适配器元数据、配置表、依赖与接口目录。 <DocHint label="自动补齐与依赖过滤" kind="detail" text="`ModuleData` 与 `ModuleAlias` 省略 `tables` 或 `names` 时在构建阶段自动补齐。\n`PackageDependencies` 按包元数据 `Requires-Dist` 过滤可选依赖组（`extra`）后渲染。" /> |
 | 命令与交互示例 | `CliCommandOptions`、`CommandUsage`、`ChatExample` | 展示 CLI 选项、机器人命令用法与对话示例。 |
 | 提示与视觉预览 | `DocHint`、`NoticeBox`、`PixelPreview` | 展示行内角标、提示框与像素动画预览。 <DocHint label="主题实现" kind="detail" text="外部模板的 `PixelPreview` 基于 `@m3e/web` 实现，内置 `bundled` 主题提供原始样式回退。" /> |
 | 引擎内置生成 | `DocMetric`、`PackageCatalog`、`CliCommandList`、`FactList` | 由文档引擎为 2 套主题统一注册，自动渲染动态计数、包目录、CLI 命令清单与源码静态枚举。 |

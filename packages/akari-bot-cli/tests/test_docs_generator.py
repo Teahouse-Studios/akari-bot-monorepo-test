@@ -24,9 +24,24 @@ from akaribot.cli.docs_engine.generator import (
     _link_api_references,
     generate,
 )
+from akaribot.cli import i18n
 from akaribot.cli.docs_engine.model import DocCatalog, DocPackage, DocPage, DocsError
 from akaribot.cli.docs_engine.theme import ThemeSpec
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
+
+
+async def _has_i18n(text: str, key: str, locale_code: str = "zh_cn") -> bool:
+    session = SimpleNamespace(
+        locale=i18n.Locale(locale_code, fallback_lng=["zh_cn"]),
+        support_embed=True,
+        support_card=False,
+    )
+    return await HasI18N(key).match({"output": text, "session_info": session})
+
+
+def _use_cli_locale() -> None:
+    i18n.build_locale_snapshot(list(i18n.SUPPORTED_LOCALES), [i18n.locales_dir()], "akaribot-cli")
+    i18n.connect_locale_snapshot("akaribot-cli")
 
 
 def _write(directory: Path, files: dict[str, bytes | str]) -> None:
@@ -146,14 +161,14 @@ async def _test_generate_site_layout():
             "custom_css": True,
             "components": True,
         }
-        and config.startswith("// 由 akaribot docs 生成，请勿手动修改。")
+        and await _has_i18n(config.splitlines()[0], "cli.docs.label.generated_header")
         and '"cleanUrls": true' in config
         and '"provider": "local"' in config
         and '"base": "/"' in config
         and '"/demo/guide/setup"' in config
         and '"/demo/development"' in config
         and '"text": "Demo"' in config
-        and "# 小可（AkariBot） · 文档" in index
+        and await _has_i18n(index, "cli.docs.site.title")
         and "[Demo](/demo/)" in index
         and "示例包" in group
         and "DefaultTheme" in theme
@@ -433,22 +448,33 @@ async def _test_module_categories_and_parallel_tabs():
         start = config.index('"themeConfig": {')
         theme_config, _ = json.JSONDecoder().raw_decode(config[config.index("{", start) :])
 
-    modules = next(item for item in theme_config["akari"]["sidebar"]["items"] if item["text"] == "模块")
-    gaming, tools = modules["items"]
-    core_group = next(item for item in theme_config["akari"]["sidebar"]["items"] if item["text"] == "核心")
-    alpha_item = gaming["items"][0]
-    native = theme_config["sidebar"]["/alpha/"][0]["items"]
+    with _use_cli_locale():
+        sidebar_items = theme_config["akari"]["sidebar"]["items"]
+        modules = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.module")][0]
+        gaming, tools = modules["items"]
+        core_group = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.core")][0]
+        alpha_item = gaming["items"][0]
+        native = theme_config["sidebar"]["/alpha/"][0]["items"]
+        tabs = alpha_item["tabs"]
+        tabs_ok = (
+            len(tabs) == 3
+            and await _has_i18n(tabs[0]["text"], "cli.docs.label.usage")
+            and tabs[0]["link"] == "/alpha/"
+            and tabs[1] == {"text": "表达式详解", "link": "/alpha/expressions"}
+            and await _has_i18n(tabs[2]["text"], "cli.docs.label.development")
+            and tabs[2]["link"] == "/alpha/development"
+        )
+        native_ok = (
+            len(native) == 2
+            and await _has_i18n(native[0]["text"], "cli.docs.label.usage")
+            and native[1]["text"] == "表达式详解"
+        )
     return (
         [category["text"] for category in modules["items"]] == ["音游查询", "实用工具"]
         and [package["text"] for package in gaming["items"]] == ["alpha", "beta"]
         and alpha_item["link"] == "/alpha/"
-        and alpha_item["tabs"]
-        == [
-            {"text": "使用方法", "link": "/alpha/"},
-            {"text": "表达式详解", "link": "/alpha/expressions"},
-            {"text": "安装与开发", "link": "/alpha/development"},
-        ]
-        and [item["text"] for item in native] == ["使用方法", "表达式详解"]
+        and tabs_ok
+        and native_ok
         and all(item["link"] != "/alpha/development" for item in native)
         and gaming["icon"] == "music_note"
         and tools["icon"] == "casino"
@@ -530,14 +556,20 @@ async def _test_site_branding_home_and_group_icons():
         sidebar = theme_config["akari"]["sidebar"]["items"]
         logo = (source / "public" / "brand-logo.svg").read_text(encoding="utf-8")
         favicon = (source / "public" / "site-favicon.ico").read_bytes()
+    with _use_cli_locale():
+        home_ok = await _has_i18n(sidebar[0]["text"], "cli.docs.label.home")
+        module_items = [item for item in sidebar if await _has_i18n(item["text"], "cli.docs.group_title.module")]
     return (
         logo == "<svg>logo</svg>\n"
         and favicon == b"icon"
         and theme_config["akari"]["appBar"]["logo"] == "/brand-logo.svg"
         and theme_config["akari"]["settings"]["defaults"]["color"] == "#d69cdd"
         and '"href": "/docs/site-favicon.ico"' in generated
-        and sidebar[0] == {"text": "首页", "link": "/", "icon": "dashboard"}
-        and next(item for item in sidebar if item["text"] == "模块")["icon"] == "widgets"
+        and home_ok
+        and sidebar[0]["link"] == "/"
+        and sidebar[0]["icon"] == "dashboard"
+        and bool(module_items)
+        and module_items[0]["icon"] == "widgets"
     )
 
 
@@ -829,8 +861,8 @@ async def _test_footer_about_defaults():
         footer, _ = _footer_theme(root, {"character": str(character), "brand": "true"})
     about = footer.get("about") or {}
     return (
-        footer["message"] == "由 AkariBot 文档引擎生成"
-        and about.get("title") == "关于小可"
+        await _has_i18n(footer["message"], "cli.docs.label.footer")
+        and await _has_i18n(about.get("title", ""), "cli.docs.footer.title")
         and len(about.get("text") or ()) == 2
         and about.get("image") == "/brand-character.png"
         and [action["icon"] for action in about.get("actions") or ()] == ["afdian", "github"]
@@ -872,7 +904,7 @@ async def _test_footer_disabled_hides_about():
     with TemporaryDirectory(prefix="akari-docs-gen-") as raw:
         root = Path(raw)
         footer, _ = _footer_theme(root, footer=DocsFooterConfig(enabled=False))
-    return "about" not in footer and footer["message"] == "由 AkariBot 文档引擎生成"
+    return "about" not in footer and await _has_i18n(footer["message"], "cli.docs.label.footer")
 
 
 def _footer_site(root: Path, *, hook: bool) -> Path:
@@ -1222,7 +1254,7 @@ async def _test_generated_labels_reach_theme_config():
     labels = generated["labels"]
     return (
         labels["gen_field"] == "字段名"
-        and labels["gen_missing_config"] == "未找到配置表 {table} 的生成数据。"
+        and await _has_i18n(labels["gen_missing_config"], "cli.docs.label.gen_missing_config")
         and "home" not in labels
         and "module add" in generated["cli"]
     )
@@ -1252,7 +1284,7 @@ async def _test_generated_labels_follow_locale():
     return (
         default_labels["gen_field"] == "字段"
         and english["gen_field"] == "Field"
-        and english["gen_missing_config"] == default_labels["gen_missing_config"]
+        and await _has_i18n(english["gen_missing_config"], "cli.docs.label.gen_missing_config", "en_us")
     )
 
 
@@ -1654,7 +1686,12 @@ async def _test_tab_group_sidebar_and_bundled_page_tabs():
         akari_src = root / "cache" / "docs" / "akari"
         generate(DocCatalog(packages=(core,)), akari_src, _docs(root), theme=external)
         akari_cfg = _theme_config(akari_src)
-        core_group = next(item for item in akari_cfg["akari"]["sidebar"]["items"] if item["text"] == "核心")
+        with _use_cli_locale():
+            core_group = [
+                item
+                for item in akari_cfg["akari"]["sidebar"]["items"]
+                if await _has_i18n(item["text"], "cli.docs.group_title.core")
+            ][0]
         akari_core_items = core_group["items"]
         catalog_pages = akari_cfg["akari"]["generated"]["catalog"]["packages"]["core"]["pages"]
         doc_tabs_not_injected = not (akari_src / ".vitepress" / "theme" / "generated" / "DocTabs.vue").exists()
@@ -1710,6 +1747,7 @@ async def _test_tab_group_sidebar_and_bundled_page_tabs():
 @func_case
 async def test_docs_generator(tester: Tester):
     """cli.docs_engine.generator 站点生成与路径约束测试"""
+    _use_cli_locale()
     await tester.test(_test_generate_site_layout, "生成索引、分组、侧边栏与页面副本")
     await tester.test(_test_base_env_override, "环境变量覆盖 base")
     await tester.test(_test_generate_rejects_source_outside_cache, "拒绝 cache/docs 之外的源目录")

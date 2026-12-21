@@ -20,7 +20,7 @@ akaribot module add akari-bot-module-mcv
 
 ## 配置项
 
-<ModuleConfig />
+模块没有配置项。
 
 是否查询 Google Play 取决于 core 探测到的出口 IP 所在国家，无需在模块中配置。若探测到的国家为 `China`，模块会跳过 Google Play 查询。若尚未探测到国家，模块仍会尝试请求 Google Play。
 

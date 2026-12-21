@@ -148,7 +148,7 @@
 - 描述范围时用“当前仓库中的模块”“每个内置模块”“相关页面”，避免写“有多少个模块”“有多少个页面”这类汇总数字。
 - 行为限制是另一回事。例如“最多处理 5 个页面”是代码里的上限，可以保留，但要写清它是行为限制而非仓库统计。
 - 示例输出里的版本号和数量仅为示例值，避免当成规格。能改用占位符的就用占位符。
-- 能被源码唯一确定或按固定句式参数化的列举内容交给构建阶段组件，跨页面重复出现的固定说明块提取至 `packages/akari-bot-cli/akaribot/cli/docs_engine/snippets/` 并通过 `<!-- @include: @/_snippets/<文件名>.md -->` 复用，避免在正文手写重复副本。常用组件包括 `<CommandInline>`、`<ModuleConfig>`、`<ModuleConfigFields>`、`<CliCommandOptions>`、`<AdapterCapabilities>`、`<PackageDependencies>`、`<DocMetric>`、`<PackageCatalog>`、`<CliCommandList>`、`<FactList>`，以及支持省略参数由构建阶段自动补齐的 `<ModuleData />` 与 `<ModuleAlias />`（详情参见 `docs/agents/generated-content.md`）。Vue 与构建阶段文档组件（含 `<CommandInline>`）仅用于 VitePress 构建的包文档（`packages/**/docs/**/*.md`），仓库根目录文档与内部 `README.md` 禁止插入 Vue 组件标签，应改为概括描述、普通行内代码（如 `` `~...` ``）并指向包文档或命令。
+- 能被源码唯一确定或按固定句式参数化的列举内容交给构建阶段组件，跨页面重复出现的固定说明块提取至 `packages/akari-bot-cli/akaribot/cli/docs_engine/snippets/` 并通过 `<!-- @include: @/_snippets/<文件名>.md -->` 复用，避免在正文手写重复副本。常用组件包括 `<CommandInline>`、`<ModuleConfigFields>`、`<CliCommandOptions>`、`<AdapterCapabilities>`、`<PackageDependencies>`、`<DocMetric>`、`<PackageCatalog>`、`<CliCommandList>`、`<FactList>`，以及支持省略参数由构建阶段自动补齐的 `<ModuleData />` 与 `<ModuleAlias />`（详情参见 `docs/agents/generated-content.md`）。Vue 与构建阶段文档组件（含 `<CommandInline>`）仅用于 VitePress 构建的包文档（`packages/**/docs/**/*.md`），仓库根目录文档与内部 `README.md` 禁止插入 Vue 组件标签，应改为概括描述、普通行内代码（如 `` `~...` ``）并指向包文档或命令。
 - 组件避免固定写入显示文字。文案写在 `packages/akari-bot-cli/akaribot/cli/docs_engine/defaults.toml` 的 `[labels]`，键以 `gen_` 开头，实例可用 `docs.toml` 的 `[labels]` 覆盖。
 - 组件读不到数据时显示提示。先查看构建告警定位原因，避免改写正文绕开组件。
 - 配置模板、接口文档里无法组件化的接口约定值，按源码原样保留，避免为了去掉数字改动语义。
@@ -163,7 +163,7 @@
 - 写配置说明时先交代默认值来自哪个文件，再写用户层如何覆盖，避免将手写默认值写成唯一来源。
 - 路径、文件名、表名以当前代码和配置为准，避免将旧目录、旧文件名写进操作步骤。对外发布包的文档与 `CHANGELOG.md` 禁止引用内部临时生成路径（如 `generated_docs/...`）或未决猜测性表述（如“待上游 issue 结论”），仅陈述已核实事实。
 - `pyproject.toml` 的依赖注释与 `description`、`manifest.toml` 的配置表与定位注释同样仅描述当前状态，避免写入历史拆包由来、旧任务编号、时间性表述或防御性否定句（如 `# 本包不是模块或适配器` 改为直陈当前定位 `# 该包为资源包，无 registry 条目`）。`manifest.toml` 注释仅说明当前文件实际声明的键，清理复制模板残留的未声明字段说明（如未声明的 `credential_fields`）；`config_table` 的说明统一称“配置表”（如 `# 模块配置表名。`），与“数据表”严格区分。
-- 同时包含公开表与密钥表的模块或适配器使用 `<ModuleConfig table="<表名>" secret />`（适配器首页补充 `instance="<平台名>"`），仅包含密钥表的模块使用 `<ModuleConfig table="<名>_secret" />`。仅填写实际存在的表名，避免页面渲染出不存在的配置表。独立配置表下的 `config.comments.<表名>.*` 注释无需重复“使用 `<平台>` 协议时，”“`<模块名>` 模块……”等冗余表前缀。
+- 包含配置表的模块或适配器使用 `<ModuleConfigFields table="<表名>" />` 展示表名、密钥标识与文件位置角标（适配器首页或配置页首张表补充 `instance="<平台名>"`），无配置表的模块直接写“模块没有配置项。”。仅填写实际存在的表名，避免页面渲染出不存在的配置表。独立配置表下的 `config.comments.<表名>.*` 注释无需重复“使用 `<平台>` 协议时，”“`<模块名>` 模块……”等冗余表前缀。
 
 ## API 链接
 
@@ -543,7 +543,7 @@
 - 中文紧邻首字为中文的 Markdown 链接文本时紧贴连接（如 `参见[项目文档](…)`），紧邻首字为英文字母或数字的链接文本时留一个半角空格（如 `参见 [tos](tos.md)`）；链接文本末字为英文字母或数字且右括号后紧接非标点中文时，在 `)` 后留 1 个半角空格（如 `通过[消息 API](message-api.md) 了解`）。
 - 禁止全角括号双层嵌套，例如 `（……（revision）……）`，内层说明应拆为独立句子；在括号补充说明中首次出现需要展开的英文缩写（例如 `Jira 查询语言（JQL）`）时，同样应改写为独立句子或列表，避免产生双层括号。`locales/zh_cn.json` 中会被拼接进外层括号模板（例如 `message.brackets` 或带括号的标签模板）的子键自身也不得再带外层全角括号（例如将 `（推断）` 改为 `，推断`），避免运行期拼接出双层括号。正文段落避免在源码中按固定列宽手动硬折行。
 - 句内平铺举例统一用“，例如 a、b。”（禁用句中插入“示例：a、b。”），括号内举例写“（例如……）”（禁用“（例：……）”）。句末补充说明的括号位于句号之前（写“……（补充说明）。”，禁用“……。（补充说明）”）。数字或规则编号范围统一用短破折号 `–` 或“至”（如 `1–4`、`1 至 4`），禁用波浪号 `~`。代码块或截图前的背景陈述句与完整动作陈述句末用句号“。”收尾，避免直接挂冒号“：”。以裸 URL 结尾的纯文本配置注释、行注释或界面文案（如 `locales/zh_cn.json` 中的 `取值参见 https://...#Emoji`）句末不加中文句号“。”，避免终端或聊天客户端将句号粘入链接。
-- 相邻 2 个语义不同的无序列表、表格或 Vue 数据组件（如 `<ModuleConfig>` 与 `<ModuleConfigFields>` 之间、多个 `<ModuleConfigFields>` 之间，以及 `<AdapterCapabilities>` 与其后的补充说明列表之间）之间插入过渡引导语（如“参数与限制说明：”“配置字段说明：”“说明：”），防止渲染时合并或粘连；正文中段落或列表后紧接 `<ChatExample>` 时，在组件前补充“示例：”引导语。命令行选项或子命令列表每项仅描述一个选项或子命令，避免并列塞入多个“选项：说明”。
+- 相邻 2 个语义不同的无序列表、表格或 Vue 数据组件（如多个 `<ModuleConfigFields>` 之间，以及 `<AdapterCapabilities>` 与其后的补充说明列表之间）之间插入过渡引导语（如“参数与限制说明：”“配置字段说明：”“说明：”），防止渲染时合并或粘连；正文中段落或列表后紧接 `<ChatExample>` 时，在组件前补充“示例：”引导语。命令行选项或子命令列表每项仅描述一个选项或子命令，避免并列塞入多个“选项：说明”。
 
 ## 截图
 

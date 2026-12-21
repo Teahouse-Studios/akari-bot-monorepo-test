@@ -22,15 +22,7 @@ akaribot module add akari-bot-module-maimai
 
 ## 配置项
 
-以下列出此包使用的配置表及其默认层与用户层路径：
-
-<ModuleConfig table="module_maimai" secret />
-
-公开配置表 `module_maimai` 包含以下字段：
-
 <ModuleConfigFields table="module_maimai" />
-
-密钥配置表 `module_maimai_secret` 包含以下字段：
 
 <ModuleConfigFields table="module_maimai_secret" />
 

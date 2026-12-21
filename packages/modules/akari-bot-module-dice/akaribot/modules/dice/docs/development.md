@@ -18,10 +18,6 @@ akaribot module add akari-bot-module-dice
 
 ## 配置项
 
-<ModuleConfig table="module_dice" />
-
-此模块的配置字段如下：
-
 <ModuleConfigFields table="module_dice" />
 
 <DocHint label="取值约束" kind="limit" text="除 `dice_output_digit` 外，其余配置字段均必须大于 0，否则执行命令时返回配置错误提示。" /> <DocHint label="科学计数法" kind="detail" text="`dice_output_digit` 大于 0 时，超过该位数的数值使用科学计数法输出。\n设为 0 或负数时按完整整数输出。" />

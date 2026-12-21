@@ -18,7 +18,7 @@ akaribot module add akari-bot-module-captcha
 
 ## 配置项
 
-<ModuleConfig />
+模块没有配置项。
 
 表情题目由 core 全局配置与当前会话数据共同控制。 <DocHint label="表情开关" kind="rule" text="需要同时启用 core 全局与当前会话的 `use_emote` 才生效。会话未设置时默认启用。" />
 

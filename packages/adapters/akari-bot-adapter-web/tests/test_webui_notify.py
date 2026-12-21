@@ -12,7 +12,7 @@ import pyotp
 from fastapi.responses import Response
 
 import akaribot.adapters.web.api.notifications as web_notify
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 
 # 包级 __init__ 的星号导入会使用同名函数覆盖 auth 子模块属性，需要从模块表重新获取。
 web_auth = importlib.import_module("akaribot.adapters.web.api.auth")
@@ -48,9 +48,9 @@ async def _test_smtp_notification_content():
     subject, body = send_email.call_args.args
     return (
         subject.startswith("[AkariBot] ")
-        and "密码已修改" in subject
+        and await HasI18N("web.security.email.event.password_changed").match({"output": subject})
         and "203.0.113.5" in body
-        and "WebUI 密码已修改" in body
+        and await HasI18N("web.security.email.event.password_changed").match({"output": body})
         and "Mozilla/5.0 Test" in body
     )
 
@@ -64,7 +64,11 @@ async def _test_password_removed_notification_content():
         await web_notify.notify_security_event("password_removed", ip="unknown", user_agent="unknown")
 
     subject, body = send_email.call_args.args
-    return "密码已移除" in subject and "密码已移除" in body and "{I18N:" not in subject + body
+    return (
+        await HasI18N("web.security.email.event.password_removed").match({"output": subject})
+        and await HasI18N("web.security.email.event.password_removed").match({"output": body})
+        and "{I18N:" not in subject + body
+    )
 
 
 async def _test_skips_email_without_smtp():

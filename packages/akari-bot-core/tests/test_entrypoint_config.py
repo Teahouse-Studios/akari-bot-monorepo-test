@@ -17,7 +17,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 
 ENTRYPOINT = "akaribot.core.entrypoints.config"
 
@@ -52,6 +52,14 @@ def _instance():
         yield root
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+async def _has_error_i18n(text: str, key: str) -> bool:
+    _, sep, detail = text.partition("：")
+    if not sep or ": " not in detail:
+        return False
+    error_type, error = detail.split(": ", 1)
+    return await HasI18N(key, error_type=error_type, error=error).match({"output": text})
 
 
 def _run(root: Path, *args: str) -> tuple[int, dict]:
@@ -106,8 +114,8 @@ async def _test_broken_table_is_reported_not_skipped():
         and payload["count"] == 3
         and payload["scanned"] == ["config"]
         and set(payload["tables"]) == {"config"}
-        and "解析失败" in payload["failed"]["broken"]
-        and "读取失败" in payload["failed"]["binary"]
+        and await _has_error_i18n(payload["failed"]["broken"], "entrypoint.config.error.parse_failed")
+        and await _has_error_i18n(payload["failed"]["binary"], "entrypoint.config.error.read_failed")
     )
 
 
@@ -119,8 +127,8 @@ async def _test_missing_table_and_separator_are_rejected():
     return (
         code == 0
         and payload["scanned"] == ["config"]
-        and "读取失败" in payload["failed"]["absent"]
-        and payload["failed"]["../outside"] == "表名包含路径分隔符"
+        and await _has_error_i18n(payload["failed"]["absent"], "entrypoint.config.error.read_failed")
+        and await HasI18N("entrypoint.config.error.table_separator").match({"output": payload["failed"]["../outside"]})
         and "outside" not in payload["tables"]
     )
 
@@ -201,7 +209,13 @@ async def _test_sync_reloads_new_adapter_table():
             timeout=60,
             check=False,
         )
-    return result.returncode == 0 and "bot_demo" in result.stdout and "待填写 1 项" in result.stdout
+    return result.returncode == 0 and await HasI18N(
+        "entrypoint.config.sync.row",
+        package="fake-adapter",
+        table="bot_demo",
+        keys=2,
+        placeholders=1,
+    ).match({"output": result.stdout})
 
 
 async def _test_sync_core_generates_localized_comments():

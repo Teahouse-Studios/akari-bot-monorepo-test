@@ -18,10 +18,6 @@ akaribot module add akari-bot-module-github
 
 ## 配置项
 
-<ModuleConfig table="module_github_secret" />
-
-该配置表包含的配置项如下：
-
 <ModuleConfigFields table="module_github_secret" />
 
 当 `github_pat` 为空时，模块发送匿名请求访问 GitHub API，速率限制较低。

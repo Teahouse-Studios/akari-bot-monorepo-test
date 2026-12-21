@@ -10,7 +10,7 @@ from PIL import Image
 from akaribot.core.builtins.bot import Bot
 from akaribot.core.i18n import Locale
 from akaribot.core.loader import ModulesManager
-from akaribot.testing import ContainsAll, Tester, func_case
+from akaribot.testing import ContainsAll, HasI18N, Tester, func_case
 from akaribot.modules.wiki.utils.diff import DiffError, diff_document, fetch_diff, parse_diff_target
 from akaribot.modules.wiki.utils.screenshot_image import generate_screenshot
 from akaribot.modules.wiki.utils.wikilib import WikiInfo, WikiLib, WikiStatus
@@ -113,7 +113,7 @@ async def _test_page_info():
     return True
 
 
-def _test_document():
+async def _test_document():
     data = _data()
     data["totitle"] = '<img src="https://example.org/test">'
     data["tocomment"] = "<script>alert(1)</script>"
@@ -126,13 +126,16 @@ def _test_document():
     assert not soup.find(["script", "img", "a", "link"])
     assert not soup.select("[onclick], [src], [href]")
     assert soup.select_one(".diff-addedline ins.diffchange").text == "新内容"
-    assert "版本差异" in soup.text and "版本 1500031" in soup.text
+    assert await HasI18N("wiki.message.diff.heading").match({"output": soup.text})
+    assert await HasI18N("wiki.message.diff.revision", revision=1500031).match({"output": soup.text})
     assert "<script>alert(1)</script>" in soup.text
     assert soup.select_one(".site").text == "Minecraft & Wiki"
     assert soup.select_one(".comment").text == data["fromcomment"]
     assert soup.select_one(".meta").text == " · A & B"
     assert "default-src 'none'" in document
-    assert "不存在内容差异" in diff_document({**data, "body": ""}, "Wiki", Locale("zh_cn"))
+    assert await HasI18N("wiki.message.diff.empty").match(
+        {"output": diff_document({**data, "body": ""}, "Wiki", Locale("zh_cn"))}
+    )
     return True
 
 

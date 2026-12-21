@@ -11,8 +11,6 @@ tab_label: 进阶
 
 ## 队列配置
 
-<ModuleConfig table="jobqueue" secret />
-
 <ModuleConfigFields table="jobqueue" />
 
 <ModuleConfigFields table="jobqueue_secret" />

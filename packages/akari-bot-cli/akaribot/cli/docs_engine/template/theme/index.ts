@@ -14,7 +14,6 @@ import PackageCatalog from "./components/PackageCatalog.vue"
 import PackageDependencies from "./components/PackageDependencies.vue"
 import SupportedLanguages from "./components/SupportedLanguages.vue"
 import ModuleAlias from "./components/ModuleAlias.vue"
-import ModuleConfig from "./components/ModuleConfig.vue"
 import ModuleConfigFields from "./components/ModuleConfigFields.vue"
 import ModuleData from "./components/ModuleData.vue"
 import AdapterCapabilities from "./components/AdapterCapabilities.vue"
@@ -34,7 +33,6 @@ export default {
     app.component("CommandUsage", CommandUsage)
     app.component("ChatExample", ChatExample)
     app.component("ModuleAlias", ModuleAlias)
-    app.component("ModuleConfig", ModuleConfig)
     app.component("ModuleConfigFields", ModuleConfigFields)
     app.component("ModuleData", ModuleData)
     app.component("AdapterCapabilities", AdapterCapabilities)

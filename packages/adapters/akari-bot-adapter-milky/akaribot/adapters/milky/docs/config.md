@@ -2,13 +2,11 @@
 
 本文整理了 Milky 适配器的配置项与填写注意事项。
 
-<ModuleConfig table="bot_milky" secret />
+## 公开配置
 
-## 配置表 `bot_milky`
+<ModuleConfigFields table="bot_milky" instance="milky" />
 
-<ModuleConfigFields table="bot_milky" />
-
-## 密钥表 `bot_milky_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_milky_secret" />
 

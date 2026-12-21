@@ -18,12 +18,6 @@ akaribot module add akari-bot-module-mod_dl
 
 ## 配置项
 
-此模块使用密钥配置表 `module_mod_dl_secret`，配置文件路径如下：
-
-<ModuleConfig table="module_mod_dl_secret" />
-
-配置表包含以下字段：
-
 <ModuleConfigFields table="module_mod_dl_secret" />
 
 说明：

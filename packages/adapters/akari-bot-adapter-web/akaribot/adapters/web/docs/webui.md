@@ -28,9 +28,7 @@ akaribot module add akari-bot-adapter-web
 
 ## 配置
 
-<ModuleConfig table="bot_web" secret />
-
-完整配置字段与默认值参见 [Web 控制台配置项](config.md)。修改监听地址、端口、启用开关、跨源资源共享（CORS）来源、可信代理或登录失败上限后，需要重启实例才能生效。 <DocHint label="JWT 密钥" kind="detail" text="`jwt_secret` 为空时自动生成，修改后会令已签发令牌失效。" />
+完整配置字段与默认值参见 [Web 控制台配置项](config.md)。 <DocHint label="文件位置" kind="detail" text="默认值保存在 `config/global/bot_web.global.toml`。\n修改配置或填写密钥请编辑 `config/bot_web.toml`。" />修改监听地址、端口、启用开关、跨源资源共享（CORS）来源、可信代理或登录失败上限后，需要重启实例才能生效。 <DocHint label="JWT 密钥" kind="detail" text="`jwt_secret` 为空时自动生成，修改后会令已签发令牌失效。" />
 
 ## 登录验证
 

@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from akaribot.core.entrypoints import docs
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 
 
 class _Spec:
@@ -286,7 +286,7 @@ def _test_doc_meta_defaults_and_corruption():
     )
 
 
-def _test_doc_logo_metadata():
+async def _test_doc_logo_metadata():
     with TemporaryDirectory(prefix="akari-docs-") as raw:
         root = Path(raw)
         brand = _make_package(
@@ -358,13 +358,25 @@ def _test_doc_logo_metadata():
         and other_item["credits"] == ""
         and other_item["pixel_runtime"] == ""
         and other_item["pixel_worker"] == ""
-        and any("logo 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("logo_dark 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("avatar 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("character 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("credits 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("pixel_runtime 指向包目录之外" in warning for warning in payload["warnings"])
-        and any("pixel_worker 指向包目录之外" in warning for warning in payload["warnings"])
+        and all(
+            [
+                await HasI18N(
+                    "entrypoint.docs.warn.asset_outside_package",
+                    label="assets-other",
+                    meta=docs.DOC_META_DISPLAY,
+                    field=field,
+                ).match({"output": "\n".join(payload["warnings"])})
+                for field in (
+                    "logo",
+                    "logo_dark",
+                    "avatar",
+                    "character",
+                    "credits",
+                    "pixel_runtime",
+                    "pixel_worker",
+                )
+            ]
+        )
     )
 
 
@@ -451,7 +463,7 @@ def _test_hidden_package_is_skipped():
     )
 
 
-def _test_missing_documentation_is_reported():
+async def _test_missing_documentation_is_reported():
     with TemporaryDirectory(prefix="akari-docs-") as raw:
         root = Path(raw)
         specs = {
@@ -468,18 +480,26 @@ def _test_missing_documentation_is_reported():
             ],
             find_spec=_locator(specs),
         )
+        empty_dir = (root / "akaribot" / "modules" / "empty" / "docs").resolve()
+        absent_dir = (root / "akaribot" / "modules" / "absent" / "docs").resolve()
     warnings = "\n".join(payload["warnings"])
     return (
         payload["packages"] == []
-        and "module-empty" in warnings
-        and "未发现 Markdown 文档" in warnings
-        and "module-absent" in warnings
-        and "module-unknown" in warnings
-        and "无法定位导入路径" in warnings
+        and await HasI18N("entrypoint.docs.warn.no_markdown_pages", doc_key="module-empty", doc_dir=empty_dir).match(
+            {"output": warnings}
+        )
+        and await HasI18N("entrypoint.docs.warn.no_markdown_pages", doc_key="module-absent", doc_dir=absent_dir).match(
+            {"output": warnings}
+        )
+        and await HasI18N(
+            "entrypoint.docs.warn.import_path_not_found",
+            doc_key="module-unknown",
+            import_path="akaribot.modules.unknown",
+        ).match({"output": warnings})
     )
 
 
-def _test_symlink_escape_is_skipped():
+async def _test_symlink_escape_is_skipped():
     with TemporaryDirectory(prefix="akari-docs-") as raw:
         root = Path(raw)
         spec = _make_package(root, "akaribot.modules.demo", {"docs/index.md": "# 可见\n"})
@@ -495,9 +515,10 @@ def _test_symlink_escape_is_skipped():
             find_spec=_locator({"akaribot.modules.demo": spec}),
         )
     pages = _item(payload, "module-demo")["pages"]
-    return [Path(page["path"]).name for page in pages] == ["index.md"] and any(
-        "escape.md" in warning and "指向文档目录之外" in warning for warning in payload["warnings"]
-    )
+    warnings = "\n".join(payload["warnings"])
+    return [Path(page["path"]).name for page in pages] == ["index.md"] and await HasI18N(
+        "entrypoint.docs.warn.page_outside_docs", label="module-demo", file="escape.md"
+    ).match({"output": warnings})
 
 
 def _test_directory_scan_fallback():

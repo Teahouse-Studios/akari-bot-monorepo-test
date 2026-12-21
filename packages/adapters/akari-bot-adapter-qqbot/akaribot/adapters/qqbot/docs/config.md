@@ -2,13 +2,11 @@
 
 本文整理了 QQ 机器人（官方）适配器的配置项与填写注意事项。
 
-<ModuleConfig table="bot_qqbot" secret />
+## 公开配置
 
-## 配置表 `bot_qqbot`
+<ModuleConfigFields table="bot_qqbot" instance="qqbot" />
 
-<ModuleConfigFields table="bot_qqbot" />
-
-## 密钥表 `bot_qqbot_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_qqbot_secret" />
 

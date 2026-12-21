@@ -2,13 +2,11 @@
 
 本文整理了 Satori 适配器的配置项与填写注意事项。
 
-<ModuleConfig table="bot_satori" secret />
+## 公开配置
 
-## 配置表 `bot_satori`
+<ModuleConfigFields table="bot_satori" instance="satori" />
 
-<ModuleConfigFields table="bot_satori" />
-
-## 密钥表 `bot_satori_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_satori_secret" />
 

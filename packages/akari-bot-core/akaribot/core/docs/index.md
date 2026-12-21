@@ -5,7 +5,7 @@ order: 0
 
 # 核心运行时
 
-本页汇总 AkariBot 核心运行时的阅读路径、文档地图与包级定位，帮助你按目标找到对应文档。
+本页汇总 AkariBot 核心运行时的阅读路径、文档地图与包依赖，帮助你按目标找到对应文档。
 
 `akaribot.core` 是 AkariBot 的核心运行时框架，由 `akari-bot-core` 包提供。
 
@@ -14,6 +14,8 @@ order: 0
 ## 阅读指引
 
 核心专题文档按“基础”与“进阶”2 个标签页组织。先看“基础”页完成入门与常用操作，需要了解内部机制或维护细节时再切换至“进阶”页。
+
+![标签页阅读指引](assets/reading-tabs-guide.svg)
 
 按当前目标选择阅读顺序即可：
 
@@ -82,21 +84,9 @@ order: 0
 | --- | --- | --- |
 | [常见问题](faq.md) | 部署者、开发者 | 模块无响应、权限不足、自建实例、实例更新与贡献指南 |
 
-## 核心定位
-
-功能模块与平台适配器均通过稳定公开接口接入核心运行时。
-
-模块导入 `akaribot.core.api`，适配器额外导入 `akaribot.core.api.adapters`，内置模块同样遵循该分层约束。
-
-关键约定如下：
-
-- `akaribot`、`akaribot.modules`、`akaribot.adapters` 为无 `__init__.py` 的 [PEP 420](https://peps.python.org/pep-0420/) 命名空间目录，`akaribot.core` 为常规包。
-- `CORE_API_VERSION` 定义公开 API 版本号，运行时通过 `__api_version__` 导出。 <DocHint label="兼容声明" kind="rule" text="各成员包在 `manifest.toml` 的 `requires_core_api` 中声明兼容区间，注册前由框架校验。" />
-- 实例根目录由环境变量 `AKARI_INSTANCE_DIR` 指定，未设置时使用进程当前目录。 <DocHint label="配置覆盖" kind="detail" text="配置目录可通过环境变量 `AKARI_CONFIG_PATH` 单独覆盖。" />
-
 ## 包依赖
 
-核心运行时依赖：<PackageDependencies package="akari-bot-core" />。
+<PackageDependencies package="akari-bot-core" />
 
 可选依赖组（extra）如下：
 

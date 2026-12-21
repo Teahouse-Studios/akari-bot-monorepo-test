@@ -18,13 +18,7 @@ akaribot module add akari-bot-module-ncmusic
 
 ## 配置项
 
-<ModuleConfig table="module_ncmusic" secret />
-
-公开配置表 `module_ncmusic` 的字段说明如下：
-
 <ModuleConfigFields table="module_ncmusic" />
-
-密钥配置表 `module_ncmusic_secret` 的字段说明如下：
 
 <ModuleConfigFields table="module_ncmusic_secret" />
 

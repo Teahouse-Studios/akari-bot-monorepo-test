@@ -2,13 +2,11 @@
 
 本文整理了 OneBot 适配器的配置项与填写注意事项。
 
-<ModuleConfig table="bot_onebot" secret />
+## 公开配置
 
-## 配置表 `bot_onebot`
+<ModuleConfigFields table="bot_onebot" instance="onebot" />
 
-<ModuleConfigFields table="bot_onebot" />
-
-## 密钥表 `bot_onebot_secret`
+## 密钥配置
 
 <ModuleConfigFields table="bot_onebot_secret" />
 

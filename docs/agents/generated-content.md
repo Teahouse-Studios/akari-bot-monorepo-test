@@ -48,7 +48,7 @@ CLI 命令自省 ──────┘
 | --- | --- | --- |
 | 命令用法与选项 | `<CliCommandOptions command="module add" />` | Typer 应用（最多自省 3 级子命令） |
 | CLI 命令组与子命令清单 | `<CliCommandList group="docs" />` | `docs_engine/facts.py` 与命令树自省 |
-| 配置表位置与多实例说明 | `<ModuleConfig table="bot_discord" secret instance="discord" />` | 组件参数与 `defaults.toml` 的 `gen_config_*` 文案 |
+| 配置表字段、文件位置与多实例说明 | `<ModuleConfigFields table="bot_discord" instance="discord" />` | `config.py`、组件参数与 `cli.docs.gen_config.*` 文案 |
 | 配置表与字段 | `<ModuleConfigFields table="module_ai" />` | `config.py`（或 `config/*.py`）与 `locales/zh_cn.json` 注释 |
 | 模块数据表与别名 | `<ModuleData />`、`<ModuleAlias />` | 省略参数时在构建阶段从 `facts.manifest.owned_tables` 与 `facts.aliases` 自动补齐 |
 | 适配器能力矩阵 | `<AdapterCapabilities adapter="discord" />` | `features.py` |

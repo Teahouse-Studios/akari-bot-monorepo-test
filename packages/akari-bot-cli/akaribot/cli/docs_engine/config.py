@@ -22,6 +22,7 @@ CONFIG_FILENAME = "docs.toml"
 DEFAULTS_FILENAME = "defaults.toml"
 CORE_CONFIG_FILENAME = "config/config.toml"
 _DEFAULTS_PATH = Path(__file__).with_name(DEFAULTS_FILENAME)
+_CLI_LOCALES_DIR = Path(__file__).resolve().parents[1] / "locales"
 DEFAULT_ASSETS_DIR = Path(__file__).with_name("assets")
 DEFAULT_THEME_SOURCE = "auto"
 BASE_ENV = "AKARIBOT_DOCS_BASE"
@@ -29,6 +30,25 @@ PYODIDE_URL_ENV = "AKARIBOT_DOCS_PYODIDE_URL"
 _URL_PATTERN = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]+:|//)")
 _COLOR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")
 LOCALE_PATTERN = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+_SHORT_LOCALE_MAP = {
+    "zh": "zh_cn",
+    "en": "en_us",
+    "ja": "ja_jp",
+    "ko": "ko_kr",
+}
+_LABEL_I18N_PREFIX = "cli.docs.label."
+_GROUP_TITLE_I18N_PREFIX = "cli.docs.group_title."
+_SITE_TITLE_I18N_KEY = "cli.docs.site.title"
+_FOOTER_TITLE_I18N_KEY = "cli.docs.footer.title"
+_FOOTER_TEXT_I18N_KEYS = ("cli.docs.footer.text_1", "cli.docs.footer.text_2")
+_FOOTER_LINK_I18N_PREFIX = "cli.docs.footer.link_"
+_GEN_CONFIG_I18N_KEYS: Mapping[str, str] = {
+    "gen_config_location": "cli.docs.gen_config.location",
+    "gen_config_public": "cli.docs.gen_config.public",
+    "gen_config_public_no_global": "cli.docs.gen_config.public_no_global",
+    "gen_config_secret": "cli.docs.gen_config.secret",
+    "gen_config_instance": "cli.docs.gen_config.instance",
+}
 
 
 @dataclass(frozen=True)
@@ -90,6 +110,91 @@ class DocsDefaults:
     footer: DocsFooterConfig = field(default_factory=DocsFooterConfig)
 
 
+def _normalize_locale_tag(tag: str) -> str:
+    cleaned = (tag or "").strip().replace("-", "_").lower()
+    if not cleaned:
+        return "zh_cn"
+    return _SHORT_LOCALE_MAP.get(cleaned, cleaned)
+
+
+@lru_cache(maxsize=16)
+def _read_cli_locale(locale_code: str) -> Mapping[str, str]:
+    path = _CLI_LOCALES_DIR / f"{locale_code}.json"
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    if not isinstance(payload, Mapping):
+        return {}
+    return {key: value for key, value in payload.items() if isinstance(key, str) and isinstance(value, str)}
+
+
+def _locale_pair(locale_tag: str = "zh-CN") -> tuple[Mapping[str, str], Mapping[str, str]]:
+    code = _normalize_locale_tag(locale_tag)
+    fallback = _read_cli_locale("zh_cn")
+    localized = fallback if code == "zh_cn" else _read_cli_locale(code)
+    return localized, fallback
+
+
+def _i18n_value(localized: Mapping[str, str], fallback: Mapping[str, str], key: str) -> str:
+    return localized.get(key) or fallback.get(key) or ""
+
+
+def _i18n_labels(locale_tag: str = "zh-CN") -> dict[str, str]:
+    localized, fallback = _locale_pair(locale_tag)
+    labels: dict[str, str] = {}
+    for i18n_key in fallback:
+        if i18n_key.startswith(_LABEL_I18N_PREFIX):
+            value = _i18n_value(localized, fallback, i18n_key)
+            if value:
+                labels[i18n_key.removeprefix(_LABEL_I18N_PREFIX)] = value
+    for label_key, i18n_key in _GEN_CONFIG_I18N_KEYS.items():
+        value = _i18n_value(localized, fallback, i18n_key)
+        if value:
+            labels[label_key] = value
+    return labels
+
+
+def _i18n_group_titles(locale_tag: str = "zh-CN") -> dict[str, str]:
+    localized, fallback = _locale_pair(locale_tag)
+    titles: dict[str, str] = {}
+    for i18n_key in fallback:
+        if i18n_key.startswith(_GROUP_TITLE_I18N_PREFIX):
+            value = _i18n_value(localized, fallback, i18n_key)
+            if value:
+                titles[i18n_key.removeprefix(_GROUP_TITLE_I18N_PREFIX)] = value
+    return titles
+
+
+def _i18n_site_title(locale_tag: str = "zh-CN") -> str:
+    localized, fallback = _locale_pair(locale_tag)
+    return _i18n_value(localized, fallback, _SITE_TITLE_I18N_KEY)
+
+
+def _i18n_footer(locale_tag: str, base: DocsFooterConfig) -> DocsFooterConfig:
+    localized, fallback = _locale_pair(locale_tag)
+    title = _i18n_value(localized, fallback, _FOOTER_TITLE_I18N_KEY) or base.title
+    paragraphs = tuple(value for key in _FOOTER_TEXT_I18N_KEYS if (value := _i18n_value(localized, fallback, key)))
+    text = paragraphs if paragraphs else base.text
+    links: tuple[DocsFooterLink, ...] | None = None
+    if base.links is not None:
+        resolved_links: list[DocsFooterLink] = []
+        for item in base.links:
+            label = _i18n_value(localized, fallback, f"{_FOOTER_LINK_I18N_PREFIX}{item.icon}") if item.icon else ""
+            resolved_links.append(replace(item, text=label or item.text or item.link))
+        links = tuple(resolved_links)
+    return DocsFooterConfig(
+        enabled=base.enabled,
+        title=title,
+        text=text,
+        image=base.image,
+        links=links,
+        copyright=base.copyright,
+    )
+
+
 @lru_cache(maxsize=1)
 def load_defaults() -> DocsDefaults:
     """读取内置的 ``defaults.toml``。
@@ -102,16 +207,25 @@ def load_defaults() -> DocsDefaults:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         raise DocsError("cli.docs.error.bad_config", path=str(path), reason=str(exc)) from exc
+    site = _string_map(data, path, "site")
+    default_lang = site.get("lang", "zh-CN")
+    if not site.get("title"):
+        site_title = _i18n_site_title(default_lang)
+        if site_title:
+            site["title"] = site_title
+    labels = {**_i18n_labels(default_lang), **_string_map(data, path, "labels")}
+    group_titles = {**_i18n_group_titles(default_lang), **_string_map(data, path, "group_titles")}
+    raw_footer = _footer_config(data, path, default_text_to_link=False)
     return DocsDefaults(
-        labels=_string_map(data, path, "labels"),
-        group_titles=_string_map(data, path, "group_titles"),
+        labels=labels,
+        group_titles=group_titles,
         icons=_string_map(data, path, "icons"),
         category_icons=_string_map(data, path, "category_icons"),
         assets=_string_map(data, path, "assets"),
-        site=_string_map(data, path, "site"),
+        site=site,
         build=_bool_map(data, path, "build"),
         locales=_locale_labels(data, path),
-        footer=_footer_config(data, path),
+        footer=_i18n_footer(default_lang, raw_footer),
     )
 
 
@@ -216,8 +330,8 @@ class DocsConfig:
     site: DocsSiteConfig = field(default_factory=DocsSiteConfig)
     build: DocsBuildConfig = field(default_factory=DocsBuildConfig)
     theme: DocsThemeConfig = field(default_factory=DocsThemeConfig)
-    labels: Mapping[str, str] = field(default_factory=default_labels)
-    group_titles: Mapping[str, str] = field(default_factory=lambda: dict(load_defaults().group_titles))
+    labels: Mapping[str, str] = field(default_factory=dict)
+    group_titles: Mapping[str, str] = field(default_factory=dict)
     icons: Mapping[str, str] = field(default_factory=lambda: dict(load_defaults().icons))
     category_icons: Mapping[str, str] = field(default_factory=lambda: dict(load_defaults().category_icons))
     assets: Mapping[str, str] = field(default_factory=lambda: dict(load_defaults().assets))
@@ -227,12 +341,13 @@ class DocsConfig:
 
     def __post_init__(self) -> None:
         explicit_lang = self.site.lang
+        explicit_title = self.site.title
         if not self.site.command_prefix:
             object.__setattr__(self, "site", replace(self.site, command_prefix=read_command_prefix(self.root)))
         defaults = load_defaults()
         missing = {
             name: defaults.site[name]
-            for name in ("title", "lang", "base")
+            for name in ("lang", "base")
             if name in defaults.site and not getattr(self.site, name)
         }
         if missing:
@@ -246,18 +361,22 @@ class DocsConfig:
             build = replace(build, webp_keep_original=defaults.build.get("webp_keep_original", True))
         if build != self.build:
             object.__setattr__(self, "build", build)
-        object.__setattr__(self, "locales", self._resolved_locales(defaults, explicit_lang))
-        object.__setattr__(self, "footer", _merge_footer(self.footer, defaults.footer))
+        object.__setattr__(self, "locales", self._resolved_locales(defaults, explicit_lang, explicit_title))
+        object.__setattr__(self, "footer", _merge_footer(self.footer, _i18n_footer(self.site.lang, defaults.footer)))
+        default_locale_labels = {**defaults.labels, **_i18n_labels(self.site.lang)}
+        default_locale_groups = {**defaults.group_titles, **_i18n_group_titles(self.site.lang)}
         for name, source in (
-            ("labels", defaults.labels),
-            ("group_titles", defaults.group_titles),
+            ("labels", default_locale_labels),
+            ("group_titles", default_locale_groups),
             ("icons", defaults.icons),
             ("category_icons", defaults.category_icons),
             ("assets", defaults.assets),
         ):
             object.__setattr__(self, name, {**source, **dict(getattr(self, name))})
 
-    def _resolved_locales(self, defaults: DocsDefaults, explicit_lang: str) -> tuple[DocsLocaleConfig, ...]:
+    def _resolved_locales(
+        self, defaults: DocsDefaults, explicit_lang: str, explicit_title: str
+    ) -> tuple[DocsLocaleConfig, ...]:
         configured = self.locales
         if not configured:
             tag = self.site.lang or next(iter(defaults.locales), "zh-CN")
@@ -277,14 +396,22 @@ class DocsConfig:
                     path=str(self.root / CONFIG_FILENAME),
                     reason=i18n.t("cli.docs.reason.invalid_locale_tag", tag=locale.tag),
                 )
+            locale_i18n_labels = _i18n_labels(tag)
+            locale_i18n_groups = _i18n_group_titles(tag)
+            locale_title = locale.title or explicit_title or _i18n_site_title(tag) or defaults.site.get("title", "")
             resolved.append(
                 replace(
                     locale,
                     tag=tag,
                     label=locale.label or defaults.locales.get(tag, tag),
-                    title=locale.title or self.site.title,
-                    labels={**defaults.labels, **dict(self.labels), **dict(locale.labels)},
-                    group_titles={**defaults.group_titles, **dict(self.group_titles), **dict(locale.group_titles)},
+                    title=locale_title,
+                    labels={**defaults.labels, **locale_i18n_labels, **dict(self.labels), **dict(locale.labels)},
+                    group_titles={
+                        **defaults.group_titles,
+                        **locale_i18n_groups,
+                        **dict(self.group_titles),
+                        **dict(locale.group_titles),
+                    },
                 )
             )
         tags = [locale.tag for locale in resolved]
@@ -294,7 +421,9 @@ class DocsConfig:
                 path=str(self.root / CONFIG_FILENAME),
                 reason=i18n.t("cli.docs.reason.duplicate_locale_tag"),
             )
-        object.__setattr__(self, "site", replace(self.site, lang=resolved[0].tag))
+        object.__setattr__(
+            self, "site", replace(self.site, lang=resolved[0].tag, title=explicit_title or resolved[0].title)
+        )
         return tuple(resolved)
 
     @property
@@ -438,7 +567,7 @@ def read_command_prefix(root: Path) -> str:
     return ""
 
 
-def _footer_config(data: Mapping[str, Any], path: Path) -> DocsFooterConfig:
+def _footer_config(data: Mapping[str, Any], path: Path, *, default_text_to_link: bool = True) -> DocsFooterConfig:
     section = data.get("footer")
     if section is None:
         return DocsFooterConfig()
@@ -451,7 +580,7 @@ def _footer_config(data: Mapping[str, Any], path: Path) -> DocsFooterConfig:
         title=_text(section, "title", "").strip(),
         text=_footer_text(section, path),
         image=_text(section, "image", "").strip(),
-        links=_footer_links(section, path),
+        links=_footer_links(section, path, default_text_to_link=default_text_to_link),
         copyright=_text(section, "copyright", "").strip(),
     )
 
@@ -496,7 +625,9 @@ def _footer_text(data: Mapping[str, Any], path: Path) -> tuple[str, ...] | None:
     return tuple(line.strip() for line in value if line.strip())
 
 
-def _footer_links(data: Mapping[str, Any], path: Path) -> tuple[DocsFooterLink, ...] | None:
+def _footer_links(
+    data: Mapping[str, Any], path: Path, *, default_text_to_link: bool = True
+) -> tuple[DocsFooterLink, ...] | None:
     value = data.get("links")
     if value is None:
         return None
@@ -521,9 +652,10 @@ def _footer_links(data: Mapping[str, Any], path: Path) -> tuple[DocsFooterLink, 
                 path=str(path),
                 reason=i18n.t("cli.docs.reason.footer_link_missing"),
             )
+        raw_text = _text(item, "text", "").strip()
         links.append(
             DocsFooterLink(
-                text=_text(item, "text", "").strip() or link,
+                text=raw_text or (link if default_text_to_link else ""),
                 link=link,
                 icon=_text(item, "icon", "").strip(),
             )

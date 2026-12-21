@@ -124,10 +124,9 @@ source = "auto"   # auto | bundled | file:<模板路径>
 | `<ModuleMeta :modules="[{ name: 'my' }]" />` | 模块属性卡。声明了 `[[meta.modules]]` 时由生成器自动注入，无需在 Markdown 中手写 |
 | `<NoticeBox type="tip">提示内容</NoticeBox>` | 提示框，`type` 可选 `info`、`tip`、`warning`、`danger`、`example`、`help`、`deprecated` |
 | `<ModuleAlias names="wiki_start_site,wks" />` | 模块级命令别名列表，支持省略 `names` 并在构建阶段从源码自动补齐。单命令别名在 `CommandUsage` 上声明，避免在此处重复 |
-| `<ModuleConfig table="module_my" />` | 配置表与文件路径说明，渲染公开配置表、只读默认层 `config/global/<基础名>.global.toml` 与用户覆盖层 `config/<基础名>.toml` |
-| `<ModuleConfig table="bot_discord" secret instance="discord" />` | `secret` 补充密钥表（传入 `true` 或空属性时按 `<表名>_secret` 推断，也可指定表名字符串），`instance` 追加适配器多实例新增命令与实例配置文件说明 |
-| `<ModuleConfig table="module_my_secret" />` | 仅包含密钥表的模块使用，组件自动去除 `_secret` 后缀推断配置文件路径，也可通过 `file` 或 `global-file` 覆盖路径 |
-| `<ModuleConfig />` | 渲染“模块没有配置项”提示，仅用于无配置表的模块 |
+| `<ModuleConfigFields table="module_my" />` | 渲染配置表标题栏（含表名、密钥表标识与文件位置角标）及字段说明表，自动推断只读默认层 `config/global/<基础名>.global.toml` 与用户覆盖层 `config/<基础名>.toml` |
+| `<ModuleConfigFields table="bot_discord" instance="discord" />` | `instance` 在表头追加适配器多实例角标，说明多实例新增命令与实例配置文件路径 |
+| `<ModuleConfigFields table="module_my_secret" />` | 自动去除 `_secret` 后缀推断密钥表文件路径，也可通过 `file` 或 `global-file` 覆盖路径 |
 | `<ModuleData tables="module_a,module_b" />` | 模块数据表列表，支持省略 `tables` 并在构建阶段从 `manifest.toml` 自动补齐 |
 | `<ModuleData tables="module_a,module_b" :list="false" />` | 渲染模块数据表列表，正文随后用表格列出表结构时仅显示数量 |
 | `<PackageDependencies package="akari-bot-module-my" />` | 运行依赖列表。构建时读取包元数据的 `Requires-Dist`，跳过 `extra` 可选依赖，按包 key 与分发名索引 |
@@ -151,7 +150,7 @@ source = "auto"   # auto | bundled | file:<模板路径>
 
 内置 `bundled` 主题提供简化呈现，与外部模板的主要差异如下：
 
-- **同名基础组件**：提供 `ModuleMeta`、`ModuleAlias`、`ModuleConfig`、`ModuleData`、`NoticeBox`、`CommandUsage`、`ChatExample`、`DocHint`、`PackageDependencies`、`ModuleConfigFields`、`AdapterCapabilities`、`CliCommandOptions`、`CliCommandList`、`PackageCatalog`、`DocMetric` 与 `FactList` 的基础实现。
+- **同名基础组件**：提供 `ModuleMeta`、`ModuleAlias`、`ModuleData`、`NoticeBox`、`CommandUsage`、`ChatExample`、`DocHint`、`PackageDependencies`、`ModuleConfigFields`、`AdapterCapabilities`、`CliCommandOptions`、`CliCommandList`、`PackageCatalog`、`DocMetric` 与 `FactList` 的基础实现。
 - **仅外部模板支持**：`CommandUsage` 的 `params` 悬浮提示与 `platforms` / `excluded` 平台徽章。
 - **`DocHint` 实现差异**：外部模板基于 `@m3e/web` 的 `m3e-rich-tooltip` 渲染。内置主题使用 VitePress CSS 变量与 `Teleport` 浮层渲染，无 `@m3e/web` 依赖。2 套主题均省略关闭按钮，桌面端支持悬停、单击固定、点击外部与按 `Esc` 关闭，移动端（`<= 640px`）使用底部模态抽屉并支持点击遮罩或下滑关闭，同时支持 `ChatExample` 的气泡级 `hint` / `hints` 角标。
 - **`ChatExample` 差异**：内置主题按纯文本渲染气泡并隐藏头像，图片点击后在新标签页打开。
@@ -171,7 +170,7 @@ source = "auto"   # auto | bundled | file:<模板路径>
 - `index.md` 是使用说明，面向使用者。仅说明模块用途、触发方式、返回内容及用户可见的限制与提示（安装命令、配置字段、数据表、依赖与内部实现均归入开发页）。
 - 模块有多个子命令组时使用 `##` 分组，命令仍使用 `###`，独立成节并保留在同一页面内。
 - 对话示例使用默认前缀 `~`，仅展示仓库默认配置下可直接使用的结果。需要图片结果时使用 `![说明](相对路径)` 引用包内图片，图片存放在包内 `docs/` 目录下。
-- 配置与数据表 2 节使用 `ModuleConfig` 与 `ModuleData` 展示对应信息，模块级别名使用 `ModuleAlias`。每项仅说明 1 次，避免在每条命令上重复。
+- 配置项有表时使用 `ModuleConfigFields` 展示字段与文件位置角标，无配置项时直接写“模块没有配置项。”。数据表使用 `ModuleData`，模块级别名使用 `ModuleAlias`。每项仅说明 1 次，避免在每条命令上重复。
 - 仓库内置模块的 `docs/config/global/docs.global.toml` 默认省略 `[[meta.modules]]`，页面顶部无需展示模块清单表。第三方包仍可声明该表以渲染页首属性卡。
 
 生成器会将同一模块目录下的页面视为同级页面。使用 `akari-bot-docs-template` 时，侧边栏仅显示 1 个模块条目，条目名称使用模块名称。

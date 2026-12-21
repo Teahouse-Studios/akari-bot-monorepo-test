@@ -18,7 +18,7 @@ akaribot module add akari-bot-module-oba
 
 ## 配置项
 
-<ModuleConfig />
+模块没有配置项。
 
 ## 权限
 

@@ -18,7 +18,7 @@ akaribot module add akari-bot-module-mcplayer
 
 ## 配置项
 
-<ModuleConfig />
+模块没有配置项。
 
 ## 平台能力
 

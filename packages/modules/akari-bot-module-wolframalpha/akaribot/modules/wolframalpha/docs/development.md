@@ -18,10 +18,6 @@ akaribot module add akari-bot-module-wolframalpha
 
 ## 配置项
 
-<ModuleConfig table="module_wolframalpha_secret" />
-
-配置字段说明：
-
 <ModuleConfigFields table="module_wolframalpha_secret" />
 
 `wolfram_alpha_appid` 已列入 `manifest.toml` 的 `credential_fields`，框架在启动时据此检查密钥是否重复。若未填写该字段，执行 2 条命令时此模块均会抛出 `ConfigValueError`，提示缺少密钥配置。

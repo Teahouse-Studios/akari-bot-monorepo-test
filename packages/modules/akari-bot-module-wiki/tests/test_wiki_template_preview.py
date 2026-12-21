@@ -15,7 +15,7 @@ from akaribot.core.builtins.session.info import SessionInfo
 from akaribot.core.builtins.session.internal import MessageSession
 from akaribot.core.constants.exceptions import SessionFinished
 from akaribot.core.i18n import Locale
-from akaribot.testing import Tester, func_case
+from akaribot.testing import HasI18N, Tester, func_case
 from akaribot.modules.wiki.utils import template_preview as preview
 from akaribot.modules.wiki.utils.preview_render import PreviewRequests
 from akaribot.modules.wiki.utils.preview_render import _document_resources, _remote_render, render_shell_document
@@ -143,7 +143,7 @@ async def _test_buttons_are_whitelisted_and_preloaded():
     for mode in ["button", "auto"]:
         sent, buttons, preload, _ = await _query(mode=mode)
         assert [button.value for button in buttons] == ["wiki_template_preview", "wiki_render_delete"]
-        assert buttons[0].show == "预览效果"
+        assert await HasI18N("wiki.message.template_preview.button").match({"output": buttons[0].show})
         assert buttons[0].permission.value == "owner" and buttons[0].click_limit == 1
         assert sent[0][1]["callback_timeout"] == 300 and preload.await_count == 1
         assert preload.await_args.kwargs["name"] == "wiki-template-preview-preload"

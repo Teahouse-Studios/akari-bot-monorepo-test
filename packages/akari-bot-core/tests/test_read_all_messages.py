@@ -11,7 +11,7 @@ from akaribot.core.builtins.session.internal import MessageSession
 from akaribot.core.builtins.session.bot_state import BotState
 from akaribot.core.constants.exceptions import SessionFinished
 from akaribot.core.logger import Logger
-from akaribot.testing import func_case, Tester
+from akaribot.testing import HasI18N, Tester, func_case
 from akaribot.core.types.module import Module
 from akaribot.modules.core.common_tools.help import create_module_entry, format_module_entries
 from akaribot.modules.core.admin_tools.modules import config_modules
@@ -124,46 +124,56 @@ async def _enable_prompt(
     return (output, session_info) if return_session_info else output
 
 
+async def _has_i18n(text: str, key: str, /, *, session_info: SessionInfo | None = None, **params) -> bool:
+    payload: dict[str, object] = {"output": text}
+    if session_info is not None:
+        payload["session_info"] = session_info
+    return await HasI18N(key, **params).match(payload)
+
+
 async def _test_enable_regex_module_is_rejected():
-    expected = "失败：此场景不支持正则表达式模块，请检查是否已开启对应权限。"
-    actual = await _enable_prompt("wiki-inline")
-    if actual != expected:
-        Logger.error(f"Expected regex rejection prompt {expected!r}, got {actual!r}")
+    actual, session_info = await _enable_prompt("wiki-inline", return_session_info=True)
+    if not await _has_i18n(actual, "core.message.module.enable.unsupported_regex", session_info=session_info):
+        Logger.error(f"Unexpected regex rejection prompt: {actual!r}")
         return False
     return True
 
 
 async def _test_enable_rss_module_is_rejected():
-    expected = "失败：此场景不支持主动推送模块，请检查是否已开启对应权限。"
-    actual = await _enable_prompt("minecraft-news")
-    if actual != expected:
-        Logger.error(f"Expected RSS rejection prompt {expected!r}, got {actual!r}")
+    actual, session_info = await _enable_prompt("minecraft-news", return_session_info=True)
+    if not await _has_i18n(actual, "core.message.module.enable.unsupported_rss", session_info=session_info):
+        Logger.error(f"Unexpected RSS rejection prompt: {actual!r}")
         return False
     return True
 
 
 async def _test_enable_plain_module_still_works():
-    return "成功" in await _enable_prompt("coin")
+    actual, session_info = await _enable_prompt("coin", return_session_info=True)
+    return await _has_i18n(actual, "core.message.module.enable.success", session_info=session_info, module="coin")
 
 
 async def _test_enable_event_module_is_rejected():
     # 该用例特意使用 QQ 官方群会话，术语随之展示为“群聊”。
-    expected = "失败：此群聊无法读取全部消息，不能启用事件模块，请先授予机器人对应权限。"
-    actual = await _enable_prompt("captcha", target_from="QQBot|Group", client_name="QQBot")
-    if actual != expected:
-        Logger.error(f"Expected event rejection prompt {expected!r}, got {actual!r}")
+    actual, session_info = await _enable_prompt(
+        "captcha", target_from="QQBot|Group", client_name="QQBot", return_session_info=True
+    )
+    if not await _has_i18n(actual, "core.message.module.enable.unsupported_event", session_info=session_info):
+        Logger.error(f"Unexpected event rejection prompt: {actual!r}")
         return False
     return True
 
 
 async def _test_enable_event_module_warns_permissions():
-    actual = await _enable_prompt(
+    actual, session_info = await _enable_prompt(
         "captcha",
         features=Features(read_all_messages=True),
         target_from="QQBot|Group",
         client_name="QQBot",
+        return_session_info=True,
     )
-    return "成功：已启用模块“captcha”" in actual and "事件模块依赖平台事件订阅" in actual
+    return await _has_i18n(
+        actual, "core.message.module.enable.success", session_info=session_info, module="captcha"
+    ) and await _has_i18n(actual, "core.message.module.enable.event_permissions", session_info=session_info)
 
 
 async def _test_enable_captcha_is_rejected_when_bot_permissions_are_missing():
@@ -182,26 +192,40 @@ async def _test_enable_captcha_is_rejected_when_bot_permissions_are_missing():
         return_session_info=True,
         target_suffix="_missing_bot_permissions",
     )
+    permissions = session_info.locale.t("message.delimiter").join(
+        session_info.locale.t(f"core.message.module.bot_permission.{name}")
+        for name in ("send_proactive_messages", "manage_members", "restrict_members")
+    )
     return (
-        "缺少启用模块所需的平台权限" in actual
-        and "主动发送消息" in actual
-        and "管理成员" in actual
-        and "限制成员" in actual
-        and "成功：已启用模块“captcha”" not in actual
+        await _has_i18n(
+            actual,
+            "core.message.module.enable.unsupported_bot_permissions",
+            session_info=session_info,
+            permissions=permissions,
+        )
+        and await _has_i18n(
+            actual, "core.message.module.bot_permission.send_proactive_messages", session_info=session_info
+        )
+        and await _has_i18n(actual, "core.message.module.bot_permission.manage_members", session_info=session_info)
+        and await _has_i18n(actual, "core.message.module.bot_permission.restrict_members", session_info=session_info)
+        and not await _has_i18n(
+            actual, "core.message.module.enable.success", session_info=session_info, module="captcha"
+        )
         and "captcha" not in (session_info.target_union_info.modules or [])
     )
 
 
 async def _test_enable_captcha_allows_unknown_bot_permissions():
-    actual = await _enable_prompt(
+    actual, session_info = await _enable_prompt(
         "captcha",
         features=Features(read_all_messages=True),
         target_from="QQBot|Group",
         client_name="QQBot",
         bot_state=BotState(can_read_all_messages=True),
+        return_session_info=True,
         target_suffix="_unknown_bot_permissions",
     )
-    return "成功：已启用模块“captcha”" in actual
+    return await _has_i18n(actual, "core.message.module.enable.success", session_info=session_info, module="captcha")
 
 
 async def _test_enable_all_skips_modules_with_missing_bot_permissions():
