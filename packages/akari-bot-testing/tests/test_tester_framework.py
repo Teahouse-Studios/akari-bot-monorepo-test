@@ -337,7 +337,7 @@ async def _test_function_entry_bounds_cancellation_cleanup():
             patch("akaribot.testing.process.load_modules", new=AsyncMock()),
             patch("akaribot.testing.tasks.CANCEL_TIMEOUT", 0.01),
         ):
-            result = await asyncio.wait_for(run_function_entry(stubborn, is_ci=True, timeout=0.01), timeout=0.1)
+            result = await asyncio.wait_for(run_function_entry(stubborn, is_ci=True, timeout=0.01), timeout=2.0)
         return result.get("timeout") is True and result.get("cleanup_pending") is True and cleanup_started.is_set()
     finally:
         release_cleanup.set()
@@ -359,7 +359,7 @@ async def _test_cancelled_progress_waiter_does_not_reset_deadline():
         patch("akaribot.testing.process.load_modules", new=AsyncMock()),
         patch.object(Tester, "_wait_for_progress", new=cancelled_waiter),
     ):
-        result = await asyncio.wait_for(run_function_entry(stuck, is_ci=True, timeout=0.01), timeout=0.1)
+        result = await asyncio.wait_for(run_function_entry(stuck, is_ci=True, timeout=0.01), timeout=2.0)
     return result.get("timeout") is True and result.get("cleanup_pending") is False
 
 

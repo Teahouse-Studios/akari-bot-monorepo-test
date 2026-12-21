@@ -448,27 +448,27 @@ async def _test_module_categories_and_parallel_tabs():
         start = config.index('"themeConfig": {')
         theme_config, _ = json.JSONDecoder().raw_decode(config[config.index("{", start) :])
 
-    with _use_cli_locale():
-        sidebar_items = theme_config["akari"]["sidebar"]["items"]
-        modules = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.module")][0]
-        gaming, tools = modules["items"]
-        core_group = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.core")][0]
-        alpha_item = gaming["items"][0]
-        native = theme_config["sidebar"]["/alpha/"][0]["items"]
-        tabs = alpha_item["tabs"]
-        tabs_ok = (
-            len(tabs) == 3
-            and await _has_i18n(tabs[0]["text"], "cli.docs.label.usage")
-            and tabs[0]["link"] == "/alpha/"
-            and tabs[1] == {"text": "表达式详解", "link": "/alpha/expressions"}
-            and await _has_i18n(tabs[2]["text"], "cli.docs.label.development")
-            and tabs[2]["link"] == "/alpha/development"
-        )
-        native_ok = (
-            len(native) == 2
-            and await _has_i18n(native[0]["text"], "cli.docs.label.usage")
-            and native[1]["text"] == "表达式详解"
-        )
+    _use_cli_locale()
+    sidebar_items = theme_config["akari"]["sidebar"]["items"]
+    modules = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.module")][0]
+    gaming, tools = modules["items"]
+    core_group = [item for item in sidebar_items if await _has_i18n(item["text"], "cli.docs.group_title.core")][0]
+    alpha_item = gaming["items"][0]
+    native = theme_config["sidebar"]["/alpha/"][0]["items"]
+    tabs = alpha_item["tabs"]
+    tabs_ok = (
+        len(tabs) == 3
+        and await _has_i18n(tabs[0]["text"], "cli.docs.label.usage")
+        and tabs[0]["link"] == "/alpha/"
+        and tabs[1] == {"text": "表达式详解", "link": "/alpha/expressions"}
+        and await _has_i18n(tabs[2]["text"], "cli.docs.label.development")
+        and tabs[2]["link"] == "/alpha/development"
+    )
+    native_ok = (
+        len(native) == 2
+        and await _has_i18n(native[0]["text"], "cli.docs.label.usage")
+        and native[1]["text"] == "表达式详解"
+    )
     return (
         [category["text"] for category in modules["items"]] == ["音游查询", "实用工具"]
         and [package["text"] for package in gaming["items"]] == ["alpha", "beta"]
@@ -556,9 +556,9 @@ async def _test_site_branding_home_and_group_icons():
         sidebar = theme_config["akari"]["sidebar"]["items"]
         logo = (source / "public" / "brand-logo.svg").read_text(encoding="utf-8")
         favicon = (source / "public" / "site-favicon.ico").read_bytes()
-    with _use_cli_locale():
-        home_ok = await _has_i18n(sidebar[0]["text"], "cli.docs.label.home")
-        module_items = [item for item in sidebar if await _has_i18n(item["text"], "cli.docs.group_title.module")]
+    _use_cli_locale()
+    home_ok = await _has_i18n(sidebar[0]["text"], "cli.docs.label.home")
+    module_items = [item for item in sidebar if await _has_i18n(item["text"], "cli.docs.group_title.module")]
     return (
         logo == "<svg>logo</svg>\n"
         and favicon == b"icon"
@@ -1686,12 +1686,12 @@ async def _test_tab_group_sidebar_and_bundled_page_tabs():
         akari_src = root / "cache" / "docs" / "akari"
         generate(DocCatalog(packages=(core,)), akari_src, _docs(root), theme=external)
         akari_cfg = _theme_config(akari_src)
-        with _use_cli_locale():
-            core_group = [
-                item
-                for item in akari_cfg["akari"]["sidebar"]["items"]
-                if await _has_i18n(item["text"], "cli.docs.group_title.core")
-            ][0]
+        _use_cli_locale()
+        core_group = [
+            item
+            for item in akari_cfg["akari"]["sidebar"]["items"]
+            if await _has_i18n(item["text"], "cli.docs.group_title.core")
+        ][0]
         akari_core_items = core_group["items"]
         catalog_pages = akari_cfg["akari"]["generated"]["catalog"]["packages"]["core"]["pages"]
         doc_tabs_not_injected = not (akari_src / ".vitepress" / "theme" / "generated" / "DocTabs.vue").exists()

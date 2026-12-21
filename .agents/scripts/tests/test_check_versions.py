@@ -132,6 +132,8 @@ def _run_fixture_guard(tmp_root: Path) -> bool:
         tool.ROOT_PYPROJECT = tmp_root / "pyproject.toml"
         sys.argv = ["check_versions.py", "--base", base]
         received["violation"] = tool.main()
+        sys.argv = ["check_versions.py", "--base", base, "--warn-only"]
+        received["warn_only"] = tool.main()
         (member / "example.py").write_text("VALUE = 3\n", encoding="utf-8")
         subprocess.run(["git", "add", "-A"], cwd=tmp_root, check=True)
         subprocess.run(
@@ -145,7 +147,7 @@ def _run_fixture_guard(tmp_root: Path) -> bool:
         tool.PROJECT_ROOT = original_root
         tool.ROOT_PYPROJECT = original_pyproject
         sys.argv = original
-    return received["violation"] == 1 and received["exempt"] == 0
+    return received["violation"] == 1 and received["warn_only"] == 0 and received["exempt"] == 0
 
 
 def _test_new_packages_do_not_count_as_unbumped():

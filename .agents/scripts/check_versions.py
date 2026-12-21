@@ -20,9 +20,10 @@
 各成员的包名与版本分别读取自其 `[project].name` 与 `[project].version`。
 
 用法：
-    uv run python .agents/scripts/check_versions.py --base <sha>            # PR base / push before
-    uv run python .agents/scripts/check_versions.py --base <sha> --strict   # tests/ 改动也要求升级版本
-    uv run python .agents/scripts/check_versions.py                         # 无基准时跳过检查并提示，退出码为 0
+    uv run python .agents/scripts/check_versions.py --base <sha>              # PR base / push before
+    uv run python .agents/scripts/check_versions.py --base <sha> --warn-only  # 仅输出报告并返回退出码 0
+    uv run python .agents/scripts/check_versions.py --base <sha> --strict     # tests/ 改动也要求升级版本
+    uv run python .agents/scripts/check_versions.py                           # 无基准时跳过检查并提示，退出码为 0
 """
 
 from __future__ import annotations
@@ -376,13 +377,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="用于声明豁免的 trailer token，默认为 Skip-Version",
     )
     parser.add_argument("--strict", action="store_true", help="包内任意文件（包含 tests/）改动均需要升级版本")
+    parser.add_argument(
+        "--warn-only",
+        action="store_true",
+        help="存在未升级版本的包时仅输出报告并返回退出码 0",
+    )
     return parser
 
 
 def main() -> int:
     """命令行主入口。
 
-    :return: 进程退出码。0 表示通过或跳过，1 表示存在违规项，2 表示工具运行出错。
+    :return: 进程退出码。0 表示通过、跳过或启用 --warn-only，1 表示存在违规项，2 表示工具运行出错。
     """
     args = build_parser().parse_args()
 
@@ -474,6 +480,11 @@ def main() -> int:
         f"无需检查 {touched - len(findings) - skipped}，通过 {len(findings) - len(violations)}{exemption_note}。"
     )
     if violations:
+        if args.warn_only:
+            print(
+                f"版本检查提示：有 {len(violations)} 个包源码有改动但未更新 version（已启用 --warn-only，退出码 0）。"
+            )
+            return 0
         print(f"版本检查失败：有 {len(violations)} 个包源码有改动但未更新 version（退出码 1）。")
         return 1
     print("版本检查通过：区间内未发现改动源码却未更新 version 的包（退出码 0）。")

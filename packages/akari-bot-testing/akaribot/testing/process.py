@@ -245,6 +245,7 @@ async def run_function_entry(
             progress_task = None
             progress_revision = tester._progress_revision
             progress_deadline = asyncio.get_running_loop().time() + timeout
+            cancelled_waits = 0
             try:
                 while True:
                     progress_task = asyncio.create_task(
@@ -269,8 +270,15 @@ async def run_function_entry(
                         if current_revision > progress_revision:
                             progress_revision = current_revision
                             progress_deadline = asyncio.get_running_loop().time() + timeout
+                            cancelled_waits = 0
                         elif asyncio.get_running_loop().time() >= progress_deadline:
                             raise _FunctionTestNoProgress
+                        elif progress_task.cancelled():
+                            cancelled_waits += 1
+                            if cancelled_waits >= 2:
+                                backoff = min(0.005, max(0.0, progress_deadline - asyncio.get_running_loop().time()))
+                                if backoff > 0:
+                                    await asyncio.sleep(backoff)
                         continue
                     raise _FunctionTestNoProgress
             finally:

@@ -28,6 +28,10 @@ FRAGMENT = Path(__file__).resolve().parents[1] / "fixtures" / "i18n_fragments" /
 FAKE_BOT = """#!/usr/bin/env python3
 import fcntl, json, os, signal, sys, time
 
+if os.environ.get("FAKE_BOT_IGNORE_TERM") == "1":
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+else:
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 root = os.environ["AKARI_INSTANCE_DIR"]
 lock = os.path.join(root, ".bot.lock")
 handle = os.fdopen(os.open(lock, os.O_RDWR | os.O_CREAT, 0o644), "r+")
@@ -36,10 +40,6 @@ handle.seek(0)
 handle.write(json.dumps({"pid": os.getpid(), "started_at": "2026-01-01T00:00:00+00:00", "argv": sys.argv[1:]}))
 handle.truncate()
 handle.flush()
-if os.environ.get("FAKE_BOT_IGNORE_TERM") == "1":
-    signal.signal(signal.SIGTERM, signal.SIG_IGN)
-else:
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 while True:
     time.sleep(0.1)
 """
@@ -78,10 +78,19 @@ def _status(instance_root: Path, bot: Path) -> dict:
 def _wait_lock_held(instance: Instance, timeout: float = 10.0) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if instance.is_running():
+        state = instance.run_state()
+        if state.running and state.pid is not None:
             return True
         time.sleep(0.02)
     return False
+
+
+def _wait_process_exit(proc: subprocess.Popen, timeout: float = 5.0) -> bool:
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False
+    return True
 
 
 def _wait_stopped(instance: Instance, timeout: float = 15.0) -> bool:
@@ -147,7 +156,7 @@ async def _test_stop_takes_over_foreign_process():
                 and before["pid"] == foreign.pid
                 and result.exit_code == 0
                 and _wait_stopped(instance)
-                and foreign.poll() is not None
+                and _wait_process_exit(foreign)
             )
         finally:
             if foreign.poll() is None:
