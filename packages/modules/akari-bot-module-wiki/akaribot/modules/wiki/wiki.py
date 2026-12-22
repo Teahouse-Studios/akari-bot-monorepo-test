@@ -34,10 +34,10 @@ from akaribot.core.api import (
     build_button_rows,
     check,
     msgchain2image,
+    parse_argv,
+    parse_template,
+    split_command,
 )
-from akaribot.core.builtins.session.tasks import SessionTaskManager
-from akaribot.core.builtins.parser.args import parse_argv, parse_template
-from akaribot.core.builtins.parser.command import _split_command
 from akaribot.core.api import platform_name_of
 from .database.models import WikiSiteInfo, WikiTargetInfo
 from .utils.forum import build_forum_markdown_table, build_section_markdown_table
@@ -518,7 +518,7 @@ async def _query_page_input(msg: Bot.MessageSession, pagename: str, lang: str | 
     options_desc={"-p": "{I18N:wiki.help.magic.option.p}"},
 )
 async def magic_words(msg: Bot.MessageSession, expression: str, page: str | None = None):
-    tokens = _split_command(msg.trigger_msg.partition(" ")[2])
+    tokens = split_command(msg.trigger_msg.partition(" ")[2])
     if tokens and tokens[0] != "magic":
         parsed = parse_argv(tokens, parse_template(["<pagename> [-l <lang>]"])).args
         option = parsed.get("-l")
@@ -1460,7 +1460,7 @@ async def _query_pages_impl(
                         callback=render_callback,
                         callback_once=False,
                         quote=quote,
-                        callback_timeout=TEMPLATE_PREVIEW_TTL if preview_ready else SessionTaskManager.CALLBACK_TTL,
+                        **({"callback_timeout": TEMPLATE_PREVIEW_TTL} if preview_ready else {}),
                     )
                 except SessionFinished as error:
                     if message_tracker and error.args:
@@ -1474,7 +1474,7 @@ async def _query_pages_impl(
                     callback=render_callback,
                     callback_once=False,
                     quote=quote,
-                    callback_timeout=TEMPLATE_PREVIEW_TTL if preview_ready else SessionTaskManager.CALLBACK_TTL,
+                    **({"callback_timeout": TEMPLATE_PREVIEW_TTL} if preview_ready else {}),
                 )
                 if preview_ready and render_callback:
                     await render_callback.preload()

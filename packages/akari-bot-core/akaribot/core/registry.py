@@ -1233,3 +1233,23 @@ class PackageRegistry:
                 if successor in members and successor not in path:
                     queue.append((*path, successor))
         return (*component, start)
+
+
+def package_data(name_or_entry: str | PackageEntry) -> Path:
+    """获取包在实例内的可写数据目录。
+
+    :param name_or_entry: 包名或条目。
+    :return: 数据目录路径。
+    :raises KeyError: 该名称不是已发现的包。
+    """
+    return PackageRegistry.package_data(name_or_entry)
+
+
+def package_assets(name_or_entry: str | PackageEntry) -> Path:
+    """获取包内只读静态资源目录。
+
+    :param name_or_entry: 包名或条目。
+    :return: 资源目录路径。
+    :raises KeyError: 该名称不是已发现的包。
+    """
+    return PackageRegistry.package_assets(name_or_entry)

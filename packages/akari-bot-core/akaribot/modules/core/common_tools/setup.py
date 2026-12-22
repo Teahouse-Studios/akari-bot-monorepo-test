@@ -1,6 +1,7 @@
 from attrs import define
 from typing import Annotated
 
+from akaribot.core.api import format_offset, parse_offset
 from akaribot.core.builtins.bot import Bot
 from akaribot.core.builtins.message.elements import ActionTextElement
 from akaribot.core.builtins.message.internal import ActionText, ButtonFrame, I18NContext, Plain
@@ -12,7 +13,6 @@ from akaribot.core.loader import ModulesManager
 from akaribot.core.types import Choice
 from akaribot.core.utils.button import arrange_buttons
 from akaribot.core.services.cooldown import COMMAND_COOLDOWNS_KEY
-from akaribot.core.utils.timezone import format_offset, parse_offset
 
 setup = module(
     "setup",

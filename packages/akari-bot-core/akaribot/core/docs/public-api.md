@@ -28,7 +28,7 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 | 消息链 | `MessageChain`、`I18NMessageChain`、`PlatformMessageChain`、`MessageNodes` | [消息 API](message-api.md) |
 | 消息元素 | `Plain`、`Image`、`Button` 等内置元素与辅助函数 | [消息 API（进阶）](message-api-advanced.md#消息元素)、[占位符](placeholders.md) |
 | 模块注册 | `module()`、`Bind.Module` | [模块开发](module-development.md) |
-| 命令解析 | `CommandParser` | [公开 API（进阶）](public-api-advanced.md#命令解析) |
+| 命令解析 | `CommandParser`、`split_command()`、`parse_template()`、`parse_argv()` | [公开 API（进阶）](public-api-advanced.md#命令解析) |
 | 模块管理 | `ModulesManager`、`ModuleRuntimeManager` | [公开 API（进阶）](public-api-advanced.md#模块管理) |
 | Hook 系统 | `HookPoint`、Hook 返回值 | [公开 API（进阶）](public-api-advanced.md#hook-系统) |
 | 配置接口 | `CFGManager`、配置模板 | [配置](config.md) |
@@ -182,6 +182,22 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 ### URL 审核
 
 `GlobalURLAllowlist`、`GlobalURLBlocklist`、`URLRule` 与 `evaluate_url_policy()` 校验外链放行策略。
+
+### 时区与时间
+
+- `core_tz()`、`core_now()`、`core_today()`、`core_midnight()`：获取核心默认时区对象，以及核心时区或指定时区的当前时间、当前日期与今日零点。
+- `core_offset()`、`core_offset_text()`：获取核心默认时区偏移量及其规范化字符串。
+- `parse_offset()`、`format_offset()`：解析与格式化时区偏移量字符串。
+
+### 路径与包目录
+
+- `package_data()`：返回包在实例内的可写数据目录。
+- `package_assets()`：返回包内只读静态资源目录。
+- `cache_path`：实例缓存根目录。
+
+### 词库检测
+
+`contain_badwords()` 用于检测文本是否命中已加载的过滤词库。
 
 ## 下一步
 

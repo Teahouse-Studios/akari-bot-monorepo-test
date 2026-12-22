@@ -17,8 +17,8 @@ from akaribot.core.api import (
     post_url,
     download,
     CoreConfig,
+    cache_path,
 )
-from akaribot.core.constants.path import cache_path
 from .chunithm_mapping import *
 from .chunithm_music import Music, TotalList
 from .divingfish_oauth import (

@@ -8,8 +8,7 @@ from PIL import Image as PILImage
 from akari_bot_webrender.functions.options import SectionScreenshotOptions, LegacyScreenshotOptions
 from bs4 import BeautifulSoup, Comment
 
-from akaribot.core.constants.path import cache_path
-from akaribot.core.api import Logger, Locale, get_url, cb64imglst, web_render, ElementScreenshotOptions
+from akaribot.core.api import Logger, Locale, cache_path, get_url, cb64imglst, web_render, ElementScreenshotOptions
 from .diff import DiffError, parse_diff_target, fetch_diff, diff_document
 from .mapping import generate_screenshot_v2_blocklist, infobox_elements
 from .wikilib import WikiInfo, WikiLib

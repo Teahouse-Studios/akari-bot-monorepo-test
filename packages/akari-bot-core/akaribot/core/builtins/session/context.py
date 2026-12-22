@@ -14,6 +14,9 @@ from akaribot.core.builtins.session.terms import build_term_candidates
 from akaribot.core.constants.exceptions import SessionContextUnavailable
 from akaribot.core.logger import Logger
 
+# 单次输入状态提示最长保持 900 秒，防止未收到结束调用时后台任务永久驻留。
+DEFAULT_TYPING_TIMEOUT = 15 * 60
+
 
 class ContextManager(ABC):
     """上下文管理器抽象基类，定义会话上下文、消息发送与权限管理等跨平台接口。
@@ -22,6 +25,7 @@ class ContextManager(ABC):
         - `context`：存储会话上下文的字典，键为 `session_id`，值为平台上下文对象。
         - `features`：会话支持的功能特性对象。
         - `typing_flags`：输入状态标志的事件对象字典。
+        - `typing_tasks`：正在运行的输入状态后台任务字典。
         - `context_marks_hold`：记录上下文被保持的次数，支持嵌套保持。
     """
 
@@ -30,6 +34,8 @@ class ContextManager(ABC):
     features: Features = Features()
 
     typing_flags: dict[str, asyncio.Event] = {}
+
+    typing_tasks: dict[str, asyncio.Task[Any]] = {}
 
     context_marks_hold: dict[str, int] = {}
 
@@ -385,16 +391,35 @@ class ContextManager(ABC):
 
         :param session_info: 会话信息。
         """
+        session_id = session_info.session_id
+        if session_id not in cls.context:
+            raise ValueError("Session not found in context")
+
+        prev_flag = cls.typing_flags.pop(session_id, None)
+        if prev_flag is not None:
+            prev_flag.set()
+        prev_task = cls.typing_tasks.pop(session_id, None)
+        if prev_task is not None and not prev_task.done():
+            prev_task.cancel()
+        if prev_task is not None:
+            await asyncio.gather(prev_task, return_exceptions=True)
+
+        flag = asyncio.Event()
+        cls.typing_flags[session_id] = flag
 
         async def _typing():
-            if session_info.session_id not in cls.context:
-                raise ValueError("Session not found in context")
-            Logger.debug(f"Start typing in session: {session_info.session_id}")
-            flag = asyncio.Event()
-            cls.typing_flags[session_info.session_id] = flag
-            await flag.wait()
+            Logger.debug(f"Start typing in session: {session_id}")
+            try:
+                await asyncio.wait_for(flag.wait(), timeout=DEFAULT_TYPING_TIMEOUT)
+            except TimeoutError:
+                pass
+            finally:
+                if cls.typing_flags.get(session_id) is flag:
+                    cls.typing_flags.pop(session_id, None)
+                if cls.typing_tasks.get(session_id) is asyncio.current_task():
+                    cls.typing_tasks.pop(session_id, None)
 
-        asyncio.create_task(_typing())
+        cls.typing_tasks[session_id] = asyncio.create_task(_typing(), name=f"context-typing-{session_id}")
 
     @classmethod
     @abstractmethod
@@ -403,12 +428,16 @@ class ContextManager(ABC):
 
         :param session_info: 会话信息。
         """
+        session_id = session_info.session_id
         if session_info.session_id not in cls.context:
             raise ValueError("Session not found in context")
-        if session_info.session_id in cls.typing_flags:
-            cls.typing_flags[session_info.session_id].set()
-            del cls.typing_flags[session_info.session_id]
-        Logger.debug(f"End typing in session: {session_info.session_id}")
+        flag = cls.typing_flags.pop(session_id, None)
+        if flag is not None:
+            flag.set()
+        task = cls.typing_tasks.pop(session_id, None)
+        if task is not None:
+            await asyncio.gather(task, return_exceptions=True)
+        Logger.debug(f"End typing in session: {session_id}")
 
     @classmethod
     @abstractmethod

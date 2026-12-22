@@ -5,8 +5,7 @@ from urllib import parse
 import orjson
 
 from akaribot.core.api import platform_name_of
-from akaribot.core.api import Bot, MessageChain, Plain, Image, Url, I18NContext, module, Locale, get_url
-from akaribot.core.utils.timezone import core_today
+from akaribot.core.api import Bot, MessageChain, Plain, Image, Url, I18NContext, module, Locale, get_url, core_today
 
 
 async def get_weekly(with_img=False, zh_tw=False):

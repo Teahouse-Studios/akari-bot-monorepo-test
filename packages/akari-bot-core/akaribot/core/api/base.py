@@ -148,6 +148,7 @@ __all__ = [
     "arrange_buttons",
     "attach_public_ip_guard",
     "build_button_rows",
+    "cache_path",
     "cb64imglst",
     "check",
     "check_bool",
@@ -161,7 +162,14 @@ __all__ = [
     "confirm_command_default",
     "find_brand_asset",
     "confirm_prompt_key",
+    "contain_badwords",
     "converter",
+    "core_midnight",
+    "core_now",
+    "core_offset",
+    "core_offset_text",
+    "core_today",
+    "core_tz",
     "cost_petal",
     "delete_url",
     "dev_mode",
@@ -172,6 +180,7 @@ __all__ = [
     "evaluate_url_policy",
     "fetch_module_db",
     "find_font",
+    "format_offset",
     "format_table_code",
     "gained_petal",
     "get_available_locales",
@@ -203,6 +212,11 @@ __all__ = [
     "normalize_button_click_limit",
     "on_bot_config",
     "on_module_config",
+    "package_assets",
+    "package_data",
+    "parse_argv",
+    "parse_offset",
+    "parse_template",
     "patch_url",
     "post_url",
     "private_ip_check",
@@ -221,6 +235,7 @@ __all__ = [
     "reset_petals_if_due",
     "should_yield_channel",
     "sign_get_petal",
+    "split_command",
     "ssl_verify",
     "svg_render",
     "templates_to_str",
@@ -237,8 +252,16 @@ __all__ = [
 if TYPE_CHECKING:
     # 独立于配置系统的符号，CLI 与发现层在配置就绪之前即可使用。
     from akaribot.core.builtins.message.mention import InlineMention, iter_at_code, render_at_code, wrap_sender_id
-    from akaribot.core.builtins.parser.args import ArgumentPattern, Template, templates_to_str
+    from akaribot.core.builtins.parser.args import (
+        ArgumentPattern,
+        Template,
+        parse_argv,
+        parse_template,
+        templates_to_str,
+    )
     from akaribot.core.constants import config_filename, dev_mode
+    from akaribot.core.constants.path import cache_path
+    from akaribot.core.registry import package_assets, package_data
     from akaribot.core.constants.default import (
         confirm_command_default,
         lang_list,
@@ -268,6 +291,16 @@ if TYPE_CHECKING:
     from akaribot.core.utils.container import ExpiringTempDict, TokenBucket
     from akaribot.core.utils.func import chunk_list, is_float, is_int, truncate_text
     from akaribot.core.utils.table import escape_table_cell, format_table_code, resolve_table_columns
+    from akaribot.core.utils.timezone import (
+        core_midnight,
+        core_now,
+        core_offset,
+        core_offset_text,
+        core_today,
+        core_tz,
+        format_offset,
+        parse_offset,
+    )
 
     # 机器人与会话，即模块函数的输入参数与运行环境。
     from akaribot.core.alive import Alive
@@ -339,7 +372,7 @@ if TYPE_CHECKING:
     )
 
     # 模块注册与解析，用于声明模块、命令模板与解析 Hook。
-    from akaribot.core.builtins.parser.command import CommandParser
+    from akaribot.core.builtins.parser.command import CommandParser, split_command
     from akaribot.core.builtins.parser.hooks import Handled, HookPoint, RecoveryProposal, Stop, StopScope
     from akaribot.core.component import Bind, module
     from akaribot.core.loader import ModulesManager
@@ -385,6 +418,7 @@ if TYPE_CHECKING:
     from akaribot.core.smtp import email_report_enabled, send_email, send_report
 
     # 工具集合，涵盖网络、随机、缓存、图像、表格、按钮、游戏、经济与 URL 审核。
+    from akaribot.core.builtins.filter import contain_badwords
     from akaribot.core.services.cooldown import CoolDown
     from akaribot.core.services.dirty_check import check, check_bool, rickroll
     from akaribot.core.services.game import GAME_EXPIRED, PlayState
@@ -445,6 +479,7 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
     "akaribot.core.alive": ("Alive",),
     "akaribot.core.builtins.bot": ("Bot",),
     "akaribot.core.builtins.converter": ("converter",),
+    "akaribot.core.builtins.filter": ("contain_badwords",),
     "akaribot.core.builtins.types": ("MessageElement",),
     "akaribot.core.builtins.message.chain": (
         "Chainable",
@@ -499,8 +534,14 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
         "Video",
     ),
     "akaribot.core.builtins.message.mention": ("InlineMention", "iter_at_code", "render_at_code", "wrap_sender_id"),
-    "akaribot.core.builtins.parser.args": ("ArgumentPattern", "Template", "templates_to_str"),
-    "akaribot.core.builtins.parser.command": ("CommandParser",),
+    "akaribot.core.builtins.parser.args": (
+        "ArgumentPattern",
+        "Template",
+        "parse_argv",
+        "parse_template",
+        "templates_to_str",
+    ),
+    "akaribot.core.builtins.parser.command": ("CommandParser", "split_command"),
     "akaribot.core.builtins.parser.hooks": ("Handled", "HookPoint", "RecoveryProposal", "Stop", "StopScope"),
     "akaribot.core.builtins.session.features": ("Features",),
     "akaribot.core.builtins.session.info": ("EventInfo", "SessionInfo"),
@@ -540,6 +581,7 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
         "WaitCancelException",
     ),
     "akaribot.core.constants.info": ("Info", "Secret"),
+    "akaribot.core.constants.path": ("cache_path",),
     "akaribot.core.database": ("fetch_module_db", "get_model_fields", "get_model_names"),
     "akaribot.core.database.base": ("DBModel",),
     "akaribot.core.database.migration": ("MigrationContext",),
@@ -565,6 +607,7 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
     "akaribot.core.module_runtime": ("ModuleRuntimeManager",),
     "akaribot.core.queue.contracts": ("ServerAPI",),
     "akaribot.core.queue.errors": ("RpcError",),
+    "akaribot.core.registry": ("package_assets", "package_data"),
     "akaribot.core.scheduler": ("AndTrigger", "CronTrigger", "DateTrigger", "IntervalTrigger", "OrTrigger"),
     "akaribot.core.server.terminate": ("is_restart_requested", "restart"),
     "akaribot.core.smtp": ("email_report_enabled", "send_email", "send_report"),
@@ -616,6 +659,16 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
     "akaribot.core.utils.platform_scope": ("platform_name_of",),
     "akaribot.core.utils.random": ("Random", "SecureRandom"),
     "akaribot.core.utils.table": ("escape_table_cell", "format_table_code", "resolve_table_columns"),
+    "akaribot.core.utils.timezone": (
+        "core_midnight",
+        "core_now",
+        "core_offset",
+        "core_offset_text",
+        "core_today",
+        "core_tz",
+        "format_offset",
+        "parse_offset",
+    ),
     "akaribot.core.utils.url_audit": (
         "GlobalURLAllowlist",
         "GlobalURLBlocklist",

@@ -17,8 +17,8 @@ from akaribot.core.api import (
     get_url,
     post_url,
     CoreConfig,
+    cache_path,
 )
-from akaribot.core.constants.path import cache_path
 from .divingfish_oauth import (
     DF_OAUTH_ENABLED,
     DivingFishTokenRevoked,

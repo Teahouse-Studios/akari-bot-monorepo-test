@@ -9,14 +9,21 @@ from akaribot.core.registry import PackageRegistry
 _locale_snapshot_errors: list[str] | None = None
 
 
-def _load_locale_snapshot() -> list[str]:
-    # 语言包快照在同一进程内仅构建一次，避免每个入口重复计算全部语言文件的哈希值。
-    # 翻译连接仍逐次重置，确保每个用例从干净的翻译状态开始。
+def ensure_locale_snapshot() -> list[str]:
+    """构建并连接 ``akari-bot`` 语言包快照。
+
+    同一进程内仅构建 1 次快照，每次调用均重新连接 ``akari-bot`` 命名空间。
+
+    :return: 快照构建阶段产生的错误列表。
+    """
     global _locale_snapshot_errors
     if _locale_snapshot_errors is None:
         _locale_snapshot_errors = build_locale_snapshot(list(lang_list.keys()), collect_locale_paths(), "akari-bot")
     connect_locale_snapshot("akari-bot")
     return _locale_snapshot_errors
+
+
+_load_locale_snapshot = ensure_locale_snapshot
 
 
 def apply_monkey_patch(module, monkey_patches: dict[str, object] | None):
@@ -36,7 +43,7 @@ async def load_modules(show_logs=True, monkey_patches: dict[str, object] | None 
     set_default_peer(JobQueueServer)
 
     err_prompt = []
-    locale_loaded_err = _load_locale_snapshot()
+    locale_loaded_err = ensure_locale_snapshot()
     if locale_loaded_err:
         err_prompt.append("I18N loaded failed:")
         err_prompt.append("\n".join(locale_loaded_err))

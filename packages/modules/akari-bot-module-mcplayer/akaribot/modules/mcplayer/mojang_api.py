@@ -1,8 +1,7 @@
 import orjson
 from PIL import Image as PILImage
 
-from akaribot.core.constants.path import cache_path
-from akaribot.core.api import Logger, get_url, download
+from akaribot.core.api import Logger, cache_path, get_url, download
 
 
 async def uuid_to_name(uuid):

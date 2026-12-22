@@ -6,8 +6,7 @@ from attrs import define
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from akaribot.core.api import I18NContext, Logger, evaluate_url_policy
-from akaribot.core.builtins.filter import contain_badwords
+from akaribot.core.api import I18NContext, Logger, contain_badwords, evaluate_url_policy
 from akaribot.core.services import dirty_check
 from .magic import extract_expressions
 from .preview_render import PreviewRequests, render_preview_document, render_shell_document

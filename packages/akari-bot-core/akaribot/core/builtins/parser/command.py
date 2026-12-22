@@ -145,11 +145,16 @@ def _resolve_template_table(
     return table
 
 
-def _split_command(command: str) -> list[CommandToken]:
+def split_command(command: str) -> list[CommandToken]:
+    """将命令字符串按空白与匹配引号切分为带间隔信息的 token 列表。
+
+    :param command: 待切分的命令字符串。
+    :return: 切分所得的 token 列表。
+    """
     # 与标准 shell 不同，仅当整段参数被一对匹配引号包裹时引号才作分组符号去除，例如 `'"multi word"'`
     # 解析为 `['multi word']`，而 `'a"b"c'` 与 `'"a b'` 原样保留。选项的内联值例外，
     # `'--lang="zh cn"'` 中的引号紧跟在 `=` 之后，同样作为分组符号。
-    split_command = []
+    tokens: list[CommandToken] = []
     index = 0
     length = len(command)
     gap = ""
@@ -165,7 +170,7 @@ def _split_command(command: str) -> list[CommandToken]:
         if quote in _QUOTE_CHARS:
             end = command.find(quote, index + 1)
             if end != -1 and (end + 1 == length or command[end + 1].isspace()):
-                split_command.append(CommandToken(command[index + 1 : end], gap))
+                tokens.append(CommandToken(command[index + 1 : end], gap))
                 gap = ""
                 index = end + 1
                 continue
@@ -187,10 +192,13 @@ def _split_command(command: str) -> list[CommandToken]:
             token.append(command[index:end])
             index = end
 
-        split_command.append(CommandToken("".join(token), gap))
+        tokens.append(CommandToken("".join(token), gap))
         gap = ""
 
-    return split_command
+    return tokens
+
+
+_split_command = split_command
 
 
 class CommandParser:

@@ -30,15 +30,15 @@ class JobQueuesTable(DBModel):
     ACTIVE_TIMEOUT_SECONDS: ClassVar[int] = DEFAULT_TIMEOUT_SECONDS
 
     task_id = fields.UUIDField(primary_key=True)
-    correlation_id = fields.UUIDField(null=True, index=True)
-    source_peer_id = fields.CharField(max_length=128, null=True, index=True)
+    correlation_id = fields.UUIDField(null=True, db_index=True)
+    source_peer_id = fields.CharField(max_length=128, null=True, db_index=True)
     target_peer = fields.CharField(max_length=512)
     message_kind = fields.CharField(max_length=16, default="rpc")
     expects_response = fields.BooleanField(default=True)
     action = fields.CharField(max_length=512)
     args = fields.JSONField(default={})
     status = fields.CharField(max_length=32, default="pending")
-    claimed_by = fields.CharField(max_length=128, null=True, index=True)
+    claimed_by = fields.CharField(max_length=128, null=True, db_index=True)
     result = fields.JSONField(default={})
     timestamp = fields.DatetimeField(auto_now_add=True)
 
@@ -187,15 +187,15 @@ class JobQueuePeersTable(DBModel):
     """JobQueue 节点注册表。租约是在线状态的唯一来源。"""
 
     peer_id = fields.CharField(max_length=128, primary_key=True)
-    node_id = fields.CharField(max_length=128, null=True, index=True)
-    role = fields.CharField(max_length=32, index=True)
-    service = fields.CharField(max_length=128, index=True)
-    state = fields.CharField(max_length=16, default="starting", index=True)
+    node_id = fields.CharField(max_length=128, null=True, db_index=True)
+    role = fields.CharField(max_length=32, db_index=True)
+    service = fields.CharField(max_length=128, db_index=True)
+    state = fields.CharField(max_length=16, default="starting", db_index=True)
     capabilities = fields.JSONField(default=list)
     metadata = fields.JSONField(default=dict)
     started_at = fields.DatetimeField(auto_now_add=True)
     heartbeat_at = fields.DatetimeField(auto_now=True)
-    lease_until = fields.DatetimeField(index=True)
+    lease_until = fields.DatetimeField(db_index=True)
 
     class Meta(DBModel.Meta):
         abstract = False

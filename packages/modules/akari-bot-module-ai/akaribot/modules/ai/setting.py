@@ -6,12 +6,11 @@ from string import Template
 
 import yaml
 
-from akaribot.core.registry import PackageRegistry
-from akaribot.core.utils.timezone import core_now, core_tz
+from akaribot.core.api import core_now, core_tz, package_data
 from .config import AiConfig
 
 ai_module_path = Path(__file__).parent
-ai_data_path = PackageRegistry.package_data("ai")
+ai_data_path = package_data("ai")
 
 
 class _InstructionsTemplate(Template):

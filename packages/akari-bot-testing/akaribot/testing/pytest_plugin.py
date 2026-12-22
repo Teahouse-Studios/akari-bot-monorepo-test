@@ -103,8 +103,9 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
 
 async def prepare_runtime() -> None:
-    """重建内存数据库与模块注册表，使每个测试项均具备独立的初始状态。"""
+    """重建内存数据库、模块注册表并恢复 ``akari-bot`` 语言快照，使每个测试项均具备独立的初始状态。"""
     from .mock.database import close_db, get_last_init_error, init_db
+    from .mock.loader import ensure_locale_snapshot
     from akaribot.core.loader import ModulesManager
 
     await close_db()
@@ -112,6 +113,8 @@ async def prepare_runtime() -> None:
         raise RuntimeError(f"测试数据库初始化失败。\n{get_last_init_error()}")
     # 模块注册表与 Hook 订阅是进程级状态，用例可能将其修改或停用。
     ModulesManager.refresh()
+    # 同进程运行的 CLI 用例会切换语言快照命名空间，此处切换回核心与模块快照。
+    ensure_locale_snapshot()
 
 
 @pytest.hookimpl(tryfirst=True)

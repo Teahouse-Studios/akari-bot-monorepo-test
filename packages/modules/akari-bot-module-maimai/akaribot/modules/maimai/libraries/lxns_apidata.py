@@ -4,8 +4,7 @@ from typing import Any
 
 import orjson
 
-from akaribot.core.api import Bot, ActionText, ActionTextElement, I18NContext, ConfigValueError, Logger
-from akaribot.core.constants.path import cache_path
+from akaribot.core.api import Bot, ActionText, ActionTextElement, I18NContext, ConfigValueError, Logger, cache_path
 from .lxns_oauth import (
     LXNS_API_BASE,
     LXNS_DEVELOPER_ENABLED,

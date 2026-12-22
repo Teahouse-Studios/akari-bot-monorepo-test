@@ -797,6 +797,10 @@ def jobqueue_hub_go(stop_event, ready_event):
 binary_mode = not sys.argv[0].endswith(".py")
 
 
+def _has_adapter_processes(proc_list) -> bool:
+    return any(p.name not in ("server", "jobqueue-hub") for p in proc_list)
+
+
 async def run_bot():
     global server_stop_event, jobqueue_hub_stop_event, adapters_host_stop_event
 
@@ -848,16 +852,17 @@ async def run_bot():
 
     def restart_bot_process(instance: AdapterInstance):
         client_name = instance.client_name
+        attempt_key = (instance.platform, instance.instance_id)
         if (
-            client_name not in failed_to_start_attempts
-            or time.time() - failed_to_start_attempts[client_name]["timestamp"] > 60
+            attempt_key not in failed_to_start_attempts
+            or time.time() - failed_to_start_attempts[attempt_key]["timestamp"] > 60
         ):
-            failed_to_start_attempts[client_name] = {}
-            failed_to_start_attempts[client_name]["count"] = 0
-            failed_to_start_attempts[client_name]["timestamp"] = time.time()
-        failed_to_start_attempts[client_name]["count"] += 1
-        failed_to_start_attempts[client_name]["timestamp"] = time.time()
-        if failed_to_start_attempts[client_name]["count"] >= 3:
+            failed_to_start_attempts[attempt_key] = {}
+            failed_to_start_attempts[attempt_key]["count"] = 0
+            failed_to_start_attempts[attempt_key]["timestamp"] = time.time()
+        failed_to_start_attempts[attempt_key]["count"] += 1
+        failed_to_start_attempts[attempt_key]["timestamp"] = time.time()
+        if failed_to_start_attempts[attempt_key]["count"] >= 3:
             Logger.error(f"Bot {client_name} failed to start 3 times, abort to restart, please check the log.")
             return
 
@@ -951,7 +956,7 @@ async def run_bot():
     server_process.start()
     processes.append(server_process)
 
-    while len(processes) > 1:
+    while _has_adapter_processes(processes):
         for p in processes:
             if p.is_alive():
                 continue

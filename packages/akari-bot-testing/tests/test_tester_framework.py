@@ -1015,6 +1015,39 @@ async def _test_mock_session_captures_i18n_across_multi_turn_sessions():
     )
 
 
+async def _test_prepare_runtime_restores_locale_snapshot_after_cli_i18n():
+    from akari_bot_i18n import i18n as i18n_backend
+    from akaribot.cli import i18n as cli_i18n
+    from akaribot.core.i18n import Locale
+    from akaribot.testing import HasI18N
+    from akaribot.testing.mock.loader import ensure_locale_snapshot
+    from akaribot.testing.pytest_plugin import prepare_runtime
+
+    try:
+        cli_before = cli_i18n.t("cli.app.help")
+        if cli_before == "cli.app.help":
+            return False
+        if not str(getattr(i18n_backend, "_connected_namespace", "")).startswith("akaribot-cli"):
+            return False
+
+        await prepare_runtime()
+        if getattr(i18n_backend, "_connected_namespace", None) != "akari-bot":
+            return False
+
+        core_locale = Locale("zh_cn")
+        if core_locale["parser.module.disabled.prompt"] is None:
+            return False
+        if core_locale["coin.message.mix.head_and_tail"] is None:
+            return False
+        if await HasI18N("parser.module.disabled.prompt").match({"output": []}) is not False:
+            return False
+
+        cli_after = cli_i18n.t("cli.app.help")
+        return cli_after == cli_before and cli_after != "cli.app.help"
+    finally:
+        ensure_locale_snapshot()
+
+
 @func_case
 async def test_tester_framework(tester: Tester):
     """akaribot.testing 测试框架自身一致性测试"""
@@ -1075,6 +1108,10 @@ async def test_tester_framework(tester: Tester):
     await tester.test(
         _test_mock_session_captures_i18n_across_multi_turn_sessions,
         "模拟会话捕获多语言记录并跨多轮父会话汇总测试",
+    )
+    await tester.test(
+        _test_prepare_runtime_restores_locale_snapshot_after_cli_i18n,
+        "prepare_runtime 在 CLI 文案调用后恢复核心与模块语言快照测试",
     )
 
     return tester

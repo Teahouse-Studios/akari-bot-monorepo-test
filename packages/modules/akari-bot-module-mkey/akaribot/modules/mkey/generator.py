@@ -29,8 +29,7 @@ from Crypto.Util import Counter
 from Crypto.Util.number import bytes_to_long
 from Crypto.Util.strxor import strxor
 
-from akaribot.core.api import is_int
-from akaribot.core.utils.timezone import core_today
+from akaribot.core.api import core_today, is_int
 
 
 class MkeyGenerator:

@@ -107,6 +107,144 @@ async def _test_release_context_tolerates_prior_platform_cleanup():
         ContextManager.context_marks_hold.pop(session_id, None)
 
 
+async def _test_context_manager_typing_lifecycle():
+    class _TestContextManager(ContextManager):
+        context = {}
+        typing_flags = {}
+        typing_tasks = {}
+
+        @classmethod
+        async def check_native_permission(cls, session_info, user_id=None):
+            return False
+
+        @classmethod
+        async def check_bot_state(cls, session_info):
+            raise NotImplementedError
+
+        @classmethod
+        async def send_message(cls, session_info, message, quote=True):
+            return []
+
+        @classmethod
+        async def send_private_msg(cls, session_info, user_id, message):
+            return []
+
+        @classmethod
+        async def delete_message(cls, session_info, message_id, reason=None):
+            return None
+
+        @classmethod
+        async def restrict_member(cls, session_info, user_id, duration=None, reason=None):
+            return None
+
+        @classmethod
+        async def unrestrict_member(cls, session_info, user_id):
+            return None
+
+        @classmethod
+        async def kick_member(cls, session_info, user_id, reason=None):
+            return None
+
+        @classmethod
+        async def ban_member(cls, session_info, user_id, reason=None):
+            return None
+
+        @classmethod
+        async def unban_member(cls, session_info, user_id):
+            return None
+
+        @classmethod
+        async def grant_permission_group(cls, session_info, user_id, permission_group_id, reason=None):
+            return None
+
+        @classmethod
+        async def revoke_permission_group(cls, session_info, user_id, permission_group_id, reason=None):
+            return None
+
+        @classmethod
+        async def add_reaction(cls, session_info, message_id, emoji):
+            return None
+
+        @classmethod
+        async def remove_reaction(cls, session_info, message_id, emoji):
+            return None
+
+        @classmethod
+        async def start_typing(cls, session_info):
+            await super().start_typing(session_info)
+
+        @classmethod
+        async def end_typing(cls, session_info):
+            await super().end_typing(session_info)
+
+        @classmethod
+        async def error_signal(cls, session_info):
+            return None
+
+    missing = SimpleNamespace(session_id="missing-typing-session")
+    active = SimpleNamespace(session_id="active-typing-session")
+    _TestContextManager.context[active.session_id] = object()
+    try:
+        before_tasks = set(asyncio.all_tasks())
+        try:
+            await _TestContextManager.start_typing(missing)
+        except ValueError as exc:
+            if str(exc) != "Session not found in context":
+                return False
+        else:
+            return False
+        if (
+            missing.session_id in _TestContextManager.typing_flags
+            or missing.session_id in _TestContextManager.typing_tasks
+            or set(asyncio.all_tasks()) != before_tasks
+        ):
+            return False
+
+        try:
+            await _TestContextManager.end_typing(missing)
+        except ValueError as exc:
+            if str(exc) != "Session not found in context":
+                return False
+        else:
+            return False
+
+        await _TestContextManager.start_typing(active)
+        first_flag = _TestContextManager.typing_flags.get(active.session_id)
+        first_task = _TestContextManager.typing_tasks.get(active.session_id)
+        if first_flag is None or first_task is None or first_task.done():
+            return False
+
+        await _TestContextManager.start_typing(active)
+        second_flag = _TestContextManager.typing_flags.get(active.session_id)
+        second_task = _TestContextManager.typing_tasks.get(active.session_id)
+        if (
+            not first_flag.is_set()
+            or not first_task.done()
+            or second_flag is None
+            or second_task is None
+            or second_flag is first_flag
+            or second_task is first_task
+            or second_task.done()
+        ):
+            return False
+
+        await _TestContextManager.end_typing(active)
+        return (
+            second_flag.is_set()
+            and second_task.done()
+            and active.session_id not in _TestContextManager.typing_flags
+            and active.session_id not in _TestContextManager.typing_tasks
+        )
+    finally:
+        for task in list(_TestContextManager.typing_tasks.values()):
+            task.cancel()
+        if _TestContextManager.typing_tasks:
+            await asyncio.gather(*_TestContextManager.typing_tasks.values(), return_exceptions=True)
+        _TestContextManager.context.clear()
+        _TestContextManager.typing_flags.clear()
+        _TestContextManager.typing_tasks.clear()
+
+
 async def _test_hold_normalizes_remote_context_unavailable():
     from akaribot.core.builtins.session.internal import MessageSession
 
@@ -3364,6 +3502,7 @@ async def test_features(tester: Tester):
     await tester.test(_test_features_inject_action_text, "support_action_text 注入测试")
     await tester.test(_test_check_bot_state_records_session_info, "BotState 写入 SessionInfo 测试")
     await tester.test(_test_release_context_tolerates_prior_platform_cleanup, "平台先清理后的上下文释放测试")
+    await tester.test(_test_context_manager_typing_lifecycle, "ContextManager 输入状态任务生命周期与缺失校验测试")
     await tester.test(_test_hold_normalizes_remote_context_unavailable, "跨进程 hold 上下文缺失规范化测试")
     await tester.test(_test_session_refresh_updates_derived_union_state, "SessionInfo 刷新派生状态测试")
     await tester.test(_test_session_refresh_does_not_recreate_deleted_unions, "SessionInfo 刷新不重新创建已删除 Union")

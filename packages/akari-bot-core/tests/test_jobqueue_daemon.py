@@ -5,11 +5,13 @@ import json
 import os
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
 import bot as daemon
+from akaribot.core.config.core import CoreConfig
 from akaribot.core.config.jobqueue import JobQueueConfig, JobQueueSecretConfig
 from akaribot.core.registry import PackageEntry, PackageManifest, PackageRegistry
 from akaribot.testing import func_case, Tester
@@ -40,9 +42,12 @@ class _FakeProcess:
     closed: bool = False
     terminated: bool = False
     killed: bool = False
+    forced_exitcode: int | None = None
 
     @property
     def exitcode(self) -> int | None:
+        if self.context.use_forced_exitcode:
+            return self.forced_exitcode
         if self.name == "jobqueue-hub" and not self.context.hub_ready:
             return 7
         if self.name == "server":
@@ -53,6 +58,8 @@ class _FakeProcess:
         self.started = True
         if self.name == "jobqueue-hub" and self.context.hub_ready and len(self.args) > 1:
             self.args[1].set()
+        if self.context.on_start is not None:
+            self.context.on_start(self)
 
     def is_alive(self) -> bool:
         return self.started and self.exitcode is None and not self.terminated and not self.killed
@@ -71,8 +78,16 @@ class _FakeProcess:
 
 
 class _FakeContext:
-    def __init__(self, *, hub_ready: bool = True):
+    def __init__(
+        self,
+        *,
+        hub_ready: bool = True,
+        use_forced_exitcode: bool = False,
+        on_start: Callable[[_FakeProcess], None] | None = None,
+    ):
         self.hub_ready = hub_ready
+        self.use_forced_exitcode = use_forced_exitcode
+        self.on_start = on_start
         self.created: list[_FakeProcess] = []
 
     @staticmethod
@@ -367,11 +382,196 @@ def _test_reexec_self_clears_readonly_closes_lock_and_invokes_execv():
             os.environ[run_module.CONFIG_READONLY_ENV] = original_readonly
 
 
+async def _test_embedded_hub_exits_when_all_adapters_exit():
+    original_sleep = asyncio.sleep
+
+    async def _yield_sleep(_seconds: float) -> None:
+        await original_sleep(0)
+
+    for adapter_exitcode in (78, 0):
+
+        def _on_start(proc: _FakeProcess, code: int = adapter_exitcode) -> None:
+            if proc.name == _TEST_PLATFORM:
+                proc.forced_exitcode = code
+
+        context = _FakeContext(hub_ready=True, use_forced_exitcode=True, on_start=_on_start)
+        original_readonly = os.environ.get(daemon.CONFIG_READONLY_ENV)
+        original_i18n_cache = os.environ.get("AKARI_BOT_I18N_CACHE_DIR")
+        daemon.processes.clear()
+        daemon.disabled_bots.clear()
+        daemon.server_stop_event = None
+        daemon.jobqueue_hub_stop_event = None
+        daemon.adapters_host_stop_event = None
+        try:
+            with (
+                patch.object(daemon.multiprocessing, "get_context", return_value=context),
+                patch.object(daemon.asyncio, "sleep", side_effect=_yield_sleep),
+                patch.object(PackageRegistry, "adapters", side_effect=_fake_adapters),
+                patch.object(
+                    daemon,
+                    "discover_adapter_instances",
+                    return_value=[
+                        daemon.AdapterInstance(
+                            platform=_TEST_PLATFORM,
+                            instance_id="",
+                            client_name=_TEST_PLATFORM,
+                            table=f"bot_{_TEST_PLATFORM}",
+                        )
+                    ],
+                ),
+                mock_config(
+                    JobQueueConfig,
+                    jobqueue_backend="websocket",
+                    jobqueue_websocket_mode="embedded",
+                    jobqueue_websocket_url="ws://127.0.0.1:8765/jobqueue",
+                    jobqueue_websocket_queue_size=1000,
+                    jobqueue_websocket_max_message_bytes=1048576,
+                    jobqueue_websocket_command_timeout=10,
+                ),
+                mock_config(JobQueueSecretConfig, jobqueue_websocket_token=""),
+            ):
+                try:
+                    await asyncio.wait_for(daemon.run_bot(), timeout=5.0)
+                except SystemExit as exc:
+                    if exc.code != 1:
+                        return False
+                else:
+                    return False
+                remaining = [proc.name for proc in daemon.processes]
+                if remaining != ["jobqueue-hub", "server"]:
+                    return False
+        finally:
+            daemon.processes.clear()
+            daemon.disabled_bots.clear()
+            daemon.server_stop_event = None
+            daemon.jobqueue_hub_stop_event = None
+            daemon.adapters_host_stop_event = None
+            if original_readonly is None:
+                os.environ.pop(daemon.CONFIG_READONLY_ENV, None)
+            else:
+                os.environ[daemon.CONFIG_READONLY_ENV] = original_readonly
+            if original_i18n_cache is None:
+                os.environ.pop("AKARI_BOT_I18N_CACHE_DIR", None)
+            else:
+                os.environ["AKARI_BOT_I18N_CACHE_DIR"] = original_i18n_cache
+    return True
+
+
+async def _test_restart_attempts_isolated_by_platform_and_instance_id():
+    original_sleep = asyncio.sleep
+
+    first = daemon.AdapterInstance(
+        platform="alpha",
+        instance_id="1",
+        client_name="shared-name",
+        table="bot_alpha_1",
+    )
+    second = daemon.AdapterInstance(
+        platform="beta",
+        instance_id="1",
+        client_name="shared-name",
+        table="bot_beta_1",
+    )
+    starts = {"alpha": 0, "beta": 0}
+    second_initial: list[_FakeProcess] = []
+    server_proc: list[_FakeProcess] = []
+
+    async def _yield_sleep(_seconds: float) -> None:
+        # 确认第一个实例已达到 3 次失败上限并被放弃重启后，再让同名第二个实例失败。
+        if (
+            daemon.failed_to_start_attempts.get(("alpha", "1"), {}).get("count") == 3
+            and second_initial
+            and second_initial[0].forced_exitcode is None
+        ):
+            second_initial[0].forced_exitcode = 1
+        await original_sleep(0)
+
+    def _on_start(proc: _FakeProcess) -> None:
+        if proc.name == "server":
+            server_proc.append(proc)
+            return
+        if proc.name == "jobqueue-hub":
+            return
+        platform = proc.args[0]
+        starts[platform] += 1
+        if platform == "alpha":
+            proc.forced_exitcode = 1
+        elif platform == "beta":
+            if starts["beta"] == 1:
+                second_initial.append(proc)
+            elif starts["beta"] == 2 and server_proc:
+                server_proc[0].forced_exitcode = 0
+
+    context = _FakeContext(hub_ready=True, use_forced_exitcode=True, on_start=_on_start)
+    original_readonly = os.environ.get(daemon.CONFIG_READONLY_ENV)
+    original_i18n_cache = os.environ.get("AKARI_BOT_I18N_CACHE_DIR")
+    daemon.processes.clear()
+    daemon.disabled_bots.clear()
+    daemon.failed_to_start_attempts.clear()
+    daemon.server_stop_event = None
+    daemon.jobqueue_hub_stop_event = None
+    daemon.adapters_host_stop_event = None
+    try:
+        with (
+            patch.object(daemon.multiprocessing, "get_context", return_value=context),
+            patch.object(daemon.asyncio, "sleep", side_effect=_yield_sleep),
+            patch.object(daemon, "check_instance_conflicts", return_value=None),
+            patch.object(daemon, "discover_adapter_instances", return_value=[first, second]),
+            mock_config(CoreConfig, shared_adapter_host=False, isolated_adapters=[]),
+            mock_config(
+                JobQueueConfig,
+                jobqueue_backend="websocket",
+                jobqueue_websocket_mode="external",
+                jobqueue_websocket_url="ws://127.0.0.1:8765/jobqueue",
+                jobqueue_websocket_queue_size=1000,
+                jobqueue_websocket_max_message_bytes=1048576,
+                jobqueue_websocket_command_timeout=10,
+            ),
+            mock_config(JobQueueSecretConfig, jobqueue_websocket_token=""),
+        ):
+            try:
+                await asyncio.wait_for(daemon.run_bot(), timeout=5.0)
+            except SystemExit as exc:
+                if exc.code != 0:
+                    return False
+            else:
+                return False
+            return (
+                starts == {"alpha": 3, "beta": 2}
+                and "shared-name" not in daemon.failed_to_start_attempts
+                and daemon.failed_to_start_attempts[("alpha", "1")]["count"] == 3
+                and daemon.failed_to_start_attempts[("beta", "1")]["count"] == 1
+            )
+    finally:
+        daemon.processes.clear()
+        daemon.disabled_bots.clear()
+        daemon.failed_to_start_attempts.clear()
+        daemon.server_stop_event = None
+        daemon.jobqueue_hub_stop_event = None
+        daemon.adapters_host_stop_event = None
+        if original_readonly is None:
+            os.environ.pop(daemon.CONFIG_READONLY_ENV, None)
+        else:
+            os.environ[daemon.CONFIG_READONLY_ENV] = original_readonly
+        if original_i18n_cache is None:
+            os.environ.pop("AKARI_BOT_I18N_CACHE_DIR", None)
+        else:
+            os.environ["AKARI_BOT_I18N_CACHE_DIR"] = original_i18n_cache
+
+
 @func_case
 async def test_jobqueue_daemon(tester: Tester):
     await tester.test(_test_embedded_hub_starts_before_peers, "内置 WebSocket Hub 先于节点启动")
     await tester.test(_test_external_and_database_backends_skip_hub, "外部 Hub 与数据库后端不启动内置 Hub")
     await tester.test(_test_embedded_hub_start_failure_rolls_back, "内置 WebSocket Hub 启动失败回滚")
+    await tester.test(
+        _test_embedded_hub_exits_when_all_adapters_exit,
+        "内置 WebSocket Hub 模式下适配器全部退出时守护进程退出",
+    )
+    await tester.test(
+        _test_restart_attempts_isolated_by_platform_and_instance_id,
+        "同名不同实例的适配器失败重启计数相互独立",
+    )
     await tester.test(
         _test_invalid_websocket_mode_fails_before_starting_processes, "无效 WebSocket Hub 模式在启动前失败"
     )

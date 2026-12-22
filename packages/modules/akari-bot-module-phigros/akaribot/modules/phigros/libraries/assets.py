@@ -6,14 +6,13 @@ from pathlib import Path
 
 import orjson
 
-from akaribot.core.api import Logger, random_cache_path, get_url, download
-from akaribot.core.registry import PackageRegistry
+from akaribot.core.api import Logger, random_cache_path, get_url, download, package_data
 
 pgr_module_path = Path(__file__).parent.parent
 # assets 仅存放随模块安装包分发的静态资源，下载所得的曲目信息、版本号与曲目封面写入实例数据目录。
 # 仅在写入时创建目录，避免导入模块或读取路径时在包内产生副作用。
 pgr_assets_path = pgr_module_path / "assets"
-pgr_data_path = PackageRegistry.package_data("phigros")
+pgr_data_path = package_data("phigros")
 
 song_info_path = pgr_data_path / "song_info.json"
 illustration_dir = pgr_data_path / "illustration"

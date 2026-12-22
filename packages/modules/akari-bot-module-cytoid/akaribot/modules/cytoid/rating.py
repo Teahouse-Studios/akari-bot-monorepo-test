@@ -20,8 +20,8 @@ from akaribot.core.api import (
     get_url,
     download,
     get_fontsize,
+    cache_path,
 )
-from akaribot.core.constants.path import cache_path
 
 ctd_assets_path = Path(__file__).parent / "assets"
 nunito_light_path = ctd_assets_path / "Nunito Light.ttf"

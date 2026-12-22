@@ -21,6 +21,12 @@ tab_label: 进阶
 
 按命令模板解析输入，通过 `return_formatted_help_doc(locale=None)` 生成按权限过滤的帮助文本。
 
+### 命令解析辅助函数
+
+- `split_command(command)`：按空白与匹配引号将命令字符串切分为带间隔信息的 token 列表。
+- `parse_template(argv, depth=0)`：将命令模板字符串解析为 `Template` 对象列表。
+- `parse_argv(argv, templates)`：根据 `Template` 列表匹配并解析参数序列。
+
 ## 模块管理
 
 ### `ModulesManager`

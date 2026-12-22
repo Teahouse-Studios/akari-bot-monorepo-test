@@ -4,7 +4,7 @@ from typing import Any, cast
 from dateutil.relativedelta import relativedelta
 from tortoise.exceptions import DoesNotExist
 
-from akaribot.core.api import FontNotFoundError, find_font
+from akaribot.core.api import FontNotFoundError, core_midnight, find_font
 from akaribot.core.builtins.bot import Bot
 from akaribot.core.builtins.message.internal import Image, I18NContext, FormattedTime
 from akaribot.core.component import module
@@ -12,7 +12,6 @@ from akaribot.core.config.base import CoreConfig
 from akaribot.core.database.models import AnalyticsData
 from akaribot.core.logger import Logger
 from akaribot.core.utils.cache import random_cache_path
-from akaribot.core.utils.timezone import core_midnight
 
 enable_analytics = CoreConfig.enable_analytics
 
