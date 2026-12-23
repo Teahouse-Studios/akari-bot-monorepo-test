@@ -68,16 +68,22 @@ def _test_parse_data_protects_ke_i18n_structure():
 
 async def _test_check_no_keys():
     try:
+        from akaribot.core.services.dirty_check import check, dirty_check_enabled
+
         with (
             patch("akaribot.core.services.dirty_check.access_key_id", ""),
             patch("akaribot.core.services.dirty_check.access_key_secret", ""),
         ):
-            from akaribot.core.services.dirty_check import check
-
-            results = await check("Hello World")
-            if len(results) != 1:
+            if dirty_check_enabled() is not False:
                 return False
-            return results[0]["status"] is True and results[0]["content"] == "Hello World"
+            results = await check("Hello World")
+            if len(results) != 1 or results[0]["status"] is not True or results[0]["content"] != "Hello World":
+                return False
+        with (
+            patch("akaribot.core.services.dirty_check.access_key_id", "id"),
+            patch("akaribot.core.services.dirty_check.access_key_secret", "secret"),
+        ):
+            return dirty_check_enabled() is True
     except Exception:
         return False
 

@@ -173,6 +173,7 @@ __all__ = [
     "cost_petal",
     "delete_url",
     "dev_mode",
+    "dirty_check_enabled",
     "download",
     "enqueue_notice",
     "escape_special_char",
@@ -420,7 +421,7 @@ if TYPE_CHECKING:
     # 工具集合，涵盖网络、随机、缓存、图像、表格、按钮、游戏、经济与 URL 审核。
     from akaribot.core.builtins.filter import contain_badwords
     from akaribot.core.services.cooldown import CoolDown
-    from akaribot.core.services.dirty_check import check, check_bool, rickroll
+    from akaribot.core.services.dirty_check import check, check_bool, dirty_check_enabled, rickroll
     from akaribot.core.services.game import GAME_EXPIRED, PlayState
     from akaribot.core.services.image import cb64imglst, get_fontsize, msgchain2image, svg_render
     from akaribot.core.services.image_table import ImageTable, image_table_render
@@ -614,7 +615,7 @@ LAZY_MODULES: dict[str, tuple[str, ...]] = {
     "akaribot.core.types": ("Choice", "Module", "Param"),
     "akaribot.core.types.module.component_meta": ("CommandMeta",),
     "akaribot.core.services.cooldown": ("CoolDown",),
-    "akaribot.core.services.dirty_check": ("check", "check_bool", "rickroll"),
+    "akaribot.core.services.dirty_check": ("check", "check_bool", "dirty_check_enabled", "rickroll"),
     "akaribot.core.services.game": ("GAME_EXPIRED", "PlayState"),
     "akaribot.core.services.image": ("cb64imglst", "get_fontsize", "msgchain2image", "svg_render"),
     "akaribot.core.services.image_table": ("ImageTable", "image_table_render"),

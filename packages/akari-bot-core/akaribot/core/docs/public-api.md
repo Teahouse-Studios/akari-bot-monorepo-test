@@ -195,9 +195,9 @@ from akaribot.core.api import Bot, I18NContext, MessageChain, Plain
 - `package_assets()`：返回包内只读静态资源目录。
 - `cache_path`：实例缓存根目录。
 
-### 词库检测
+### 内容审核
 
-`contain_badwords()` 用于检测文本是否命中已加载的过滤词库。
+`contain_badwords()` 用于检测文本是否命中已加载的过滤词库。`dirty_check_enabled()` 用于判断是否已配置云端内容安全审核密钥，可配合 `check()` 与 `check_bool()` 审核文本。
 
 ## 下一步
 

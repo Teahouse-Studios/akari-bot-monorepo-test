@@ -171,6 +171,7 @@ if TYPE_CHECKING:
         cost_petal as cost_petal,
         delete_url as delete_url,
         dev_mode as dev_mode,
+        dirty_check_enabled as dirty_check_enabled,
         download as download,
         email_report_enabled as email_report_enabled,
         enqueue_notice as enqueue_notice,

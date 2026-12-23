@@ -55,6 +55,11 @@ def _use_textscan_v1() -> bool:
     return bool(CoreConfig.check_use_textscan_v1)
 
 
+def dirty_check_enabled() -> bool:
+    """返回是否已配置云端内容安全审核密钥。"""
+    return bool(_access_key_id() and _access_key_secret())
+
+
 def __getattr__(name: str):
     if name == "access_key_id":
         return CoreSecretConfig.check_access_key_id

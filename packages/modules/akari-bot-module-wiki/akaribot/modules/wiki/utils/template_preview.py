@@ -6,8 +6,7 @@ from attrs import define
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from akaribot.core.api import I18NContext, Logger, contain_badwords, evaluate_url_policy
-from akaribot.core.services import dirty_check
+from akaribot.core.api import I18NContext, Logger, check, contain_badwords, dirty_check_enabled, evaluate_url_policy
 from .magic import extract_expressions
 from .preview_render import PreviewRequests, render_preview_document, render_shell_document
 from .wikilib import WikiInfo
@@ -70,10 +69,10 @@ async def check_template_parameters(source, session):
     if any(contain_badwords(parameter) for parameter in parameters):
         raise TemplatePreviewError("filtered")
     if parameters:
-        if not dirty_check.access_key_id or not dirty_check.access_key_secret:
+        if not dirty_check_enabled():
             raise TemplatePreviewError("audit_unavailable")
         try:
-            checked = await dirty_check.check(parameters, session=session, force=True)
+            checked = await check(parameters, session=session, force=True)
         except Exception as error:
             raise TemplatePreviewError("audit_unavailable") from error
         if len(checked) != len(parameters) or any(

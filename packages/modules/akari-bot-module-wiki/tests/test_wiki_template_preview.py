@@ -197,18 +197,16 @@ async def _test_expression_routing_keeps_complete_parameters():
 async def _test_only_parameters_are_audited():
     session = _session()
     with (
-        patch.object(preview.dirty_check, "access_key_id", "configured"),
-        patch.object(preview.dirty_check, "access_key_secret", "configured"),
-        patch.object(preview.dirty_check, "check", new=AsyncMock(return_value=[{"status": True}] * 6)) as audit,
+        patch.object(preview, "dirty_check_enabled", return_value=True),
+        patch.object(preview, "check", new=AsyncMock(return_value=[{"status": True}] * 6)) as audit,
     ):
         await preview.check_template_parameters(SOURCE, session)
         assert audit.await_args.args == (["first", "name", "{{Nested|x=1}}", "name", "second", "empty"],)
         assert audit.await_args.kwargs == {"session": session, "force": True}
     for response, reason in [([{"status": False}] * 6, "filtered"), ([], "audit_unavailable")]:
         with (
-            patch.object(preview.dirty_check, "access_key_id", "configured"),
-            patch.object(preview.dirty_check, "access_key_secret", "configured"),
-            patch.object(preview.dirty_check, "check", new=AsyncMock(return_value=response)),
+            patch.object(preview, "dirty_check_enabled", return_value=True),
+            patch.object(preview, "check", new=AsyncMock(return_value=response)),
         ):
             try:
                 await preview.check_template_parameters(SOURCE, session)
@@ -216,7 +214,7 @@ async def _test_only_parameters_are_audited():
                 assert error.key.endswith(reason)
             else:
                 return False
-    with patch.object(preview.dirty_check, "access_key_id", ""):
+    with patch.object(preview, "dirty_check_enabled", return_value=False):
         try:
             await preview.check_template_parameters(SOURCE, session)
         except TemplatePreviewError as error:
