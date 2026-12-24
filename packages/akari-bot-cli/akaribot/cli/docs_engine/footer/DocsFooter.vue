@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData, withBase } from "vitepress";
+import imageColors from "virtual:akari-image-colors";
 
+import { lookupImageMeta } from "../heroColorCache";
 import FooterIcon from "./FooterIcon.vue";
 
 interface FooterAction {
@@ -26,7 +28,7 @@ interface FooterConfig {
 
 const EXTERNAL_PATTERN = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 
-const { site, theme } = useData();
+const { page, site, theme } = useData();
 
 /**
  * 主题从 `themeConfig.akari` 读取站点配置，页脚仅使用其中的页脚与顶栏 2 段，其余字段由主题自行处理。
@@ -69,6 +71,88 @@ const image = computed(() => assetUrl(about.value?.image));
 
 const imageAlt = computed(() => (about.value?.imageAlt ?? "").trim() || title.value);
 
+/**
+ * 读取构建阶段采样的立绘主色与尺寸，用于懒加载占位比例和加载指示器底色，避免布局偏移。
+ */
+const artMeta = computed(() =>
+  image.value
+    ? lookupImageMeta(imageColors, image.value, page.value.filePath, site.value.base)
+    : null,
+);
+
+const artFrame = ref<HTMLElement | null>(null);
+const artImage = ref<HTMLImageElement | null>(null);
+const artSrc = ref<string | undefined>(undefined);
+const artState = ref<"idle" | "loading" | "loaded">("idle");
+let lazyObserver: IntersectionObserver | undefined;
+
+const artFrameStyle = computed<Record<string, string> | undefined>(() => {
+  const meta = artMeta.value;
+  if (!meta) return undefined;
+  const style: Record<string, string> = {};
+  if (meta.color) style["--akari-media-color"] = meta.color;
+  if (artState.value !== "loaded" && meta.width && meta.height) {
+    style.aspectRatio = `${meta.width} / ${meta.height}`;
+  }
+  return Object.keys(style).length ? style : undefined;
+});
+
+function disconnectObserver(): void {
+  lazyObserver?.disconnect();
+  lazyObserver = undefined;
+}
+
+/**
+ * 浏览器原生的 `loading="lazy"` 会在距视口约 3000 px 时提前拉取大体积立绘，
+ * 通过 IntersectionObserver 在接近页脚时再写入 `src`。
+ */
+function startLoadingArt(): void {
+  const source = image.value;
+  if (!source || artSrc.value === source) return;
+  disconnectObserver();
+  artState.value = "loading";
+  artSrc.value = source;
+  void nextTick(() => {
+    if (artImage.value?.complete && artImage.value.naturalWidth > 0) {
+      artState.value = "loaded";
+    }
+  });
+}
+
+function observeArt(): void {
+  disconnectObserver();
+  if (!image.value) return;
+  const target = artFrame.value;
+  if (!target || typeof IntersectionObserver === "undefined") {
+    startLoadingArt();
+    return;
+  }
+  lazyObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        startLoadingArt();
+      }
+    },
+    { rootMargin: "240px 0px" },
+  );
+  lazyObserver.observe(target);
+}
+
+/** 图片加载完成或失败后隐藏加载动画。 */
+function settleArt(): void {
+  if (!artSrc.value) return;
+  artState.value = "loaded";
+}
+
+watch(image, () => {
+  artSrc.value = undefined;
+  artState.value = "idle";
+  void nextTick(observeArt);
+});
+
+onMounted(observeArt);
+onBeforeUnmount(disconnectObserver);
+
 const hasAbout = computed(() => !!title.value || lines.value.length > 0 || actions.value.length > 0 || !!image.value);
 
 const logo = computed(() => {
@@ -109,7 +193,29 @@ function isExternal(link: string): boolean {
       <div class="akari-docs-footer__inner">
         <section v-if="hasAbout" class="akari-docs-footer__band">
           <figure v-if="image" class="akari-docs-footer__art">
-            <img class="akari-docs-footer__art-image" :src="image" :alt="imageAlt" loading="lazy" decoding="async" />
+            <span
+              ref="artFrame"
+              class="akari-lazy-media akari-docs-footer__art-media"
+              :data-state="artState"
+              :style="artFrameStyle"
+            >
+              <img
+                ref="artImage"
+                class="akari-docs-footer__art-image"
+                :src="artSrc"
+                :data-akari-src="artSrc ? undefined : image"
+                :alt="imageAlt"
+                :width="artMeta?.width ?? undefined"
+                :height="artMeta?.height ?? undefined"
+                loading="lazy"
+                decoding="async"
+                @load="settleArt"
+                @error="settleArt"
+              />
+              <span class="akari-lazy-media__overlay" aria-hidden="true">
+                <m3e-loading-indicator></m3e-loading-indicator>
+              </span>
+            </span>
           </figure>
           <div class="akari-docs-footer__body">
             <h2 v-if="title" class="akari-docs-footer__heading">{{ title }}</h2>
@@ -208,12 +314,35 @@ function isExternal(link: string): boolean {
   min-width: 0;
 }
 
+.akari-docs-footer__art-media {
+  width: 100%;
+  max-height: 680px;
+  margin: 0;
+}
+
+.akari-docs-footer__art-media:not([data-state="loaded"]) {
+  min-height: 240px;
+}
+
 .akari-docs-footer__art-image {
   display: block;
   width: 100%;
+  height: auto;
   max-height: 680px;
   object-fit: contain;
   object-position: left center;
+  transition: opacity var(--md-sys-motion-duration-short-4, 200ms)
+    var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
+}
+
+.akari-docs-footer__art-media:not([data-state="loaded"]) .akari-docs-footer__art-image {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akari-docs-footer__art-image {
+    transition: none;
+  }
 }
 
 .akari-docs-footer__body {
@@ -323,6 +452,10 @@ function isExternal(link: string): boolean {
 @media (max-width: 840px) {
   .akari-docs-footer__band {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .akari-docs-footer__art-media {
+    max-height: 420px;
   }
 
   .akari-docs-footer__art-image {

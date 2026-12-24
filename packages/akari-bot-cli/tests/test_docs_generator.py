@@ -940,6 +940,9 @@ async def _test_footer_component_wraps_theme_entry():
         and 'from "./theme-entry"' in entry
         and "provideAkariComponents(context.app, { Footer: DocsFooter })" in entry
         and "akari-docs-footer" in component
+        and "akari-lazy-media" in component
+        and "data-akari-src" in component
+        and "IntersectionObserver" in component
     )
 
 
