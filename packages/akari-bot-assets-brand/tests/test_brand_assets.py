@@ -440,11 +440,114 @@ def _test_mascot_slot_pet_walk_events():
 
     slot.react("pet_walk", {"direction": "left"})
     slot.advance(200)
+    slot.interact("hover")
+    hover_keeps_walk = slot.is_pet_walking and slot.render(28).mood == "walk"
+    slot.react("notify", {"severity": "information", "title": "info"})
+    notify_stops_walk = not slot.is_pet_walking and slot.render(28).mood != "walk"
+    slot.react("pet_walk", {"direction": "right"})
+    slot.advance(200)
+    slot.interact("double_click", {"scene": "twirl"})
+    twirl_stops_walk = not slot.is_pet_walking and slot.render(28).mood == "twirl"
+    for _ in range(25):
+        slot.advance(200)
+    mood_resets_idle = slot.render(28).mood == "idle"
+    slot.react("pet_walk", {"direction": "left"})
+    slot.advance(200)
     slot.react("pet_mode", {"active": False})
     for _ in range(10):
         slot.advance(100)
     exited_cleanly = not slot._pet_mode and not slot._pet_walking and slot._pose.action == "idle"
-    return stopped_front and exited_cleanly
+
+    # 非桌宠模式下漫步途中被事件打断时，站立响应事件期间横向偏移保持不变，待机后通过行走回到中央。
+    stroll_slot = create_mascot_slot(seed=23)
+    if stroll_slot is None:
+        return False
+    stroll_slot._start_mini_stroll()
+    for _ in range(6):
+        stroll_slot.advance(100)
+    stroll_slot.react("notify", {"severity": "error", "title": "stop"})
+    for _ in range(6):
+        stroll_slot.advance(100)
+    held_offset = stroll_slot.render(28).offset[0]
+    for _ in range(10):
+        stroll_slot.advance(100)
+    no_static_drift = abs(held_offset) > 0 and stroll_slot.render(28).offset[0] == held_offset
+    stroll_slot._busy_until_ms = stroll_slot._now_ms
+    stroll_slot._idle_next_ms = stroll_slot._now_ms
+    stroll_slot.advance(100)
+    returns_by_walk = stroll_slot._returning_center and stroll_slot._animator.walking
+    for _ in range(30):
+        stroll_slot.advance(100)
+    returned_center = not stroll_slot._returning_center and abs(stroll_slot.render(28).offset[0]) <= 3
+
+    return (
+        stopped_front
+        and hover_keeps_walk
+        and notify_stops_walk
+        and twirl_stops_walk
+        and mood_resets_idle
+        and exited_cleanly
+        and no_static_drift
+        and returns_by_walk
+        and returned_center
+    )
+
+
+def _test_mascot_slot_exit_scenes():
+    expected_exits = {"mirror_in", "book_portal_out", "puddle_melt_out"}
+    seen_exits = set()
+    for seed in range(60):
+        probe = create_mascot_slot(seed=seed)
+        if probe is None:
+            return False
+        duration = probe.play_exit()
+        if duration <= 0:
+            return False
+        seen_exits.add(probe._last_exit_scene)
+        if seen_exits == expected_exits:
+            break
+    if seen_exits != expected_exits:
+        return False
+
+    slot = create_mascot_slot(seed=7)
+    if slot is None:
+        return False
+    slot.play_exit()
+    first_exit = slot._last_exit_scene
+    slot.play_exit()
+    if slot._last_exit_scene == first_exit:
+        return False
+
+    for scene_name in ("mirror_in", "book_portal_out", "puddle_melt_out"):
+        exit_slot = create_mascot_slot(seed=13)
+        if exit_slot is None:
+            return False
+        duration = exit_slot.play_exit({"scene": scene_name})
+        if duration <= 0 or not exit_slot.is_exiting or exit_slot.exit_completed:
+            return False
+        exit_slot.interact("click")
+        exit_slot.react("page_changed", {"page": "logs"})
+        if not exit_slot.is_exiting or exit_slot.render(32).mood != "exit":
+            return False
+        elapsed = 0
+        while elapsed < duration:
+            step = min(200, duration - elapsed)
+            exit_slot.advance(step)
+            elapsed += step
+        if not exit_slot.exit_completed:
+            return False
+        final_frame = exit_slot.render(32)
+        if final_frame.mood != "exit" or any(final_frame.pixels):
+            return False
+        # 退场结束后继续推进时间线仍保持全透明末帧，直到重新触发入场演出。
+        exit_slot.advance(250)
+        if any(exit_slot.render(32).pixels):
+            return False
+        exit_slot.play_entrance({"scene": "mirror_out"})
+        exit_slot.advance(250)
+        if exit_slot.is_exiting or exit_slot.exit_completed:
+            return False
+    return True
 
 
 def _test_mascot_slot_missing_pillow_returns_none():
@@ -536,6 +639,7 @@ async def test_brand_assets(tester: Tester):
     await tester.test(_test_mascot_slot_interactions, "点击、双击演出与悬停交互正常")
     await tester.test(_test_mascot_slot_events_and_idle, "页面事件反应与长时间待机正常")
     await tester.test(_test_mascot_slot_pet_walk_events, "底部桌宠模式行走转向、居中对齐与停止复原正常")
+    await tester.test(_test_mascot_slot_exit_scenes, "退场演出覆盖 3 套场景、忽略中途事件并在末帧保持全透明")
     await tester.test(_test_mascot_slot_missing_pillow_returns_none, "缺少 Pillow 时插槽工厂返回 None")
     await tester.test(_test_pixel_animated_webp_export_and_runtime_bundle, "像素动态 WebP 导出与运行时包同步")
     await tester.test(_test_pyproject_declares_tui_mascot_entry_point, "包清单声明 TUI 插槽入口且零依赖")

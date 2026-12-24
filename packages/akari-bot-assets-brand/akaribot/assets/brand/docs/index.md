@@ -64,7 +64,7 @@ core 的 `find_brand_asset(name)` 按先资源包、后实例 `assets/` 目录�
 
 该包在 `pyproject.toml` 的 `[project.entry-points."akaribot.tui.slots"]` 中声明 `mascot` 入口，指向 `akaribot.assets.brand.tui_slot:create_mascot_slot`。元数据与动作响应配置保存在同目录的 `tui_slot.toml` 中。
 
-TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动与页面状态反应。 <DocHint label="入场演出" kind="detail" text="入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。" /> <DocHint label="画布规格" kind="detail" text="边长 25–100 px（默认 28 px）。缺失 Pillow 时 TUI 自动隐藏装饰区域。" />
+TUI 通过该入口发现小可像素形象提供方，用于呈现入场演出、待机动画、点击互动、页面状态反应与退场演出。 <DocHint label="入场与退场演出" kind="detail" text="入场演出在跃出魔镜、墙后探头、魔书传送降临、花瓣化形登场、发条齿轮显现、洋伞花雨荡入与泡泡飘落入场之间随机选择。关闭角色或退出界面时在进入魔镜、跃入魔书退场与水珠消散退场之间随机选择。" /> <DocHint label="画布规格" kind="detail" text="边长 25–100 px（默认 28 px）。缺失 Pillow 时 TUI 自动隐藏装饰区域。" />
 
 ## 文档站点的品牌插槽
 

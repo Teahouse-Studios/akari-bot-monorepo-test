@@ -452,6 +452,7 @@ async def _test_page_content_aware_reactions() -> bool:
             run_page = app.page("run")
             await run_page.wait_for_idle()
             await pilot.pause()
+            run_page_greeting = provider.render(dock.pixel_size).mood
             run_running_mood = _poll_mood()
 
             run_source.set_records((ProcessRecord(state=STATE_STOPPED),))
@@ -509,8 +510,9 @@ async def _test_page_content_aware_reactions() -> bool:
     return (
         doctor_error_mood in {"glitch", "cry", "soul_out"}
         and doctor_clean_mood in {"proud", "revive", "touched"}
+        and run_page_greeting == "determined"
         and run_running_mood == "cheer"
-        and run_stopped_mood in {"sleepy", "yawn", "melt", "paper_doll"}
+        and run_stopped_mood in {"sleepy", "yawn", "hum"}
         and logs_paused_mood == "sip_tea"
         and logs_error_mood in {"panic", "surprise", "soul_out"}
         and config_dirty_mood in {"think", "flustered", "brainstorm", "puff_cheeks"}
@@ -1528,6 +1530,20 @@ async def _test_mascot_bottom_transparent_pet_mode() -> bool:
                 and dock._provider.render(28).offset[0] == 0
             )
 
+            # 漫步途中收到切换页面或通知事件时，外层浮层立即停止横移以消除位置偏移。
+            app._pet_walk_timer_s = 0.01
+            app.advance_pet_walk(0.05, mood="idle")
+            started_walk_again = app._pet_walk_state == "walking"
+            app.emit_slot_event("page_changed", {"page": "logs"})
+            stopped_on_page = app._pet_walk_state == "resting" and not app.advance_pet_walk(0.2, mood=dock.mood)
+            _advance_slot(dock._provider, steps=20)
+            app._pet_walk_timer_s = 0.01
+            app.advance_pet_walk(0.05, mood="idle")
+            started_for_notify = app._pet_walk_state == "walking"
+            compat.notify(app, "桌宠通知", severity="information")
+            stopped_on_notify = app._pet_walk_state == "resting" and not app.advance_pet_walk(0.2, mood=dock.mood)
+            event_stop_ok = started_walk_again and stopped_on_page and started_for_notify and stopped_on_notify
+
             await pilot.press("f9")
             await pilot.pause()
             modal_paused_ok = not app.advance_pet_walk(0.5, mood="idle")
@@ -1679,6 +1695,7 @@ async def _test_mascot_bottom_transparent_pet_mode() -> bool:
         and half_passthrough_ok
         and block_passthrough_ok
         and walk_ok
+        and event_stop_ok
         and modal_paused_ok
         and click_stop_ok
         and resize_floor_ok
@@ -1716,7 +1733,171 @@ async def _test_clean_quit_and_focus_invariants() -> bool:
             await pilot.press("q")
             await pilot.pause()
             quit_ok = bool(app._exit) and len(app.screen_stack) == 1
-    return active_ok and focus_in_page and quit_ok
+
+        # 启用退场动画时，按 Ctrl+B 关闭角色或按 q 退出均播放退场演出，退场期间再次点击关闭按钮或按 q 可跳过。
+        hide_store = TuiPrefsStore(Path(raw) / "hide.toml")
+        hide_app = TuiApp(
+            source=_module_source(),
+            sources=_base_sources(),
+            initial_page="misc",
+            boot_started_at=time.monotonic(),
+            mascot_provider=slots.load_mascot_slot(seed=11),
+            mascot_exit_animation=True,
+            prefs_store=hide_store,
+            persist_prefs=True,
+        )
+        async with compat.app_test(hide_app, size=(120, 36)) as pilot:
+            await pilot.pause()
+            h_dock = hide_app.mascot_dock()
+            if h_dock is None:
+                return False
+            await pilot.press("ctrl+b")
+            await pilot.pause()
+            hiding_started = (
+                h_dock.display
+                and h_dock.is_exiting
+                and hide_app._mascot_hiding
+                and hide_store.load().mascot.enabled is False
+            )
+            # 退场隐藏期间再次按 Ctrl+B 取消退场并重新播放登场演出。
+            await pilot.press("ctrl+b")
+            await pilot.pause()
+            reopened_ok = (
+                h_dock.display
+                and not h_dock.is_exiting
+                and not hide_app._mascot_hiding
+                and hide_store.load().mascot.enabled is True
+            )
+            # 再次点击关闭按钮进入退场，连续点击第 2 次可跳过动画并立即隐藏。
+            await pilot.click("#mascot-close")
+            await pilot.pause()
+            close_exit_started = h_dock.display and h_dock.is_exiting
+            await pilot.click("#mascot-close")
+            await pilot.pause()
+            close_skip_ok = not h_dock.display and not h_dock.is_animating and not h_dock.is_exiting
+            # 重新启用并完整推进退场帧至完成。
+            await pilot.press("ctrl+b")
+            await pilot.pause()
+            await pilot.press("ctrl+b")
+            await pilot.pause()
+            for _ in range(30):
+                if not h_dock.is_exiting:
+                    break
+                h_dock._last_tick_at = time.monotonic() - 0.25
+                h_dock._on_tick()
+            await pilot.pause()
+            hide_completed_ok = not h_dock.display and not h_dock.is_animating and not hide_app._mascot_hiding
+            await pilot.press("q")
+            await pilot.pause()
+            hidden_quit_instant_ok = bool(hide_app._exit)
+
+        exit_store = TuiPrefsStore(Path(raw) / "exit.toml")
+        exit_app = TuiApp(
+            source=_module_source(),
+            sources=_base_sources(),
+            initial_page="misc",
+            boot_started_at=time.monotonic(),
+            mascot_provider=slots.load_mascot_slot(seed=13),
+            mascot_exit_animation=True,
+            prefs_store=exit_store,
+            persist_prefs=True,
+        )
+        async with compat.app_test(exit_app, size=(120, 36)) as pilot:
+            await pilot.pause()
+            normal_subtitle = exit_app.sub_title
+            e_dock = exit_app.mascot_dock()
+            if e_dock is None:
+                return False
+            content_pane = exit_app.shell_workspace().pane("content")
+            mascot_pane = exit_app.shell_workspace().pane("mascot")
+            shutdown = exit_app.query_one("#tui-shutdown", compat.ShutdownOverlay)
+            bar = shutdown.query_one("#shutdown-progress", compat.ProgressBar)
+            await pilot.press("q")
+            await pilot.pause()
+            exiting_wait_ok = (
+                not exit_app._exit
+                and e_dock.is_exiting
+                and exit_app.sub_title == normal_subtitle
+                and shutdown.display
+                and not shutdown.region.overlaps(e_dock.region)
+                and content_pane is not None
+                and content_pane.styles.tint.a > 0
+                and mascot_pane is not None
+                and mascot_pane.styles.tint.a == 0
+            )
+            progress_before = float(bar.progress or 0.0)
+            tint_before = float(content_pane.styles.tint.a) if content_pane is not None else 0.0
+            for _ in range(30):
+                if exit_app._exit:
+                    break
+                e_dock._last_tick_at = time.monotonic() - 0.25
+                e_dock._on_tick()
+            await pilot.pause()
+            progress_after = float(bar.progress or 0.0)
+            tint_after = float(content_pane.styles.tint.a) if content_pane is not None else 0.0
+            exit_auto_done_ok = (
+                bool(exit_app._exit)
+                and progress_after > progress_before
+                and tint_after > tint_before
+                and exit_store.path.is_file()
+            )
+
+        skip_store = TuiPrefsStore(Path(raw) / "skip.toml")
+        skip_app = TuiApp(
+            source=_module_source(),
+            sources=_base_sources(),
+            initial_page="misc",
+            boot_started_at=time.monotonic(),
+            mascot_provider=slots.load_mascot_slot(seed=17),
+            mascot_exit_animation=True,
+            prefs_store=skip_store,
+            persist_prefs=True,
+        )
+        async with compat.app_test(skip_app, size=(120, 36)) as pilot:
+            await pilot.pause()
+            await pilot.press("q")
+            await pilot.pause()
+            skip_waiting_ok = not skip_app._exit and skip_app._quit_exiting
+            await pilot.click("#shutdown-skip")
+            await pilot.pause()
+            skip_instant_ok = bool(skip_app._exit) and skip_store.path.is_file()
+
+        key_skip_app = TuiApp(
+            source=_module_source(),
+            sources=_base_sources(),
+            initial_page="misc",
+            boot_started_at=time.monotonic(),
+            mascot_provider=slots.load_mascot_slot(seed=19),
+            mascot_exit_animation=True,
+            prefs_store=store,
+            persist_prefs=False,
+        )
+        async with compat.app_test(key_skip_app, size=(120, 36)) as pilot:
+            await pilot.pause()
+            await pilot.press("q")
+            await pilot.pause()
+            key_waiting_ok = not key_skip_app._exit and key_skip_app._quit_exiting
+            await pilot.press("q")
+            await pilot.pause()
+            key_skip_ok = bool(key_skip_app._exit)
+
+    return (
+        active_ok
+        and focus_in_page
+        and quit_ok
+        and hiding_started
+        and reopened_ok
+        and close_exit_started
+        and close_skip_ok
+        and hide_completed_ok
+        and hidden_quit_instant_ok
+        and exiting_wait_ok
+        and exit_auto_done_ok
+        and skip_waiting_ok
+        and skip_instant_ok
+        and key_waiting_ok
+        and key_skip_ok
+    )
 
 
 @func_case

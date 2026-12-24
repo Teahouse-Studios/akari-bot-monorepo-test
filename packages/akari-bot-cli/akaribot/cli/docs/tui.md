@@ -180,6 +180,8 @@ akaribot tui --mascot-placement floating
 - **渲染方式**：支持 `auto`、`image`、`block` 与 `half` 4 种方式，右键点击、按 `F7` 键或按 `m` 键切换。 <DocHint label="原生协议" kind="detail" text="支持 Kitty、iTerm2 与 Sixel，弹窗时避让，不支持时回退至字符渲染。" />
 - **角色互动**：单击或按 `F6` 键互动，双击或按 `p` 键表演。
 - **显示开关**：按 `Ctrl+B` 键或点击 `×` 启用或停用。 <DocHint label="偏好持久化" kind="detail" text="设置保存在 `~/.akaribot/tui.toml`，启动参数仅覆盖当前会话。" />
+  - 关闭角色时会原速播放退场演出，期间再次点击 `×` 可跳过动画并立即隐藏。
+  - 退出界面时会弹出“正在保存并退出”面板，保存界面偏好并清理辅助进程，工作区同时渐隐并播放角色退场演出。期间按 `q`、`Ctrl+Q`、`Esc`、`Enter`、`Space` 键或点击“立即退出”，可跳过等待并立即退出。
 
 ## 相关文档
 

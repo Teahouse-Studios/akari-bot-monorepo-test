@@ -113,6 +113,15 @@ start_ms = 0
 scene = "bubble_float_in"
 start_ms = 0
 
+[[animations.exit_scenes]]
+scene = "mirror_in"
+
+[[animations.exit_scenes]]
+scene = "book_portal_out"
+
+[[animations.exit_scenes]]
+scene = "puddle_melt_out"
+
 [[animations.click_stage_1]]
 expression = "happy"
 jump = true
@@ -150,25 +159,25 @@ dashboard = { kind = "express", target = "wave" }
 run = { kind = "express", target = "determined" }
 logs = { kind = "scene", target = "read" }
 doctor = { kind = "scene", target = "magnifier_hunt" }
-config = { kind = "scene", target = "read" }
+config = { kind = "scene", target = "bag_rummage" }
 adapters = { kind = "express", target = "eager" }
 modules = { kind = "express", target = "eureka" }
 environment = { kind = "express", target = "think" }
-database = { kind = "scene", target = "read" }
+database = { kind = "express", target = "think" }
 dev = { kind = "express", target = "brainstorm" }
-docs = { kind = "scene", target = "read" }
+docs = { kind = "scene", targets = ["read", "paper_plane"] }
 misc = { kind = "scene", target = "reminisce" }
 
 [state_reactions.dashboard]
 errors = { kind = "express", targets = ["glitch", "panic", "soul_out"], urgent = true }
 placeholders = { kind = "express", targets = ["question", "whistle", "loading_doll"], urgent = false }
 running = { kind = "express", targets = ["bloom", "proud", "clap"], urgent = false }
-stopped = { kind = "express", targets = ["sleepy", "yawn", "melt", "paper_doll"], urgent = false }
+stopped = { kind = "express", targets = ["sleepy", "yawn", "hum"], urgent = false }
 
 [state_reactions.run]
 busy = { kind = "express", targets = ["determined", "loading_doll"], urgent = false }
 running = { kind = "scene", targets = ["cheer"], urgent = false }
-stopped = { kind = "express", targets = ["sleepy", "yawn", "melt", "paper_doll"], urgent = false }
+stopped = { kind = "express", targets = ["sleepy", "yawn", "hum"], urgent = false }
 
 [state_reactions.logs]
 has_error = { kind = "express", targets = ["surprise", "panic", "soul_out"], urgent = true }
@@ -199,7 +208,7 @@ missing = { kind = "express", targets = ["surprise", "soul_out"], urgent = false
 
 [state_reactions.database]
 dirty = { kind = "express", targets = ["flustered", "brainstorm", "puff_cheeks"], urgent = false }
-table = { kind = "scene", targets = ["read"], urgent = false }
+table = { kind = "express", targets = ["think", "eureka", "hum"], urgent = false }
 
 [state_reactions.dev]
 busy = { kind = "express", targets = ["brainstorm", "determined", "loading_doll"], urgent = false }

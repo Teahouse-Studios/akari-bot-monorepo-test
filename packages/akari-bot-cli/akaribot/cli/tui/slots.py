@@ -96,7 +96,11 @@ class PixelFrameProtocol(Protocol):
 
 @runtime_checkable
 class MascotSlotProvider(Protocol):
-    """角色装饰插槽提供方协议。"""
+    """角色装饰插槽提供方协议。
+
+    提供方可额外实现 ``play_exit(payload) -> int`` 方法以及只读属性 ``exit_completed``、
+    ``is_busy`` 与 ``is_pet_walking``，以支持退场演出与桌宠行走互斥同步。
+    """
 
     @property
     def descriptor(self) -> SlotDescriptorProtocol: ...

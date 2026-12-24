@@ -182,7 +182,7 @@ class _NavList(compat.ListView):
 INLINE_CSS = """
 Screen {
     layout: vertical;
-    layers: base mascot-float;
+    layers: base shutdown mascot-float;
 }
 
 Header {
@@ -309,6 +309,7 @@ class TuiApp(compat.FatalAppBase):
     :param mascot_render: 本次会话的角色装饰渲染模式（``auto``、``image``、``block`` 或 ``half``），为 ``None`` 时读取本机偏好。
     :param mascot_placement: 本次会话的角色显示位置模式（``shell``、``page``、``floating`` 或 ``pet``），为 ``None`` 时读取本机偏好。
     :param mascot_provider: 角色装饰插槽提供方，未传入时自动由入口发现，传入 ``None`` 则跳过装饰区。
+    :param mascot_exit_animation: 关闭角色或退出界面时是否播放退场演出，为 ``None`` 时在交互终端下自动启用。
     :param prefs_store: 本机界面偏好存储实例。
     :param persist_prefs: 交互变更角色装饰开关与尺寸时是否写入偏好文件。
     :param mouse_enabled: 是否启用鼠标交互提示。
@@ -350,6 +351,7 @@ class TuiApp(compat.FatalAppBase):
         mascot_render: str | None = None,
         mascot_placement: str | None = None,
         mascot_provider: Any = _UNSET,
+        mascot_exit_animation: bool | None = None,
         prefs_store: TuiPrefsStore | None = None,
         persist_prefs: bool = True,
         mouse_enabled: bool = True,
@@ -373,6 +375,16 @@ class TuiApp(compat.FatalAppBase):
         self.first_paint_ms: float = 0.0
         self._quit_confirming = False
         self._quit_gate = compat.PendingConfirm()
+        self._quit_exiting = False
+        self._quit_exit_code = 0
+        self._quit_fallback_timer: Any = None
+        self._shutdown_overlay: compat.ShutdownOverlay | None = None
+        self._quit_tick_index: int = 0
+        self._shutdown_done_timers: bool = False
+        self._shutdown_done_prefs: bool = False
+        self._shutdown_done_services: bool = False
+        self._mascot_hiding = False
+        self._mascot_exit_animation_arg = mascot_exit_animation
         # 折叠状态仅在当前会话内有效，切换实例时侧边栏保持常驻，相关状态随之保留。
         self._collapsed_groups: set[str] = set()
         self._boot_started_at = boot_started_at if boot_started_at is not None else time.monotonic()
@@ -589,24 +601,309 @@ class TuiApp(compat.FatalAppBase):
     def _enable_mascot_after_load(self) -> None:
         self._apply_mascot_enabled(True)
 
-    def _apply_mascot_enabled(self, enabled: bool) -> None:
-        self._mascot_enabled = enabled
-        if self._persist_prefs:
-            try:
-                self._prefs_store.update_mascot(enabled=self._mascot_enabled)
-            except OSError:
-                pass
-        if self._mascot_enabled and not self._mascot_fits():
-            self._sync_mascot_layout(play_entrance=False)
-            compat.notify(self, i18n.t("cli.tui.app.mascot_narrow"), severity="warning")
+    def _should_play_mascot_exit(self) -> bool:
+        if getattr(self, "_fatal_records", None) or getattr(self, "_exception", None) is not None:
+            return False
+        enabled = (
+            (not self.is_headless) if self._mascot_exit_animation_arg is None else bool(self._mascot_exit_animation_arg)
+        )
+        if not enabled or self._mascot_slot is None:
+            return False
+        dock = self.mascot_dock()
+        if dock is None or not dock.display or not dock.is_animating:
+            return False
+        return callable(getattr(dock.provider, "play_exit", None))
+
+    def _complete_mascot_hide(self) -> None:
+        if not self._mascot_hiding:
+            return
+        self._mascot_hiding = False
+        dock = self.mascot_dock()
+        if dock is not None:
+            dock.cancel_exit()
+        self._sync_mascot_layout(play_entrance=False)
+        compat.notify(self, i18n.t("cli.tui.app.mascot_disabled"), severity="information")
+
+    def _on_close_mascot(self) -> None:
+        if self._mascot_hiding:
+            self._complete_mascot_hide()
             return
         if self._mascot_enabled:
+            self._apply_mascot_enabled(False)
+
+    def _shutdown_stage_timers(self) -> None:
+        if self._shutdown_done_timers:
+            return
+        self._shutdown_done_timers = True
+        for page in list(self._pages.values()):
+            for attr in ("_timer", "_refresh_timer", "_follow_timer"):
+                timer = getattr(page, attr, None)
+                pause = getattr(timer, "pause", None)
+                if callable(pause):
+                    try:
+                        pause()
+                    except Exception:  # noqa: BLE001 - 退出阶段忽略单页定时器暂停异常。
+                        pass
+        poll_groups = frozenset({"dashboard-load", "dashboard-setup", "run-status", "doctor-load", "rebuild-rows"})
+        for worker in list(self.workers):
+            if worker.is_finished or worker.is_cancelled:
+                continue
+            if getattr(worker, "group", "") in poll_groups:
+                try:
+                    worker.cancel()
+                except Exception:  # noqa: BLE001 - 退出阶段忽略取消轮询任务异常。
+                    pass
+
+    def _shutdown_stage_prefs(self) -> None:
+        if self._shutdown_done_prefs:
+            return
+        self._shutdown_done_prefs = True
+        if not self._persist_prefs or self._host_prefs_isolated:
+            return
+        if self._mascot_placement_arg is None and self._mascot_pet_arg is None:
+            self._persist_mascot_placement()
+        if self._mascot_size_arg is None:
+            shell = self.shell_workspace()
+            if shell is not None and compat.mounted(shell) and shell.is_custom_layout:
+                self.save_workspace_layout(shell.workspace_id, shell.tree, shell.default_tree)
+        for page in list(self._pages.values()):
+            if not self._is_page_ready(page):
+                continue
+            for workspace in page.query(compat.DockWorkspace):
+                if workspace.is_custom_layout:
+                    self.save_workspace_layout(workspace.workspace_id, workspace.tree, workspace.default_tree)
+
+    def _shutdown_stage_services(self) -> None:
+        if self._shutdown_done_services:
+            return
+        self._shutdown_done_services = True
+        docs_page = self._pages.get("docs")
+        if docs_page is not None:
+            stop = getattr(docs_page, "_stop_in_background", None)
+            if callable(stop):
+                try:
+                    stop()
+                except Exception:  # noqa: BLE001 - 退出阶段忽略预览服务停止异常。
+                    pass
+        self._close_loaded_database_workers()
+        if getattr(self, "mouse_captured", None) is not None:
+            try:
+                self.release_mouse()
+            except Exception:  # noqa: BLE001 - 退出阶段忽略指针释放异常。
+                pass
+
+    def _run_all_shutdown_cleanup(self) -> None:
+        self._shutdown_stage_timers()
+        self._shutdown_stage_prefs()
+        self._shutdown_stage_services()
+
+    def _shutdown_tint_targets(self) -> list[compat.Widget]:
+        targets: list[compat.Widget] = []
+        for selector in (compat.Header, compat.Footer):
+            try:
+                targets.append(self.query_one(selector))
+            except Exception:  # noqa: BLE001 - 顶栏或底栏未挂载时跳过渐隐。
+                continue
+        shell = self.shell_workspace()
+        if shell is not None:
+            nav_pane = shell.pane("nav")
+            if nav_pane is not None:
+                targets.append(nav_pane)
+            if self._mascot_placement == "page":
+                page_ws = self._active_page_workspace()
+                if page_ws is not None:
+                    for pane in page_ws.query(compat.DockPane):
+                        if pane.pane_id != "mascot":
+                            targets.append(pane)
+                else:
+                    content_pane = shell.pane("content")
+                    if content_pane is not None:
+                        targets.append(content_pane)
+            else:
+                content_pane = shell.pane("content")
+                if content_pane is not None:
+                    targets.append(content_pane)
+        return targets
+
+    def _apply_shutdown_tint(self, progress: float) -> None:
+        clamped = min(1.0, max(0.0, float(progress)))
+        alpha = min(0.88, 0.38 + 0.50 * clamped)
+        rgb = (23, 16, 26) if self.theme == compat.AKARI_THEME_DARK else (253, 251, 245)
+        tint = f"rgba({rgb[0]},{rgb[1]},{rgb[2]},{alpha:.3f})"
+        for target in self._shutdown_tint_targets():
+            if compat.mounted(target):
+                target.styles.tint = tint
+        dock = self.mascot_dock()
+        if dock is not None and dock.transparent_bg:
+            canvas = dock._canvas_widget()
+            if canvas is not None:
+                canvas.invalidate_backdrop()
+
+    def _active_mascot_region(self) -> compat.Region | None:
+        if self._mascot_placement == "floating":
+            overlay = self._floating_overlay
+            if overlay is not None and overlay.display:
+                return overlay.region
+            return None
+        dock = self.mascot_dock()
+        if dock is None or not dock.display:
+            return None
+        for ancestor in dock.ancestors:
+            if isinstance(ancestor, compat.DockPane):
+                return ancestor.region
+        return dock.region
+
+    def _place_shutdown_overlay(self) -> None:
+        overlay = self._shutdown_overlay
+        if overlay is None:
+            return
+        sw = max(1, int(self.size.width))
+        sh = max(1, int(self.size.height))
+        card_w = min(52, max(30, sw - 4))
+        card_h = min(10, max(8, sh - 2))
+        shell = self.shell_workspace()
+        base = compat.Region(0, 1 if sh > 3 else 0, sw, max(1, sh - (2 if sh > 3 else 0)))
+        if shell is not None:
+            content_pane = shell.pane("content")
+            if content_pane is not None and int(content_pane.region.width) >= card_w:
+                base = content_pane.region
+        cx = int(base.x) + max(0, (int(base.width) - card_w) // 2)
+        cy = int(base.y) + max(0, (int(base.height) - card_h) // 2)
+        m_reg = self._active_mascot_region()
+        if m_reg is not None and compat.Region(cx, cy, card_w, card_h).overlaps(m_reg):
+            min_y = 1 if sh > 3 else 0
+            max_y = max(min_y, sh - (1 if sh > 3 else 0) - card_h)
+            candidates: list[tuple[int, int]] = []
+            # 依次尝试角色上方、左侧与右侧的可容纳区域，避免退出面板遮挡角色演出。
+            if int(m_reg.y) - min_y >= card_h + 1:
+                candidates.append((cx, min_y + max(0, (int(m_reg.y) - min_y - card_h) // 2)))
+            if int(m_reg.x) >= card_w + 1:
+                candidates.append((max(0, (int(m_reg.x) - card_w) // 2), cy))
+            right_start = int(m_reg.right)
+            if sw - right_start >= card_w + 1:
+                candidates.append((right_start + max(0, (sw - right_start - card_w) // 2), cy))
+            if candidates:
+                cx, cy = candidates[0]
+            cx = max(0, min(max(0, sw - card_w), cx))
+            cy = max(min_y, min(max_y, cy))
+        else:
+            min_y = 1 if sh > 3 else 0
+            max_y = max(min_y, sh - (1 if sh > 3 else 0) - card_h)
+            cx = max(0, min(max(0, sw - card_w), cx))
+            cy = max(min_y, min(max_y, cy))
+        overlay.apply_geometry(cx, cy, card_w, card_h)
+
+    def _on_shutdown_progress(self, elapsed_ms: int, total_ms: int) -> None:
+        if not self._quit_exiting:
+            return
+        progress = min(1.0, max(0.0, elapsed_ms / max(1, total_ms)))
+        self._quit_tick_index += 1
+        self._apply_shutdown_tint(progress)
+        completed = 1
+        if progress >= 0.34:
+            self._shutdown_stage_prefs()
+            completed = 2
+        if progress >= 0.68:
+            self._shutdown_stage_services()
+            completed = 3
+        overlay = self._shutdown_overlay
+        if overlay is not None:
+            overlay.update_progress(progress, completed, self._quit_tick_index)
+
+    def _enter_shutdown_visuals(self) -> None:
+        self._quit_tick_index = 0
+        self._shutdown_stage_timers()
+        self._apply_shutdown_tint(0.0)
+        overlay = self._shutdown_overlay
+        if overlay is not None:
+            overlay.display = True
+            self._place_shutdown_overlay()
+            overlay.update_progress(0.0, 1, 0)
+
+    def _finish_quit_now(self, exit_code: int | None = None) -> None:
+        if self._quit_fallback_timer is not None:
+            self._quit_fallback_timer.stop()
+            self._quit_fallback_timer = None
+        self._run_all_shutdown_cleanup()
+        self._quit_exiting = False
+        self._mascot_hiding = False
+        if self._shutdown_overlay is not None:
+            self._shutdown_overlay.display = False
+        for dock in self._all_mascot_docks():
+            dock.cancel_exit()
+            dock._clear_canvas_native()
+        if not self._exit:
+            code = self._quit_exit_code if exit_code is None else int(exit_code)
+            self.exit(code)
+
+    def _request_exit_with_mascot(self, exit_code: int = 0) -> None:
+        self._quit_exit_code = int(exit_code)
+        if self._quit_exiting:
+            self._finish_quit_now(self._quit_exit_code)
+            return
+        if self._mascot_hiding:
+            dock = self.mascot_dock()
+            if dock is not None and dock.is_exiting:
+                self._mascot_hiding = False
+                self._quit_exiting = True
+                dock._on_exit_finished = self._finish_quit_now
+                dock._on_exit_progress = self._on_shutdown_progress
+                self._enter_shutdown_visuals()
+                remaining_s = max(0.5, dock._exit_remaining_ms / 1000.0) + 0.6
+                self._quit_fallback_timer = self.set_timer(remaining_s, self._finish_quit_now)
+                return
+        if not self._should_play_mascot_exit():
+            self._finish_quit_now(self._quit_exit_code)
+            return
+        dock = self.mascot_dock()
+        if dock is None:
+            self._finish_quit_now(self._quit_exit_code)
+            return
+        self._stop_pet_walk(notify_slot=False)
+        duration_ms = dock.begin_exit(on_finished=self._finish_quit_now, on_progress=self._on_shutdown_progress)
+        if duration_ms <= 0:
+            self._finish_quit_now(self._quit_exit_code)
+            return
+        self._quit_exiting = True
+        self._enter_shutdown_visuals()
+        self._quit_fallback_timer = self.set_timer(duration_ms / 1000.0 + 0.6, self._finish_quit_now)
+
+    def _apply_mascot_enabled(self, enabled: bool) -> None:
+        if enabled:
+            self._mascot_hiding = False
+            self._mascot_enabled = True
+            if self._persist_prefs:
+                try:
+                    self._prefs_store.update_mascot(enabled=True)
+                except OSError:
+                    pass
+            if not self._mascot_fits():
+                self._sync_mascot_layout(play_entrance=False)
+                compat.notify(self, i18n.t("cli.tui.app.mascot_narrow"), severity="warning")
+                return
             # 启用提示在停靠区激活之前发送，避免通知反馈打断登场演出。
             compat.notify(
                 self, i18n.t("cli.tui.app.mascot_enabled", title=self._mascot_title()), severity="information"
             )
             self._sync_mascot_layout(play_entrance=True)
             return
+        self._mascot_enabled = False
+        if self._persist_prefs:
+            try:
+                self._prefs_store.update_mascot(enabled=False)
+            except OSError:
+                pass
+        if self._mascot_hiding:
+            self._complete_mascot_hide()
+            return
+        if self._should_play_mascot_exit():
+            dock = self.mascot_dock()
+            if dock is not None:
+                self._stop_pet_walk(notify_slot=False)
+                duration_ms = dock.begin_exit(on_finished=self._complete_mascot_hide)
+                if duration_ms > 0:
+                    self._mascot_hiding = True
+                    return
         self._sync_mascot_layout(play_entrance=False)
         compat.notify(self, i18n.t("cli.tui.app.mascot_disabled"), severity="information")
 
@@ -799,6 +1096,8 @@ class TuiApp(compat.FatalAppBase):
         """
         if self._mascot_slot is None:
             return
+        if self._mascot_hiding:
+            self._complete_mascot_hide()
         chosen = normalize_placement_mode(mode, self._mascot_placement)
         self._mascot_placement = chosen
         next_pet = bool(pet_mode) if chosen == "floating" else False
@@ -873,6 +1172,8 @@ class TuiApp(compat.FatalAppBase):
         shell = self.shell_workspace()
         if shell is not None:
             shell.reset_layout(notify=False)
+        if self._mascot_hiding:
+            self._complete_mascot_hide()
         self._stop_pet_walk(notify_slot=True)
         self._mascot_width = 0
         self._mascot_placement = "shell"
@@ -1056,7 +1357,7 @@ class TuiApp(compat.FatalAppBase):
         overlay = compat.FloatingMascotOverlay(
             dock.header_text,
             close_label=i18n.t("cli.tui.mascot.action_close"),
-            on_close=self.action_toggle_mascot,
+            on_close=self._on_close_mascot,
             on_clamp_geometry=self._clamp_floating_geometry,
             on_geometry_changed=self._on_floating_geometry_changed,
             on_drag_probe=self._probe_floating_drop,
@@ -1137,13 +1438,10 @@ class TuiApp(compat.FatalAppBase):
         self.advance_pet_walk(dt_s, mood=mood)
 
     def _is_pet_busy_mood(self, mood: str) -> bool:
-        if not mood or mood in ("idle", "walk"):
-            return False
-        if mood == "entrance":
+        dock = self._floating_dock
+        if dock is not None and (dock.is_exiting or bool(getattr(dock.provider, "is_busy", False))):
             return True
-        descriptor = getattr(self._mascot_slot, "descriptor", None)
-        stories = getattr(descriptor, "stories", ()) or ()
-        return mood in stories
+        return bool(mood and mood not in ("idle", "walk"))
 
     def advance_pet_walk(self, dt_s: float, *, mood: str = "idle") -> bool:
         """推进底部透明桌宠的自主漫步状态机并在移动时更新浮层横坐标。
@@ -1164,9 +1462,11 @@ class TuiApp(compat.FatalAppBase):
                 return False
         except Exception:  # noqa: BLE001 - 屏幕栈尚未就绪时跳过漫步更新。
             return False
-        if self._is_pet_busy_mood(mood):
+        provider_walking = getattr(dock.provider, "is_pet_walking", None)
+        if self._is_pet_busy_mood(mood) or (self._pet_walk_state == "walking" and provider_walking is False):
             if self._pet_walk_state == "walking":
                 self._stop_pet_walk(notify_slot=False)
+                self._pet_walk_timer_s = self._pet_rng.uniform(2.5, 4.5)
             return False
 
         sw = max(1, int(self.size.width))
@@ -1565,6 +1865,11 @@ class TuiApp(compat.FatalAppBase):
         if dock is None or not dock.display:
             return
         dock.handle_event(kind, payload)
+        if self.mascot_pet_mode and self._pet_walk_state == "walking":
+            provider_walking = getattr(dock.provider, "is_pet_walking", None)
+            if provider_walking is False or self._is_pet_busy_mood(dock.mood):
+                self._stop_pet_walk(notify_slot=False)
+                self._pet_walk_timer_s = self._pet_rng.uniform(2.5, 4.5)
 
     def _all_mascot_docks(self) -> list[MascotDock]:
         docks: list[MascotDock] = []
@@ -1667,7 +1972,7 @@ class TuiApp(compat.FatalAppBase):
 
     def _on_mascot_header_action(self, action_id: str) -> None:
         if action_id == "mascot-close":
-            self.action_toggle_mascot()
+            self._on_close_mascot()
 
     def _sync_content_pane_title(self, page_key: str) -> None:
         shell = self.shell_workspace()
@@ -1703,7 +2008,14 @@ class TuiApp(compat.FatalAppBase):
             return
         term_width = int(self.size.width if width is None else width)
         term_height = int(self.size.height if height is None else height)
-        visible = self._mascot_enabled and self._mascot_fits(term_width, term_height)
+        fits = self._mascot_fits(term_width, term_height)
+        if not fits:
+            if self._quit_exiting:
+                self._finish_quit_now()
+                return
+            if self._mascot_hiding:
+                self._mascot_hiding = False
+        visible = (self._mascot_enabled or self._mascot_hiding or self._quit_exiting) and fits
         shell_dock = self._shell_mascot_dock
         float_overlay = self._floating_overlay
         float_dock = self._floating_dock
@@ -1748,7 +2060,11 @@ class TuiApp(compat.FatalAppBase):
                     self._mascot_float_width, self._mascot_float_height = fw, fh
                     if is_pet:
                         self._pet_walk_pos_x = float(fx)
-                    should_enter = play_entrance or not self._mascot_entered
+                    should_enter = (
+                        False
+                        if (self._mascot_hiding or self._quit_exiting)
+                        else (play_entrance or not self._mascot_entered)
+                    )
                     self._mascot_entered = True
                     float_dock.set_active(True, play_entrance=should_enter, instance_name=self._instance_label())
                 else:
@@ -1788,7 +2104,11 @@ class TuiApp(compat.FatalAppBase):
                 pane.display = True
                 dock.display = True
                 page_ws.set_pane_visible("mascot", True)
-                should_enter = play_entrance or (self.active_page not in self._page_mascot_entered)
+                should_enter = (
+                    False
+                    if (self._mascot_hiding or self._quit_exiting)
+                    else (play_entrance or (self.active_page not in self._page_mascot_entered))
+                )
                 self._page_mascot_entered.add(self.active_page)
                 dock.set_manual_layout(True)
                 dock.set_active(True, play_entrance=should_enter, instance_name=self._instance_label())
@@ -1808,7 +2128,9 @@ class TuiApp(compat.FatalAppBase):
             return
         shell_dock.display = visible
         if visible:
-            should_enter = play_entrance or not self._mascot_entered
+            should_enter = (
+                False if (self._mascot_hiding or self._quit_exiting) else (play_entrance or not self._mascot_entered)
+            )
             self._mascot_entered = True
             manual = shell.is_custom_layout or self._mascot_width > 0
             shell_dock.set_manual_layout(manual)
@@ -1847,9 +2169,10 @@ class TuiApp(compat.FatalAppBase):
             return
         old_size = self._drag_origin_pixel_size
         new_size = dock.pixel_size
-        dock.handle_event("drag_end")
         if old_size > 0 and new_size != old_size:
             dock.handle_event("resize", {"size": new_size, "delta": new_size - old_size})
+        else:
+            dock.handle_event("drag_end")
 
     def _on_mascot_size_step(self, delta: int) -> None:
         dock = self.mascot_dock()
@@ -1958,6 +2281,21 @@ class TuiApp(compat.FatalAppBase):
                 with pane_mascot:
                     yield dock
         yield compat.Footer()
+        shutdown = compat.ShutdownOverlay(
+            title=i18n.t("cli.tui.app.shutdown_title"),
+            steps=(
+                i18n.t("cli.tui.app.shutdown_step_timers"),
+                i18n.t("cli.tui.app.shutdown_step_prefs"),
+                i18n.t("cli.tui.app.shutdown_step_services"),
+            ),
+            hint=i18n.t("cli.tui.app.shutdown_hint"),
+            skip_label=i18n.t("cli.tui.app.shutdown_skip"),
+            on_skip=self._finish_quit_now,
+            id="tui-shutdown",
+        )
+        shutdown.display = False
+        self._shutdown_overlay = shutdown
+        yield shutdown
         if self._mascot_slot is not None:
             float_overlay, float_dock = self._build_floating_mascot()
             self._floating_overlay = float_overlay
@@ -2268,6 +2606,8 @@ class TuiApp(compat.FatalAppBase):
             return
         # 缩放事件回调触发时 self.size 尚未刷新，必须直接读取 event.size。
         self._sync_mascot_layout(play_entrance=False, width=int(event.size.width), height=int(event.size.height))
+        if self._quit_exiting and self._shutdown_overlay is not None and self._shutdown_overlay.display:
+            self._place_shutdown_overlay()
 
     def _collapse_default_groups(self) -> None:
         # 开发与迁移分组面向进阶使用场景，默认折叠以降低日常导航密度。
@@ -2346,7 +2686,6 @@ class TuiApp(compat.FatalAppBase):
                     if mount_seq is not None:
                         await self._mount_page_mascot(key, mount_seq, False)
             self.emit_slot_event("page_changed", {"page": key})
-            self.emit_slot_event("page_state", collect_page_context(key, target))
         finally:
             done.set()
             self._pending_show_events.discard(done)
@@ -2362,6 +2701,8 @@ class TuiApp(compat.FatalAppBase):
         previous_page = self.active_page
         if previous_page != key:
             self._release_page_mascot_drag(previous_page)
+            if self._mascot_hiding and self._mascot_placement == "page":
+                self._complete_mascot_hide()
         # 切换页面会改变操作上下文，必须清除待确认状态。
         self._reset_pending(previous_page)
         # 先显示并聚焦目标页面，避免隐藏旧页面时 Textual 将焦点分配给隐藏容器。
@@ -2386,7 +2727,6 @@ class TuiApp(compat.FatalAppBase):
             if self._mascot_mounted:
                 self._sync_mascot_layout(play_entrance=False)
             self.emit_slot_event("page_changed", {"page": key})
-            self.emit_slot_event("page_state", collect_page_context(key, target))
             return
         done = asyncio.Event()
         self._pending_show_events.add(done)
@@ -2453,14 +2793,39 @@ class TuiApp(compat.FatalAppBase):
         """返回模块管理页面控件。"""
         return self.page("modules")  # type: ignore[return-value]
 
+    def on_mouse_down(self, event: compat.events.MouseDown) -> None:
+        """退出收尾期间拦截背景点击，避免误触下层页面控件。"""
+        if not self._quit_exiting:
+            return
+        widget = getattr(event, "widget", None)
+        if widget is not None and widget.id == "shutdown-skip":
+            event.stop()
+            event.prevent_default()
+            self._finish_quit_now()
+            return
+        event.stop()
+        event.prevent_default()
+
+    def on_key(self, event: compat.events.Key) -> None:
+        """退出收尾期间拦截按键，按下退出或确认键时跳过剩余退场动画并立即退出。"""
+        if not self._quit_exiting:
+            return
+        event.stop()
+        event.prevent_default()
+        if event.key in ("q", "ctrl+q", "escape", "enter", "space"):
+            self._finish_quit_now()
+
     def action_quit(self) -> None:
         """退出应用的键位动作。存在未保存更改或后台任务时先请求确认。"""
+        if self._quit_exiting:
+            self._finish_quit_now()
+            return
         if self._quit_confirming:
             return
         notes = self._dirty_notes()
         pending = self._running_workers()
         if not notes and not pending:
-            self.exit(0)
+            self._request_exit_with_mascot(0)
             return
         if not self._quit_gate.accept("quit"):
             return
@@ -2483,7 +2848,7 @@ class TuiApp(compat.FatalAppBase):
             self._quit_confirming = False
             self._quit_gate.reset()
             if choice == "quit":
-                self.exit(0)
+                self._request_exit_with_mascot(0)
             else:
                 self.call_after_refresh(_restore_focus)
 

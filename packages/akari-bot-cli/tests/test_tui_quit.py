@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from akaribot.cli import i18n
 from akaribot.cli.tui import _compat as compat
-from akaribot.cli.tui import selfcheck
+from akaribot.cli.tui import selfcheck, slots
 from akaribot.cli.tui.app import TuiApp, run_tui_app
 from akaribot.cli.tui.config import ConfigField, StaticConfigSource
 from akaribot.cli.tui.database import ColumnInfo, StaticDatabaseSource, TableInfo
@@ -79,6 +79,41 @@ async def _test_clean_quit_has_no_dialog():
         await pilot.pause()
         await pilot.press("ctrl+q")
         return app._exit and len(app.screen_stack) == 1
+
+
+async def _test_dirty_quit_plays_mascot_exit_after_confirm():
+    provider = slots.load_mascot_slot(seed=7)
+    if provider is None:
+        return False
+    source = StaticConfigSource(("config",), {"config": (ConfigField("name", value="before"),)})
+    app = TuiApp(
+        sources={"config": source},
+        initial_page="config",
+        mascot_provider=provider,
+        mascot_exit_animation=True,
+        persist_prefs=False,
+    )
+    async with compat.app_test(app, size=(120, 36)) as pilot:
+        await pilot.pause()
+        normal_subtitle = app.sub_title
+        await app.page("config").wait_for_idle()
+        await pilot.pause()
+        page = app.page("config")
+        page.row_for("name").set_text("edited")
+        page.focus_primary()
+        await pilot.press("q")
+        await pilot.pause()
+        if len(app.screen_stack) != 2:
+            return False
+        await pilot.click("#choice-0")
+        await pilot.pause()
+        dock = app.mascot_dock()
+        shutdown = app.query_one("#tui-shutdown", compat.ShutdownOverlay)
+        if app._exit or dock is None or not dock.is_exiting or not shutdown.display or app.sub_title != normal_subtitle:
+            return False
+        await pilot.press("escape")
+        await pilot.pause()
+        return bool(app._exit)
 
 
 async def _test_cancel_quit_restores_edit_focus():
@@ -160,6 +195,9 @@ async def test_tui_quit(tester: Tester):
     await tester.test(_test_dirty_quit_keeps_or_discards, "退出确认保护配置编辑且连续触发仅保留单层确认框")
     await tester.test(_test_hidden_dirty_database_and_busy_quit, "退出时同时提示隐藏页面数据库编辑和后台任务")
     await tester.test(_test_clean_quit_has_no_dialog, "无未保存内容和任务时直接退出")
+    await tester.test(
+        _test_dirty_quit_plays_mascot_exit_after_confirm, "存在未保存编辑时确认后播放角色退场演出并支持按键跳过"
+    )
     await tester.test(_test_cancel_quit_restores_edit_focus, "取消退出恢复字段输入焦点")
     await tester.test(
         _test_fatal_exception_emits_traceback_and_crash_log,

@@ -686,6 +686,11 @@ class MascotDock(compat.Vertical):
         self._mood = "idle"
         self._last_page_context: dict[str, Any] | None = None
         self._canvas: compat.PixelCanvas | None = None
+        self._exiting: bool = False
+        self._exit_total_ms: int = 0
+        self._exit_remaining_ms: int = 0
+        self._on_exit_finished: Callable[[], None] | None = None
+        self._on_exit_progress: Callable[[int, int], None] | None = None
 
     @property
     def pixel_size(self) -> int:
@@ -716,6 +721,11 @@ class MascotDock(compat.Vertical):
     def is_animating(self) -> bool:
         """返回动画定时器是否处于运行状态。"""
         return self._animating
+
+    @property
+    def is_exiting(self) -> bool:
+        """返回角色画布当前是否正在播放退场演出。"""
+        return self._exiting
 
     @property
     def mood(self) -> str:
@@ -812,12 +822,50 @@ class MascotDock(compat.Vertical):
 
     def on_unmount(self) -> None:
         """卸载时停止动画定时器并清理原生图像与运行状态。"""
+        self.cancel_exit()
         self._animating = False
         if self._timer is not None:
             self._timer.stop()
             self._timer = None
         self._clear_canvas_native()
         self._canvas = None
+
+    def begin_exit(
+        self,
+        *,
+        on_finished: Callable[[], None] | None = None,
+        on_progress: Callable[[int, int], None] | None = None,
+    ) -> int:
+        """触发插槽提供的退场演出，播放结束后调用回调函数。
+
+        :param on_finished: 退场演出完成时的回调函数。
+        :param on_progress: 退场进度推进时的回调函数，依次传入已耗时与总时长（毫秒）。
+        :return: 本次退场预计耗时（毫秒），不可播放或提供方未实现退场时返回 0。
+        """
+        if not self._animating or not compat.mounted(self) or not self.display:
+            return 0
+        if not callable(getattr(self._provider, "play_exit", None)):
+            return 0
+        raw_duration = self._call_provider("play_exit")
+        duration_ms = _safe_int(raw_duration, 0)
+        if duration_ms <= 0:
+            return 0
+        self._exiting = True
+        self._exit_total_ms = duration_ms
+        self._exit_remaining_ms = duration_ms
+        self._on_exit_finished = on_finished
+        self._on_exit_progress = on_progress
+        self._last_tick_at = time.monotonic()
+        self._render_current()
+        return duration_ms
+
+    def cancel_exit(self) -> None:
+        """清除当前退场演出状态与完成回调函数。"""
+        self._exiting = False
+        self._exit_total_ms = 0
+        self._exit_remaining_ms = 0
+        self._on_exit_finished = None
+        self._on_exit_progress = None
 
     def set_active(self, visible: bool, *, play_entrance: bool = False, instance_name: str = "") -> None:
         """根据可见性启用或暂停动画循环，并按需播放登场演出。
@@ -827,6 +875,8 @@ class MascotDock(compat.Vertical):
         :param instance_name: 传递给登场演出的当前实例名称。
         """
         if visible:
+            if play_entrance:
+                self.cancel_exit()
             now = time.monotonic()
             self._last_tick_at = now
             self._last_poll_at = now
@@ -838,6 +888,7 @@ class MascotDock(compat.Vertical):
             self._sync_from_canvas()
             self._render_current()
             return
+        self.cancel_exit()
         self._animating = False
         if self._timer is not None:
             self._timer.pause()
@@ -928,6 +979,8 @@ class MascotDock(compat.Vertical):
         :param action: 交互操作标识，例如 ``click``、``double_click`` 或 ``hover``。
         :param payload: 可选附加参数。
         """
+        if self._exiting:
+            return
         if payload is None:
             self._call_provider("interact", action)
         else:
@@ -940,8 +993,11 @@ class MascotDock(compat.Vertical):
         :param kind: 事件类型标识。
         :param payload: 可选事件数据。
         """
+        if self._exiting:
+            return
         if kind == "page_changed":
             self._last_page_context = None
+            self._last_poll_at = time.monotonic()
             if self._transparent_bg:
                 canvas = self._canvas_widget()
                 if canvas is not None:
@@ -1005,6 +1061,29 @@ class MascotDock(compat.Vertical):
         dt_ms = max(16, min(250, int((now - self._last_tick_at) * 1000.0)))
         self._last_tick_at = now
         self._call_provider("advance", dt_ms)
+        if self._exiting:
+            self._render_current()
+            if self._transparent_bg:
+                self._backdrop_tick_count += 1
+                if self._backdrop_tick_count >= 3:
+                    self._backdrop_tick_count = 0
+                    canvas = self._canvas_widget()
+                    if canvas is not None:
+                        canvas.sync_transparent_backdrop()
+            self._exit_remaining_ms = max(0, self._exit_remaining_ms - dt_ms)
+            total_ms = max(1, self._exit_total_ms)
+            elapsed_ms = max(0, total_ms - self._exit_remaining_ms)
+            completed = bool(getattr(self._provider, "exit_completed", False)) or self._exit_remaining_ms <= 0
+            progress_cb = self._on_exit_progress
+            if progress_cb is not None:
+                progress_cb(total_ms if completed else elapsed_ms, total_ms)
+            if completed:
+                callback = self._on_exit_finished
+                self.cancel_exit()
+                self._clear_canvas_native()
+                if callback is not None:
+                    callback()
+            return
         if self._on_poll_page_context is not None and now - self._last_poll_at >= CONTEXT_POLL_INTERVAL_SECONDS:
             self._last_poll_at = now
             self._poll_page_context()
@@ -1031,8 +1110,9 @@ class MascotDock(compat.Vertical):
         current = dict(snapshot)
         if current == self._last_page_context:
             return
-        self._last_page_context = current
-        self._call_provider("react", "page_state", current)
+        accepted = self._call_provider("react", "page_state", current)
+        if accepted is not False:
+            self._last_page_context = current
 
     def _on_canvas_click(self) -> None:
         self.interact("click")
@@ -1055,6 +1135,8 @@ class MascotDock(compat.Vertical):
         self.sync_resolution(width, height, announce=False)
 
     def _on_canvas_key(self, key: str) -> bool:
+        if self._exiting:
+            return False
         if key in ("enter", "space"):
             self.interact("click")
             return True

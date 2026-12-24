@@ -17,6 +17,7 @@ from akaribot.cli.tui._compat.base import (
     ListItem,
     ListView,
     NoMatches,
+    ProgressBar,
     Screen,
     Static,
     Vertical,
@@ -30,7 +31,9 @@ from akaribot.cli.tui._compat.base import (
     mounted,
     on,
     plain_text,
+    progress_phase,
     push_screen,
+    set_text_selection,
 )
 
 
@@ -913,3 +916,177 @@ def show_help(
 ) -> None:
     """打开快捷键帮助。"""
     push_screen(app, HelpScreen(title=title, rows=rows, close_label=close_label, hint=hint, nav_hint=nav_hint))
+
+
+_SHUTDOWN_SPINNER = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+
+
+class ShutdownOverlay(Vertical):
+    """退出界面期间展示收尾步骤、进度条与跳过操作的浮层面板。
+
+    :param title: 面板标题文案。
+    :param steps: 收尾步骤说明列表。
+    :param hint: 底部快捷键提示文案。
+    :param skip_label: 跳过按钮文案。
+    :param on_skip: 点击跳过按钮时触发的回调函数。
+    :param id: 控件 ID。
+    """
+
+    ALLOW_SELECT = False
+    can_focus = False
+
+    DEFAULT_CSS = """
+    ShutdownOverlay {
+        layer: shutdown;
+        overlay: screen;
+        border: round $primary;
+        background: $surface;
+        padding: 1 2;
+    }
+    ShutdownOverlay > #shutdown-title {
+        width: 1fr;
+        height: 1;
+        color: $primary;
+        text-style: bold;
+        text-wrap: nowrap;
+        text-overflow: ellipsis;
+    }
+    ShutdownOverlay > #shutdown-steps {
+        width: 1fr;
+        height: 3;
+        margin-top: 1;
+        color: $text;
+    }
+    ShutdownOverlay > #shutdown-progress {
+        width: 1fr;
+        height: 1;
+        margin-top: 1;
+    }
+    ShutdownOverlay > #shutdown-footer {
+        width: 1fr;
+        height: 1;
+        margin-top: 1;
+    }
+    ShutdownOverlay > #shutdown-footer > #shutdown-hint {
+        width: 1fr;
+        height: 1;
+        color: $text-muted;
+        text-wrap: nowrap;
+        text-overflow: ellipsis;
+    }
+    ShutdownOverlay > #shutdown-footer > #shutdown-skip {
+        width: auto;
+        height: 1;
+        padding: 0 1;
+        background: $panel;
+        color: $primary;
+        text-wrap: nowrap;
+    }
+    ShutdownOverlay > #shutdown-footer > #shutdown-skip:hover {
+        background: $primary;
+        color: $background;
+        text-style: bold;
+    }
+    """
+
+    def __init__(
+        self,
+        *,
+        title: str,
+        steps: Sequence[str],
+        hint: str,
+        skip_label: str,
+        on_skip: Callable[[], None] | None = None,
+        id: str | None = None,
+    ) -> None:
+        super().__init__(id=id)
+        self._title = title
+        self._steps = tuple(steps)
+        self._hint = hint
+        self._skip_label = skip_label
+        self._on_skip = on_skip
+
+    def compose(self) -> ComposeResult:
+        """初始化退出标题、收尾步骤清单、进度条与跳过操作栏。"""
+        title_widget = Static(
+            plain_text(f"{_SHUTDOWN_SPINNER[0]} {self._title}"),
+            id="shutdown-title",
+            markup=False,
+        )
+        set_text_selection(title_widget, False)
+        yield title_widget
+        steps_widget = Static(
+            plain_text(self._format_steps(0)),
+            id="shutdown-steps",
+            markup=False,
+        )
+        set_text_selection(steps_widget, False)
+        yield steps_widget
+        yield ProgressBar(total=100.0, show_eta=False, show_percentage=True, id="shutdown-progress")
+        with Horizontal(id="shutdown-footer"):
+            hint_widget = Static(plain_text(self._hint), id="shutdown-hint", markup=False)
+            set_text_selection(hint_widget, False)
+            yield hint_widget
+            skip_widget = Static(plain_text(self._skip_label), id="shutdown-skip", markup=False)
+            set_text_selection(skip_widget, False)
+            yield skip_widget
+
+    def _format_steps(self, completed_steps: int) -> str:
+        lines: list[str] = []
+        for idx, text in enumerate(self._steps):
+            if idx < completed_steps:
+                prefix = "✓ "
+            elif idx == completed_steps:
+                prefix = "▸ "
+            else:
+                prefix = "○ "
+            lines.append(f"{prefix}{text}")
+        return "\n".join(lines)
+
+    def apply_geometry(self, x: int, y: int, width: int, height: int) -> None:
+        """设置浮层面板的屏幕坐标与宽高。"""
+        self.styles.offset = (int(x), int(y))
+        self.styles.width = int(width)
+        self.styles.height = int(height)
+
+    def update_progress(self, progress: float, completed_steps: int, tick_index: int = 0) -> None:
+        """更新进度条数值、旋转指示符与收尾步骤状态。
+
+        :param progress: 退出进度比例，取值范围为 0.0 至 1.0。
+        :param completed_steps: 已完成的收尾步骤数量。
+        :param tick_index: 用于驱动标题旋转帧的步进计数。
+        """
+        clamped = min(1.0, max(0.0, float(progress)))
+        if not mounted(self):
+            return
+        done_all = clamped >= 1.0 or completed_steps >= len(self._steps)
+        glyph = "✓" if done_all else _SHUTDOWN_SPINNER[int(tick_index) % len(_SHUTDOWN_SPINNER)]
+        try:
+            self.query_one("#shutdown-title", Static).update(plain_text(f"{glyph} {self._title}"))
+            self.query_one("#shutdown-steps", Static).update(plain_text(self._format_steps(completed_steps)))
+            bar = self.query_one("#shutdown-progress", ProgressBar)
+            progress_phase(bar, round(clamped * 100.0, 1), 100.0)
+        except Exception:  # noqa: BLE001 - 退出阶段控件销毁期间忽略界面更新异常。
+            return
+
+    def _hit_skip(self, widget: Widget | None) -> bool:
+        return widget is not None and widget.id == "shutdown-skip"
+
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        """点击跳过按钮时触发立即退出回调函数。"""
+        if event.button != 1:
+            return
+        if self._hit_skip(event.widget):
+            event.stop()
+            event.prevent_default()
+            if self._on_skip is not None:
+                self._on_skip()
+
+    def on_click(self, event: events.Click) -> None:
+        """兼容通过模拟点击事件触发跳过按钮。"""
+        if event.button != 1:
+            return
+        if self._hit_skip(event.widget):
+            event.stop()
+            if self._on_skip is not None:
+                self._on_skip()

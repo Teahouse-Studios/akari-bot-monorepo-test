@@ -87,6 +87,7 @@ class _SlotConfig:
     click_streak_window_ms: int
     entrance_protect_ms: int
     entrance_scenes: tuple[_EntranceSpec, ...]
+    exit_scenes: tuple[str, ...]
     showcase_scenes: tuple[str, ...]
     idle_expressions: tuple[str, ...]
     click_stage_1: tuple[tuple[str, bool], ...]
@@ -165,6 +166,8 @@ def _load_slot_config() -> _SlotConfig | None:
         _EntranceSpec(scene=str(item["scene"]), start_ms=max(0, int(item.get("start_ms", 0))))
         for item in animations["entrance_scenes"]
     )
+    raw_exits = animations.get("exit_scenes", ())
+    exit_scenes = tuple(str(item["scene"]) if isinstance(item, Mapping) else str(item) for item in raw_exits)
     return _SlotConfig(
         slot=str(descriptor["slot"]),
         provider_id=str(descriptor["provider_id"]),
@@ -179,6 +182,7 @@ def _load_slot_config() -> _SlotConfig | None:
         click_streak_window_ms=int(timing["click_streak_window_ms"]),
         entrance_protect_ms=int(timing["entrance_protect_ms"]),
         entrance_scenes=entrance_scenes,
+        exit_scenes=exit_scenes,
         showcase_scenes=tuple(str(item) for item in animations["showcase_scenes"]),
         idle_expressions=tuple(str(item) for item in animations["idle_expressions"]),
         click_stage_1=tuple(
@@ -374,11 +378,19 @@ class AkariMascotSlot:
         self._last_hover_ms: int = -self._config.hover_cooldown_ms * 2
         self._perform_index: int = 0
         self._last_entrance_scene: str = ""
+        self._last_exit_scene: str = ""
         self._last_idle_story: str = ""
         self._last_state_key: tuple[str, str] | None = None
         self._mood: str = "idle"
         self._strolling: bool = False
         self._stroll_until_ms: int = 0
+        self._returning_center: bool = False
+        self._return_sign: int = 0
+        self._page_greeting_until_ms: int = 0
+        self._last_resize_ms: int = -2000
+        self._last_resize_dir: int = 99
+        self._exiting: bool = False
+        self._exit_until_ms: int = 0
         self._pet_mode: bool = False
         self._pet_walking: bool = False
         self._recenter_x: float = 0.0
@@ -391,6 +403,34 @@ class AkariMascotSlot:
         """返回静态插槽描述信息。"""
         return self._descriptor
 
+    @property
+    def is_busy(self) -> bool:
+        """返回角色当前是否正在播放需要保持站立或禁止平移的动作。"""
+        if self._pet_walking:
+            return False
+        return (
+            self._exiting
+            or self._now_ms < self._busy_until_ms
+            or bool(self._queue)
+            or self._pose.action != "idle"
+            or bool(self._pose.gesture)
+        )
+
+    @property
+    def is_pet_walking(self) -> bool:
+        """返回角色当前是否处于桌宠模式的持续侧向行走状态。"""
+        return self._pet_mode and self._pet_walking and self._animator.walking
+
+    @property
+    def is_exiting(self) -> bool:
+        """返回角色当前是否正在播放退场演出。"""
+        return self._exiting
+
+    @property
+    def exit_completed(self) -> bool:
+        """返回已触发的退场演出是否播放完毕。"""
+        return self._exiting and self._now_ms >= self._exit_until_ms
+
     def advance(self, dt_ms: int) -> None:
         """推进动画与待机调度时间线。
 
@@ -401,16 +441,27 @@ class AkariMascotSlot:
             return
         target_ms = self._now_ms + step
         self._advance_timeline(target_ms)
+        if self._exiting:
+            self._mood = "exit"
+            return
         if self._strolling and self._now_ms >= self._stroll_until_ms:
             self._strolling = False
+        if self._returning_center:
+            if self._pet_mode or not self._animator.walking:
+                self._returning_center = False
+            elif self._pose.position * self._return_sign <= 0.05:
+                self._returning_center = False
+                self._queue.clear()
+                lead = self._lead_to_front_ms()
+                self._busy_until_ms = max(self._busy_until_ms, self._now_ms + lead)
+                self._idle_next_ms = max(self._idle_next_ms, self._busy_until_ms + self._rng.randint(6000, 11000))
         if self._pet_mode:
             # 桌宠模式下由外层浮层平移驱动水平位置，画布内角色保持居中以消除双重偏移。
             self._recenter_x = self._pose.position
-        else:
-            self._smooth_recenter(step)
         if self._now_ms >= self._busy_until_ms and not self._queue and not self._pet_walking:
-            if self._animator.face.name == "neutral" and not self._pose.gesture and self._pose.action == "idle":
+            if self._animator.face.name == "smile" and not self._pose.gesture and self._pose.action == "idle":
                 self._mood = "idle"
+                self._page_greeting_until_ms = 0
         if (
             self._now_ms >= self._busy_until_ms
             and not self._queue
@@ -426,6 +477,18 @@ class AkariMascotSlot:
         :return: 渲染生成的索引化像素帧。
         """
         clamped = max(self._config.min_size, min(self._config.max_size, int(size)))
+        if self._exiting and self._now_ms >= self._exit_until_ms:
+            grid = self._runtime.layout_fn(clamped)
+            return PixelFrame(
+                size=clamped,
+                palette=self._runtime.palette,
+                xterm=self._runtime.xterm,
+                pixels=bytes(clamped * clamped),
+                offset=(0, 0),
+                pivot2=(int(grid.axis2), int(grid.ground * 2)),
+                headroom=max(1, int(self._runtime.pixel(clamped * float(self._runtime.akari.peak))) + 1),
+                mood="exit",
+            )
         recenter_px = int(self._runtime.pixel(self._recenter_x * clamped))
         cache_key = _pose_cache_key(self._pose, clamped)
         cached = self._frame_cache.get(cache_key)
@@ -483,8 +546,12 @@ class AkariMascotSlot:
         requested = str(data.get("scene") or "").strip()
         spec = self._select_entrance(requested)
         self._last_entrance_scene = spec.scene
+        self._exiting = False
+        self._exit_until_ms = 0
+        self._returning_center = False
         self._queue.clear()
         self._strolling = False
+        self._page_greeting_until_ms = 0
         self._busy_until_ms = self._now_ms
         # 入场动画从正面起始状态播放，角色未归位或带有表情时重置动画器以消除残留状态。
         if (
@@ -522,12 +589,55 @@ class AkariMascotSlot:
         candidates = [spec for spec in self._config.entrance_scenes if spec.scene != self._last_entrance_scene]
         return self._rng.choice(candidates or list(self._config.entrance_scenes))
 
+    def _select_exit(self, requested: str) -> str:
+        if requested and requested in self._runtime.scenes:
+            return requested
+        candidates = [scene for scene in self._config.exit_scenes if scene != self._last_exit_scene]
+        pool = candidates or list(self._config.exit_scenes)
+        return self._rng.choice(pool) if pool else ""
+
+    def play_exit(self, payload: Mapping[str, Any] | None = None) -> int:
+        """播放退场演出并返回本次退场总时长（毫秒）。
+
+        :param payload: 可选上下文数据，可通过 ``scene`` 指定退场场景名称。
+        :return: 本次退场演出预计持续毫秒数，无可用场景时返回 0。
+        """
+        data = payload or {}
+        requested = str(data.get("scene") or "").strip()
+        scene_name = self._select_exit(requested)
+        if not scene_name or scene_name not in self._runtime.scenes:
+            return 0
+        self._last_exit_scene = scene_name
+        was_in_entrance = self._now_ms < self._entrance_until_ms
+        self._cancel_active(end_entrance=True)
+        if was_in_entrance and self._pose.gesture:
+            self._animator = self._runtime.animator_cls(
+                self._runtime.akari,
+                seed=self._seed + self._now_ms,
+                automatic=True,
+            )
+            self._pose, _ = self._animator.advance_to(self._now_ms)
+            self._recenter_x = 0.0
+        duration_ms = self._schedule_scene(
+            scene_name,
+            mood="exit",
+            clear_queue=False,
+            mark_story_cooldown=False,
+        )
+        self._exiting = True
+        self._exit_until_ms = self._now_ms + duration_ms
+        self._busy_until_ms = self._exit_until_ms
+        self._mood = "exit"
+        return int(duration_ms)
+
     def interact(self, action: str = "click", payload: Mapping[str, Any] | None = None) -> None:
         """处理点击、双击表演与悬停等直接交互。
 
         :param action: 交互操作标识，支持 ``click``、``pet``、``double_click``、``perform`` 与 ``hover``。
         :param payload: 可选附加参数。
         """
+        if self._exiting:
+            return
         data = payload or {}
         if action in ("click", "pet"):
             self._handle_click()
@@ -539,17 +649,23 @@ class AkariMascotSlot:
         if action == "hover":
             self._handle_hover()
 
-    def react(self, event_kind: str, payload: Mapping[str, Any] | None = None) -> None:
+    def react(self, event_kind: str, payload: Mapping[str, Any] | None = None) -> bool | None:
         """响应 TUI 页面切换、状态变化与界面事件。
 
         :param event_kind: 事件类型标识。
         :param payload: 可选事件数据。
+        :return: 对 ``page_state`` 事件返回是否已处理或无需重试，其余事件返回 ``None``。
         """
         data = payload or {}
+        if event_kind == "pet_mode":
+            self._react_pet_mode(data)
+            return None
+        if self._exiting:
+            return False if event_kind == "page_state" else None
         if event_kind == "page_changed":
             self._react_page_changed(data)
         elif event_kind == "page_state":
-            self._react_page_state(data)
+            return self._react_page_state(data)
         elif event_kind == "notify":
             self._react_notify(data)
         elif event_kind == "theme_changed":
@@ -562,17 +678,20 @@ class AkariMascotSlot:
             self._react_drag_start()
         elif event_kind == "drag_end":
             self._react_drag_end()
-        elif event_kind == "pet_mode":
-            self._react_pet_mode(data)
         elif event_kind == "pet_walk":
             self._react_pet_walk(data)
         elif event_kind == "pet_stop":
             self._react_pet_stop(data)
+        return None
 
     def reset_idle(self) -> None:
         """清除队列中的待执行动作并重置待机计时器。"""
         self._queue.clear()
         self._strolling = False
+        self._returning_center = False
+        self._exiting = False
+        self._exit_until_ms = 0
+        self._page_greeting_until_ms = 0
         self._busy_until_ms = self._now_ms
         self._mood = "idle"
         self._idle_next_ms = self._now_ms + self._rng.randint(8000, 14000)
@@ -590,39 +709,38 @@ class AkariMascotSlot:
         self._now_ms = target_ms
         self._pose, _ = self._animator.advance_to(self._now_ms)
 
-    def _smooth_recenter(self, step_ms: int) -> None:
-        if self._strolling or self._pose.action != "idle":
-            return
-        diff = self._pose.position - self._recenter_x
-        if abs(diff) <= 1e-6:
-            self._recenter_x = self._pose.position
-            return
-        # 漫步被中断时在站立期间平缓回到中央，避免角色长期停留在偏离中心的位置。
-        max_delta = 0.25 * (step_ms / 1000.0)
-        if abs(diff) <= max_delta:
-            self._recenter_x = self._pose.position
-        else:
-            self._recenter_x += max_delta if diff > 0 else -max_delta
-
     def _lead_to_front_ms(self) -> int:
-        action = self._pose.action
-        if action in ("walk", "turn"):
-            self._animator.stop("front")
-            return 340
-        if action == "jump":
-            self._animator.stop("front")
-            return 400
-        if self._pose.head != 0:
-            self._animator.stop("front")
-            distance = min(self._pose.head, 8 - self._pose.head)
-            return distance * 100 + 40
-        return 0
+        if (
+            not self._animator.walking
+            and self._animator.segment.action == "idle"
+            and self._pose.action == "idle"
+            and self._pose.head == 0
+        ):
+            return 0
+        self._animator.stop("front")
+        seg = self._animator.segment
+        now = self._animator.time_ms
+        rem = max(0, (seg.end - now) if seg.end is not None else 0)
+        if seg.action == "idle":
+            return 0
+        if seg.action == "turn":
+            end_angle = (seg.angle + seg.turn) % 8
+            dist = min(end_angle, 8 - end_angle)
+            return rem + dist * 100 + 20
+        dist = min(seg.angle % 8, (8 - (seg.angle % 8)) % 8)
+        if seg.action in ("walk", "brake"):
+            return rem + 120 + dist * 100 + 20
+        return rem + dist * 100 + 20
 
-    def _cancel_active(self, *, end_entrance: bool = False) -> None:
+    def _cancel_active(self, *, end_entrance: bool = False, stop_walk: bool = True) -> None:
         self._queue.clear()
         self._strolling = False
+        self._returning_center = False
         self._pet_walking = False
+        self._page_greeting_until_ms = 0
         self._animator.gesture("", 0)
+        if stop_walk and self._animator.walking:
+            self._animator.stop("front")
         if end_entrance:
             self._entrance_until_ms = self._now_ms
 
@@ -641,7 +759,7 @@ class AkariMascotSlot:
         scene = self._runtime.scenes[scene_name]
         if clear_queue:
             self._cancel_active()
-        needs_front = any(item[1] == "gesture" for item in scene.commands)
+        needs_front = scene.entry == "front"
         lead_ms = self._lead_to_front_ms() if needs_front else 0
         for command in scene.commands:
             offset_ms, method, *args = command
@@ -667,9 +785,19 @@ class AkariMascotSlot:
         jump: bool = False,
         side: str = "right",
     ) -> None:
-        if interrupt:
+        needs_stop = (
+            interrupt
+            or jump
+            or self._animator.walking
+            or self._pet_walking
+            or self._strolling
+            or self._returning_center
+            or self._pose.action != "idle"
+            or self._pose.head != 0
+        )
+        if needs_stop:
             self._cancel_active()
-        lead_ms = self._lead_to_front_ms() if (interrupt or jump) else 0
+        lead_ms = self._lead_to_front_ms() if needs_stop else 0
         if jump:
             self._enqueue(lead_ms, "jump")
         if name == "wink":
@@ -678,6 +806,7 @@ class AkariMascotSlot:
         else:
             self._enqueue(lead_ms, "express", name, duration_ms, side)
         self._mood = mood or name
+        self._busy_until_ms = max(self._busy_until_ms, self._now_ms + lead_ms + duration_ms)
         self._idle_next_ms = max(
             self._idle_next_ms, self._now_ms + lead_ms + duration_ms + self._rng.randint(5000, 9000)
         )
@@ -749,14 +878,20 @@ class AkariMascotSlot:
         self._schedule_scene(scene_name, mood=scene_name, clear_queue=True, mark_story_cooldown=True)
 
     def _handle_hover(self) -> None:
-        if self._now_ms < self._busy_until_ms:
+        if self._exiting or self._now_ms < self._busy_until_ms:
             return
         if self._now_ms - self._last_hover_ms < self._config.hover_cooldown_ms:
+            return
+        if self._pet_walking or self._strolling or self._returning_center or self._animator.walking:
+            self._last_hover_ms = self._now_ms
+            self._animator.blink()
+            self._advance_timeline(self._now_ms)
             return
         self._last_hover_ms = self._now_ms
         if self._rng.random() < 0.5:
             self._animator.blink()
             self._mood = "smile"
+            self._busy_until_ms = max(self._busy_until_ms, self._now_ms + 320)
             self._advance_timeline(self._now_ms)
             return
         side = self._rng.choice(("right", "left"))
@@ -764,6 +899,12 @@ class AkariMascotSlot:
         self._play_expression(hover_expr, duration_ms=900, mood=hover_expr, side=side)
 
     def _trigger_idle(self) -> None:
+        if not self._pet_mode and self._pose.action == "idle":
+            drift = self._pose.position - self._recenter_x
+            if abs(drift) >= 0.04:
+                self._start_return_stroll(drift)
+                return
+
         if self._now_ms >= self._story_cooldown_until_ms and self._rng.random() < 0.4:
             candidates = [name for name in self._config.showcase_scenes if name != self._last_idle_story]
             story = self._rng.choice(candidates or list(self._config.showcase_scenes))
@@ -815,6 +956,17 @@ class AkariMascotSlot:
             return max(base, int(scene.duration) - 200)
         return base
 
+    def _start_return_stroll(self, drift: float) -> None:
+        direction = "left" if drift > 0 else "right"
+        self._cancel_active()
+        self._enqueue(0, "move", direction)
+        self._enqueue(2200, "stop", "front")
+        self._returning_center = True
+        self._return_sign = 1 if drift > 0 else -1
+        self._mood = "stroll"
+        self._idle_next_ms = self._now_ms + 3000
+        self._advance_timeline(self._now_ms)
+
     def _start_mini_stroll(self) -> None:
         first_dir = self._rng.choice(("right", "left"))
         second_dir = "left" if first_dir == "right" else "right"
@@ -841,29 +993,34 @@ class AkariMascotSlot:
         if reaction is None:
             default_expr = self._config.default_page_expression
             self._play_expression(default_expr, duration_ms=1600, mood=default_expr, interrupt=True)
+            self._page_greeting_until_ms = self._busy_until_ms
             return
         self._apply_reaction(reaction, interrupt=True)
+        self._page_greeting_until_ms = self._busy_until_ms if reaction.kind == "express" else 0
 
-    def _react_page_state(self, data: Mapping[str, Any]) -> None:
+    def _react_page_state(self, data: Mapping[str, Any]) -> bool:
         if self._now_ms < self._entrance_until_ms:
-            return
+            return False
         page = str(data.get("page") or "").strip().lower()
         resolved = self._classify_page_state(page, data)
         if resolved is None:
-            return
+            return True
         dedupe_key, state_name = resolved
         table = self._config.state_reactions.get(page)
         if not table:
-            return
+            return True
         spec = table.get(state_name)
         if spec is None:
-            return
+            return True
         if self._last_state_key == (page, dedupe_key):
-            return
-        if not spec.urgent and self._now_ms < self._busy_until_ms:
-            return
+            return True
+        greeting_only = self._page_greeting_until_ms > 0 and self._busy_until_ms <= self._page_greeting_until_ms
+        if not spec.urgent and self._now_ms < self._busy_until_ms and not greeting_only:
+            return False
+        self._page_greeting_until_ms = 0
         self._last_state_key = (page, dedupe_key)
         self._apply_reaction(spec, interrupt=True, duration_override=2200)
+        return True
 
     def _classify_page_state(self, page: str, data: Mapping[str, Any]) -> tuple[str, str] | None:
         if page == "dashboard":
@@ -981,15 +1138,15 @@ class AkariMascotSlot:
                 return
             self._trigger_event_spec("notify_error", interrupt=True)
             return
-        if self._now_ms < self._entrance_until_ms:
+        if self._now_ms < self._entrance_until_ms or self._now_ms < self._busy_until_ms:
             return
         key = "notify_warning" if severity == "warning" else "notify_info"
-        self._trigger_event_spec(key, interrupt=self._now_ms >= self._busy_until_ms)
+        self._trigger_event_spec(key, interrupt=True)
 
     def _react_theme_changed(self, data: Mapping[str, Any]) -> None:
         if self._now_ms < self._entrance_until_ms:
             return
-        self._trigger_event_spec("theme_dark" if bool(data.get("dark")) else "theme_light", interrupt=False)
+        self._trigger_event_spec("theme_dark" if bool(data.get("dark")) else "theme_light", interrupt=True)
 
     def _react_instance_switched(self) -> None:
         self._last_state_key = None
@@ -1003,11 +1160,16 @@ class AkariMascotSlot:
         raw_delta = data.get("delta")
         delta = _as_int(raw_delta) if raw_delta is not None else 0
         if bool(data.get("reset")) or delta == 0:
-            self._trigger_event_spec("resize_reset", interrupt=False)
-        elif delta > 0:
-            self._trigger_event_spec("resize_grow", interrupt=False)
-        else:
-            self._trigger_event_spec("resize_shrink", interrupt=True)
+            self._last_resize_ms = self._now_ms
+            self._last_resize_dir = 0
+            self._trigger_event_spec("resize_reset", interrupt=True)
+            return
+        direction = 1 if delta > 0 else -1
+        if direction == self._last_resize_dir and self._now_ms - self._last_resize_ms < 600:
+            return
+        self._last_resize_ms = self._now_ms
+        self._last_resize_dir = direction
+        self._trigger_event_spec("resize_grow" if direction > 0 else "resize_shrink", interrupt=True)
 
     def _react_drag_start(self) -> None:
         if self._pet_walking:
@@ -1015,12 +1177,12 @@ class AkariMascotSlot:
             self._animator.stop("front")
         if self._now_ms < self._entrance_until_ms:
             return
-        self._trigger_event_spec("drag_start", interrupt=False)
+        self._trigger_event_spec("drag_start", interrupt=True)
 
     def _react_drag_end(self) -> None:
         if self._now_ms < self._entrance_until_ms:
             return
-        self._trigger_event_spec("drag_end", interrupt=False)
+        self._trigger_event_spec("drag_end", interrupt=True)
 
     def _react_pet_mode(self, data: Mapping[str, Any]) -> None:
         active = bool(data.get("active"))
