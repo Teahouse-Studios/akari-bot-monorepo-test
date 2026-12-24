@@ -2,10 +2,14 @@
 
 from unittest.mock import patch
 
+from PIL import Image, ImageDraw, ImageFont
+
+from akaribot.core.api import find_font
 from akaribot.core.constants.exceptions import ConfigValueError
 from akaribot.testing import func_case, Tester
 from akaribot.modules.maimai.database.models import LxnsProberBindInfo
 from akaribot.modules.maimai.libraries import lxns_apidata, lxns_oauth
+from akaribot.modules.maimai.libraries.maimaidx_best50 import DrawBest
 from akaribot.modules.maimai.libraries.lxns_apidata import (
     df_to_lxns_id,
     get_record_lx,
@@ -344,6 +348,40 @@ async def _test_plate_versions():
     )
 
 
+async def _test_rating_star_info_and_draw():
+    cases = [
+        (13999, 0, None),
+        (14000, 1, (69, 193, 36)),
+        (14250, 2, (255, 186, 1)),
+        (14500, 1, (69, 193, 36)),
+        (14750, 2, (255, 186, 1)),
+        (15000, 1, (69, 193, 36)),
+        (15250, 2, (255, 186, 1)),
+        (15500, 3, (255, 90, 102)),
+        (15750, 4, (134, 49, 200)),
+        (16000, 1, (69, 193, 36)),
+        (16250, 2, (255, 186, 1)),
+        (16500, 3, (255, 90, 102)),
+        (16750, 4, (134, 49, 200)),
+    ]
+    for rating, expected_count, expected_color in cases:
+        if DrawBest._get_rating_star_info(rating) != (expected_count, expected_color):
+            return False
+
+    img = Image.new("RGBA", (400, 120), (255, 255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.truetype(find_font("Noto Sans CJK Bold.otf"), 16, encoding="utf-8")
+    DrawBest._draw_rating(img, draw, (20, 40), 16750, font)
+    # 确认星标绘制区域出现目标紫色像素，防止星标坐标偏移或未实际渲染。
+    purple_pixels = [
+        pixel
+        for x in range(180, img.width)
+        for y in range(img.height)
+        if (pixel := img.getpixel((x, y)))[:3] == (134, 49, 200)
+    ]
+    return bool(purple_pixels)
+
+
 @func_case
 async def test_maimai_lxns(tester: Tester):
     await tester.test(_test_lxns_id_conversion, "落雪与水鱼曲目 ID 对称换算")
@@ -360,4 +398,5 @@ async def test_maimai_lxns(tester: Tester):
     await tester.test(_test_authorize_url_params, "授权链接参数")
     await tester.test(_test_extract_bind_code, "授权码提取")
     await tester.test(_test_plate_versions, "名牌板版本标识映射")
+    await tester.test(_test_rating_star_info_and_draw, "Rating 星标档位与绘制")
     return tester

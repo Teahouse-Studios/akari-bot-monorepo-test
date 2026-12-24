@@ -3,7 +3,7 @@ from typing import Any
 
 import orjson
 
-from akaribot.core.api import Logger, get_url, Random
+from akaribot.core.api import Logger, Random, get_url, is_int
 from .chunithm_mapping import *
 
 
@@ -154,9 +154,10 @@ class Music(dict):
 
 class MusicList(list[Music]):
     def by_id(self, music_id: str) -> Music | None:
-        for music in self:
-            if music.id == int(music_id):
-                return music
+        if is_int(music_id):
+            for music in self:
+                if music.id == int(music_id):
+                    return music
         return None
 
     def by_title(self, music_title: str) -> Music | None:

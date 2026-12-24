@@ -79,6 +79,9 @@
     #   akari-bot-module-ai
     #   akari-bot-module-cytoid
     #   akari-bot-module-wiki
+-e ./packages/akari-bot-s3
+    # via akari-bot-core
+-e ./packages/akari-bot-smtp
 -e ./packages/akari-bot-testing
 -e ./packages/modules/akari-bot-module-ai
 -e ./packages/modules/akari-bot-module-arcaea
@@ -185,7 +188,6 @@ apscheduler==3.11.3
     # via
     #   akari-bot-core
     #   khl-py
-    #   qq-botpy-sdk
 argon2-cffi==25.1.0
     # via akari-bot-adapter-web
 argon2-cffi-bindings==25.1.0
@@ -221,7 +223,7 @@ blinker==1.9.0
     #   flask
     #   quart
 boto3==1.43.52
-    # via akari-bot-core
+    # via akari-bot-s3
 botocore==1.43.52
     # via
     #   boto3
@@ -479,6 +481,7 @@ linkify-it-py==2.2.0
 loguru==0.7.3
     # via
     #   akari-bot-core
+    #   akari-bot-s3
     #   akari-bot-testing
     #   akari-bot-webrender
     #   launart
@@ -560,6 +563,7 @@ orjson==3.11.7
     #   akari-bot-module-threedsdb
     #   akari-bot-module-tweet
     #   akari-bot-module-wiki
+    #   akari-bot-s3
     #   akari-bot-webrender
 packaging==26.4
     # via
@@ -700,9 +704,8 @@ pyyaml==6.0.3
     # via
     #   akari-bot-module-ai
     #   pre-commit
-    #   qq-botpy-sdk
     #   uvicorn
-qq-botpy-sdk==2.4.0
+qq-botpy-sdk==3.0.0
     # via akari-bot-adapter-qqbot
 qrcode==8.2
     # via akari-bot-module-phigros

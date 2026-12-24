@@ -150,6 +150,10 @@ class DrawBest:
 
         rect = [x, y, x + text_width + padding * 2, y + text_height + padding * 2]
 
+        star_count, star_color = DrawBest._get_rating_star_info(rating)
+        star_size = max(1, int((text_height + padding * 2 - 4) * 0.4))
+        star_gap = 8 if star_count else 0
+
         if rating >= 12000:
             gradient_colors = DrawBest._get_rating_color(rating)
             gradient = Image.new("RGB", (rect[2] - rect[0], rect[3] - rect[1]))
@@ -190,6 +194,45 @@ class DrawBest:
         text_color = (255, 255, 255) if rating >= 1000 else (0, 0, 0)
         draw.text((x + padding, y + padding - 2), text, fill=text_color, font=font)
 
+        if star_count:
+            star_font = ImageFont.truetype(
+                find_font("Noto Sans Symbols2 Regular.ttf"),
+                star_size,
+                encoding="utf-8",
+            )
+
+            symbol = "✦"
+            bbox = draw.textbbox((0, 0), symbol, font=star_font)
+            w = bbox[2] - bbox[0]
+            h = bbox[3] - bbox[1]
+
+            step_x = w
+            step_y = h
+
+            layouts = {
+                1: [(0, 0)],
+                2: [(0, -1), (0, 1)],
+                3: [(0, -1), (-1, 1), (1, 1)],
+                4: [(0, -1), (1, 0), (0, 1), (-1, 0)],
+            }
+
+            layout = layouts[star_count]
+            min_dx = min(sx for sx, sy in layout)
+
+            center_x = rect[2] + star_gap + w / 2 - min_dx * step_x
+            center_y = y + padding + text_height / 2
+
+            for sx, sy in layout:
+                draw.text(
+                    (
+                        center_x + sx * step_x - w / 2 - bbox[0],
+                        center_y + sy * step_y - h / 2 - bbox[1],
+                    ),
+                    symbol,
+                    fill=star_color,
+                    font=star_font,
+                )
+
     @staticmethod
     def _get_rating_color(rating: int):
         if rating >= 16000:
@@ -217,6 +260,44 @@ class DrawBest:
         else:
             color = (255, 255, 255)  # 白。
         return color
+
+    @staticmethod
+    def _get_rating_star_info(rating: int):
+        if rating >= 16750:
+            count = 4
+        elif rating >= 16500:
+            count = 3
+        elif rating >= 16250:
+            count = 2
+        elif rating >= 16000:
+            count = 1
+        elif rating >= 15750:
+            count = 4
+        elif rating >= 15500:
+            count = 3
+        elif rating >= 15250:
+            count = 2
+        elif rating >= 15000:
+            count = 1
+        elif rating >= 14750:
+            count = 2
+        elif rating >= 14500:
+            count = 1
+        elif rating >= 14250:
+            count = 2
+        elif rating >= 14000:
+            count = 1
+        else:
+            count = 0
+
+        colors = [
+            (69, 193, 36),
+            (255, 186, 1),
+            (255, 90, 102),
+            (134, 49, 200),
+        ]
+
+        return count, colors[count - 1] if count else None
 
     @staticmethod
     def _get_goal_color(goal: str):

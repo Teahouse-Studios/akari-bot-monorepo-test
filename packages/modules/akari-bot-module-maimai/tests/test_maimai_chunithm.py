@@ -8,6 +8,7 @@ from akaribot.core.constants.exceptions import ConfigValueError
 from akaribot.testing import Tester, func_case
 from akaribot.modules.maimai.database.models import DivingProberBindInfo, LxnsProberBindInfo
 from akaribot.modules.maimai.libraries import chunithm_apidata
+from akaribot.modules.maimai.libraries.chunithm_music import Music, MusicList
 from akaribot.modules.maimai.libraries.chunithm_apidata import (
     get_record_df,
     get_record_df_by_username,
@@ -183,6 +184,17 @@ async def _test_lxns_developer_required():
     return False
 
 
+async def _test_music_list_by_id():
+    music = Music(id=42, title="Test Song")
+    music_list = MusicList([music])
+    return (
+        music_list.by_id("42") is music
+        and music_list.by_id("999") is None
+        and music_list.by_id("abc") is None
+        and music_list.by_id("") is None
+    )
+
+
 @func_case
 async def test_maimai_chunithm(tester: Tester):
     await tester.test(_test_map_df_chunithm_record, "水鱼公开端点成绩换算")
@@ -190,4 +202,5 @@ async def test_maimai_chunithm(tester: Tester):
     await tester.test(_test_df_record_route, "水鱼成绩查询路由选择")
     await tester.test(_test_lxns_record_route, "落雪成绩查询路由选择")
     await tester.test(_test_lxns_developer_required, "未配置开发者令牌时按好友码查询")
+    await tester.test(_test_music_list_by_id, "曲目列表按数字与非数字 ID 查询")
     return tester
