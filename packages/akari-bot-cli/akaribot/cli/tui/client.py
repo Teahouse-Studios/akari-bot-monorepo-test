@@ -926,7 +926,11 @@ def local_available_payload(
                 }
             )
     else:
-        catalog = engine.RegistryCatalog.load(target.meta.registry_sources, offline=False)
+        catalog = engine.RegistryCatalog.load(
+            target.meta.registry_sources,
+            ttl=target.meta.registry_cache_ttl,
+            offline=False,
+        )
         for entry in catalog.entries.values():
             if entry.kind == "core":
                 continue

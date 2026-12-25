@@ -25,6 +25,7 @@ _LAZY_SUBCOMMANDS: tuple[tuple[str, str, str | None, str], ...] = (
     ("test", "akaribot.cli.commands.test", "cli.test.help", ""),
     ("module", "akaribot.cli.commands.module", "cli.module.help", ""),
     ("config", "akaribot.cli.commands.config", "cli.config.help", ""),
+    ("registry", "akaribot.cli.commands.registry", "cli.registry.help", ""),
     ("db", "akaribot.cli.commands.db", "cli.db.help", ""),
     ("instance", "akaribot.cli.commands.instance", "cli.instance_cmd.help", ""),
     ("adapter", "akaribot.cli.commands.adapter", "cli.adapter.help", ""),

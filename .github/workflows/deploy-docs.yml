@@ -8,6 +8,12 @@ permissions:
 on:
   push:
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Publish package
+      - Publish packages (batch)
+    types:
+      - completed
 
 jobs:
   build:
@@ -16,7 +22,12 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success')
+    concurrency:
+      group: docs-build
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -68,6 +79,19 @@ jobs:
           printf 'schema = 1\n' > .ci-docs/akaribot.toml
           uv run akaribot docs build -I .ci-docs --force
           test -f .ci-docs/cache/docs/site/index.html
+
+      - name: Bundle published registry files
+        shell: bash
+        run: |
+          if [ -n "$(git ls-remote --heads origin gh-pages)" ]; then
+            git fetch origin gh-pages --depth=1
+            for FILE in registry.json registry-prerelease.json releases.json; do
+              if git cat-file -e "origin/gh-pages:$FILE" 2>/dev/null; then
+                git show "origin/gh-pages:$FILE" > ".ci-docs/cache/docs/site/$FILE"
+                python -m json.tool ".ci-docs/cache/docs/site/$FILE" > /dev/null
+              fi
+            done
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

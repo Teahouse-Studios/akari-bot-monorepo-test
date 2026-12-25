@@ -2,7 +2,7 @@
 
 汇总 workspace 全部成员包的静态文件，生成 CLI 安装模块与适配器所需的在线清单：
 
-- `pyproject.toml`：分发名、版本、简介（`[project].description`）、entry point 名称与导入路径
+- `pyproject.toml`：分发名、版本、简介（`[project].description`）、作者（`[project].authors`）、主页（`[project.urls]`）与 entry point 名称及导入路径
 - `manifest.toml`：`requires_core_api`、`locales` 路径、`provides_modules`，以及可选的平台与分类声明
 - `locales/<code>.json`：`<entry point 名称>.help.desc`，缺失时回退至 `<entry point 名称>.help`
 - `core/registry.py`：`CORE_API_VERSION`，registry 顶层 `core.api_version` 的取值来源
@@ -84,6 +84,9 @@ ENTRY_REQUIRED_FIELDS = (
 )
 TOP_LEVEL_FIELDS = ("schema", "generated_at", "core", "modules", "adapters")
 
+HOMEPAGE_URL_KEYS = ("homepage", "source", "documentation")
+"""从 `[project.urls]` 或 `Project-URL` 提取主页地址时的键名优先级。"""
+
 # wheel 文件名按照 PEP 427 将包名中的非字母数字字符替换为下划线。
 WHEEL_NAME_ESCAPE_PATTERN = re.compile(r"[^\w\d.]+")
 CORE_API_VERSION_PATTERN = re.compile(r"^CORE_API_VERSION\s*=\s*(\d+)\s*$", re.MULTILINE)
@@ -109,6 +112,8 @@ class Package:
     :param path: 该包 `pyproject.toml` 相对仓库根目录的 POSIX 路径，用于错误提示。
     :param root: `import_path` 对应的包目录。
     :param manifest: `manifest.toml` 的原始内容，文件缺失时为空字典。
+    :param authors: `[project].authors` 中提取的作者名称元组。
+    :param homepage: `[project.urls]` 中提取的主页地址。
     """
 
     kind: PackageKind
@@ -120,6 +125,8 @@ class Package:
     path: str
     root: Path
     manifest: dict[str, Any]
+    authors: tuple[str, ...] = ()
+    homepage: str = ""
 
 
 def load_toml(path: Path) -> dict[str, Any]:
@@ -197,6 +204,41 @@ def read_manifest(package_path: str, root: Path) -> dict[str, Any]:
     return manifest
 
 
+def project_authors(project: dict[str, Any]) -> tuple[str, ...]:
+    """读取 `[project].authors` 中的作者名称，去重并保持声明顺序。
+
+    :param project: 解析后的 `[project]` 表。
+    :return: 作者名称元组。
+    """
+    entries = project.get("authors")
+    if not isinstance(entries, list):
+        return ()
+    names: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if name and name not in names:
+            names.append(name)
+    return tuple(names)
+
+
+def project_homepage(project: dict[str, Any]) -> str:
+    """按优先级读取 `[project.urls]` 中的主页地址。
+
+    :param project: 解析后的 `[project]` 表。
+    :return: 主页地址，未声明时为空字符串。
+    """
+    urls = project.get("urls")
+    if not isinstance(urls, dict):
+        return ""
+    normalized = {str(key).strip().lower(): str(value).strip() for key, value in urls.items() if isinstance(value, str)}
+    for key in HOMEPAGE_URL_KEYS:
+        if normalized.get(key):
+            return normalized[key]
+    return ""
+
+
 def discover_packages() -> tuple[list[Package], list[str]]:
     """遍历全部成员，按 entry point 分组归类为模块包与适配器包。
 
@@ -233,6 +275,8 @@ def discover_packages() -> tuple[list[Package], list[str]]:
                 path=relative,
                 root=root,
                 manifest=read_manifest(relative, root),
+                authors=project_authors(project),
+                homepage=project_homepage(project),
             )
         )
     packages.sort(key=lambda item: canonicalize_name(item.dist))
@@ -352,8 +396,8 @@ def build_entry(package: Package, artifacts: dict[str, tuple[str, str]]) -> dict
         "categories": manifest_sequences(package)["categories"],
         "requires_core_api": str(package.manifest.get("requires_core_api") or DEFAULT_REQUIRES_CORE_API),
         "source": {"type": "pypi"},
-        "homepage": str(package.manifest.get("homepage") or ""),
-        "authors": as_str_list(package.manifest.get("authors", [])),
+        "homepage": str(package.manifest.get("homepage") or package.homepage or ""),
+        "authors": as_str_list(package.manifest.get("authors", [])) or list(package.authors),
         "available_for": manifest_sequences(package)["available_for"],
         "exclude_from": manifest_sequences(package)["exclude_from"],
         "url": url,

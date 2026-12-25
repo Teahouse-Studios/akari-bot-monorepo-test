@@ -1,0 +1,7 @@
+# registry 配置的只读全局默认层。需要调整软件源或缓存时长时，在 config/registry.toml 中覆盖同名键。
+
+[registry]
+# 软件源索引地址列表，按先后顺序尝试加载。
+sources = ["https://bot.teahouse.team/registry.json"]
+# 索引本机缓存的有效时长，单位为秒。
+cache_ttl = 3600.0

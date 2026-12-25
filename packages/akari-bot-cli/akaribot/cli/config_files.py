@@ -13,7 +13,42 @@ from pathlib import Path
 # config.toml 同时保存 config 与 secret 2 段，其余配置表对应同名文件。
 FILE_BY_TABLE: dict[str, str] = {"config": "config.toml", "secret": "config.toml"}
 CONFIG_SUBDIRS: tuple[str, ...] = ("", "modules", "adapters", "core")
+GLOBAL_TOML_SUFFIX = ".global.toml"
+GLOBAL_JSON_SUFFIX = ".global.json"
 PLACEHOLDER_PATTERN = re.compile(r"<Replace me[^>]*>")
+
+
+def _global_table_name(path: Path) -> str:
+    name = path.name
+    if name.endswith(GLOBAL_TOML_SUFFIX):
+        return name[: -len(GLOBAL_TOML_SUFFIX)]
+    if name.endswith(GLOBAL_JSON_SUFFIX):
+        return name[: -len(GLOBAL_JSON_SUFFIX)]
+    if path.suffix.lower() == ".json":
+        return path.stem
+    return ""
+
+
+def discover_tables(config_dir: Path) -> list[str]:
+    """枚举配置目录下的全部配置表名，并按全局默认层约定剥离后缀。
+
+    :param config_dir: 实例配置目录（``<实例根目录>/config``）。
+    :return: 去重排序后的配置表名列表。
+    """
+    if not config_dir.is_dir():
+        return []
+    global_dir = config_dir / "global"
+    tables: set[str] = set()
+    for path in config_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        if path.is_relative_to(global_dir):
+            name = _global_table_name(path)
+            if name:
+                tables.add(name)
+        elif path.suffix.lower() == ".toml":
+            tables.add(path.stem)
+    return sorted(tables)
 
 
 def base_table_name(table: str) -> str:

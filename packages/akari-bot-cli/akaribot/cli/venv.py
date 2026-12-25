@@ -26,8 +26,8 @@ from packaging.requirements import InvalidRequirement, Requirement
 from packaging.version import InvalidVersion, Version
 
 from akaribot.cli import config_files, i18n
+from akaribot.cli.registry_config import default_registry_cache_ttl, default_registry_sources
 from akaribot.cli.instance import (
-    DEFAULT_REGISTRY_SOURCE,
     CliError,
     Instance,
     explain_process_failure,
@@ -43,7 +43,7 @@ CACHE_DIR_ENV = "AKARIBOT_CACHE_DIR"
 PROBE_NAMES_ENV = "AKARI_PROBE_NAMES"
 PROBE_ALL_ENV = "AKARI_PROBE_ALL"
 PROBE_PREFIX_ENV = "AKARI_PROBE_PREFIX"
-REGISTRY_CACHE_TTL = 3600.0
+REGISTRY_CACHE_TTL = default_registry_cache_ttl()
 # 实时转发时保留的末尾行数，供失败时摘要使用。
 STREAM_TAIL_LINES = 40
 CLI_DIST = "akari-bot-cli"
@@ -961,7 +961,7 @@ class RegistryEntry:
             requires_core_api=str(data.get("requires_core_api") or ""),
             provides_modules=tuple(str(item) for item in (data.get("provides_modules") or ())),
             legacy_module_map=tuple(str(item) for item in (data.get("legacy_module_map") or ())),
-            developers=tuple(str(item) for item in (data.get("developers") or ())),
+            developers=tuple(str(item) for item in (data.get("developers") or data.get("authors") or ())),
             summary={str(key): str(value) for key, value in summary.items()} if isinstance(summary, Mapping) else {},
         )
 
@@ -1003,21 +1003,23 @@ class RegistryCatalog:
     @classmethod
     def load(
         cls,
-        sources: Sequence[str] = (DEFAULT_REGISTRY_SOURCE,),
+        sources: Sequence[str] | None = None,
         *,
         cache_dir: Path | None = None,
-        ttl: float = REGISTRY_CACHE_TTL,
+        ttl: float | None = None,
         offline: bool = False,
     ) -> RegistryCatalog:
         """获取 registry.json 并支持 ETag 缓存，请求失败时回退至本机缓存。
 
-        :param sources: 来源 URL 列表，按序尝试。
+        :param sources: 来源 URL 列表，按序尝试，为空时使用 CLI 包内默认配置。
         :param cache_dir: 缓存目录，默认为 ``$AKARIBOT_CACHE_DIR`` 或 ``~/.cache/akaribot``。
-        :param ttl: 缓存的软过期秒数。
+        :param ttl: 缓存的软过期秒数，为空时使用 CLI 包内默认配置。
         :param offline: 为 ``True`` 时仅使用缓存。
         :return: 远程索引视图。
         :raises CliError: 全部来源不可用且无可用缓存。
         """
+        resolved_sources = default_registry_sources() if sources is None else tuple(sources)
+        resolved_ttl = default_registry_cache_ttl() if ttl is None else ttl
         directory = cache_dir or default_cache_dir()
         cache_path = directory / "registry.json"
         stamp_path = directory / "registry.stamp.json"
@@ -1026,12 +1028,22 @@ class RegistryCatalog:
             if cached is None:
                 raise CliError(i18n.t("cli.venv_engine.offline_no_cache", path=cache_path))
             return cls.from_payload(cached, source=str(cache_path)).mark_cached()
+        stamp = _read_json(stamp_path)
+        if cached is not None and resolved_ttl > 0 and isinstance(stamp, Mapping):
+            fetched_at = stamp.get("fetched_at")
+            cached_source = stamp.get("source")
+            if (
+                cached_source in resolved_sources
+                and isinstance(fetched_at, (int, float))
+                and not isinstance(fetched_at, bool)
+                and (time.time() - float(fetched_at)) < resolved_ttl
+            ):
+                return cls.from_payload(cached, source=str(cached_source)).mark_cached()
         import httpx
 
         errors: list[str] = []
-        for url in sources:
+        for url in resolved_sources:
             etag = ""
-            stamp = _read_json(stamp_path)
             if isinstance(stamp, Mapping) and stamp.get("source") == url:
                 etag = str(stamp.get("etag") or "")
             headers = {"If-None-Match": etag} if etag else {}
@@ -1041,6 +1053,13 @@ class RegistryCatalog:
                 errors.append(i18n.t("cli.venv_engine.registry_source_error", url=url, error=exc))
                 continue
             if response.status_code == 304 and cached is not None:
+                directory.mkdir(parents=True, exist_ok=True)
+                stamp_path.write_text(
+                    json.dumps(
+                        {"source": url, "etag": response.headers.get("etag") or etag, "fetched_at": time.time()}
+                    ),
+                    encoding="utf-8",
+                )
                 return cls.from_payload(cached, source=url).mark_cached()
             if response.status_code != 200:
                 errors.append(

@@ -50,9 +50,9 @@ def _load_catalog(
 ) -> engine.RegistryCatalog | None:
     if not needed:
         return None
-    kwargs = {} if ttl is None else {"ttl": ttl}
+    resolved_ttl = instance.meta.registry_cache_ttl if ttl is None else ttl
     try:
-        return engine.RegistryCatalog.load(instance.meta.registry_sources, offline=offline, **kwargs)
+        return engine.RegistryCatalog.load(instance.meta.registry_sources, ttl=resolved_ttl, offline=offline)
     except CliError as exc:
         fail(str(exc))
 

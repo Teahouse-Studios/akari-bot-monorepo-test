@@ -67,6 +67,10 @@ jobs:
           python - <<'PY'
           import os, re, tomllib
           from pathlib import Path
+
+          def canon(name: str) -> str:
+              return re.sub(r"[-_.]+", "-", name).lower()
+
           upload = os.environ["RELEASE_EVENT"] == "push" or os.environ["RELEASE_MODE"] == "publish"
           if os.environ["RELEASE_EVENT"] == "push":
               dist, version = os.environ["RELEASE_REF"].rsplit("-v", 1)
@@ -78,9 +82,12 @@ jobs:
               raise SystemExit("无效的分发名")
           if (not upload or os.environ["RELEASE_ARTIFACT_RUN"]) and not version:
               raise SystemExit("registry-only 模式必须指定已发布版本")
+          target = canon(dist)
           for path in Path("packages").glob("**/pyproject.toml"):
               project = tomllib.loads(path.read_text(encoding="utf-8")).get("project", {})
-              if project.get("name") == dist:
+              name = project.get("name", "")
+              if name and canon(name) == target:
+                  dist = name
                   actual = project["version"]
                   if upload and not os.environ["RELEASE_ARTIFACT_RUN"] and version and version != actual:
                       raise SystemExit("tag 或输入版本与 pyproject.toml 中的版本不符")
@@ -110,12 +117,15 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN" > "$RUNNER_TEMP/original-run.json"
           python - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
           run = json.loads((Path(os.environ["RUNNER_TEMP"]) / "original-run.json").read_text())
           if run["head_sha"] != os.environ["ORIGINAL_SHA"] or run["event"] != "push":
               raise SystemExit("原始 run 的 SHA 或触发方式不符")
-          if run["head_branch"] != f'{os.environ["RELEASE_DIST"]}-v{os.environ["RELEASE_VERSION"]}':
+          dist = os.environ["RELEASE_DIST"]
+          canonical_dist = re.sub(r"[-_.]+", "-", dist).lower()
+          version = os.environ["RELEASE_VERSION"]
+          if run["head_branch"] not in (f"{dist}-v{version}", f"{canonical_dist}-v{version}"):
               raise SystemExit("原始 run 不属于指定发布 tag")
           if run["path"] != ".github/workflows/publish-packages.yml":
               raise SystemExit("原始 run 对应的工作流不符")
@@ -228,7 +238,7 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/published" HEAD
           git -C "$RUNNER_TEMP/published" config user.name "github-actions[bot]"
           git -C "$RUNNER_TEMP/published" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for ATTEMPT in 1 2 3 4 5; do
+          for ATTEMPT in $(seq 1 15); do
             PAGES_REF=$(git ls-remote --heads origin gh-pages)
             if [ -n "$PAGES_REF" ]; then
               git fetch origin gh-pages --depth=1
@@ -248,6 +258,7 @@ jobs:
             if git -C "$RUNNER_TEMP/published" push origin HEAD:gh-pages; then
               exit 0
             fi
+            sleep $(( (RANDOM % 4) + 1 ))
           done
           echo "索引写入失败。请使用相同的包名与版本运行 registry-only 模式。" >&2
           exit 1

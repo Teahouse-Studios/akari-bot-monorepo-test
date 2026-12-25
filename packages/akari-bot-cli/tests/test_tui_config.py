@@ -658,3 +658,93 @@ async def test_tui_config_cli_write(tester: Tester):
 
     await tester.test(check, "配置结构读取与写入均通过 CLI 并保留实例表和目标目录")
     return tester
+
+
+@func_case
+async def test_tui_config_registry_table(tester: Tester):
+    """cli.tui.config 软件源索引表发现、字段读取与 CLI 写入测试"""
+    _use_cli_locale()
+
+    async def check_local_discovery():
+        with TemporaryDirectory(prefix="akari-config-reg-") as raw:
+            root = Path(raw).resolve()
+            (root / "akaribot.toml").write_text("", encoding="utf-8")
+            _config_file(root, "config", RAW["config"])
+            source = SubprocessConfigSource(root=root)
+            with mock.patch.dict(os.environ):
+                os.environ.pop("AKARI_INSTANCE_DIR", None)
+                tables = source.list_tables()
+                fields = source.schema("registry")
+        by_key = {field.key: field for field in fields}
+        return (
+            "registry" in tables
+            and "config" in tables
+            and sorted(by_key) == ["cache_ttl", "sources"]
+            and by_key["cache_ttl"].kind == "float"
+            and by_key["sources"].kind == KIND_LIST
+            and by_key["sources"].comment == i18n.t("cli.tui.config.registry_comment_sources")
+            and by_key["cache_ttl"].comment == i18n.t("cli.tui.config.registry_comment_cache_ttl")
+            and bool(by_key["sources"].default)
+            and by_key["cache_ttl"].default is not None
+        )
+
+    async def check_subprocess_registry_rw():
+        with TemporaryDirectory(prefix="akari-config-reg-cli-") as raw:
+            root = Path(raw).resolve()
+            (root / "akaribot.toml").write_text("", encoding="utf-8")
+            (root / "config").mkdir(parents=True, exist_ok=True)
+            seen = []
+
+            def runner(argv, **kwargs):
+                seen.append(argv)
+                if argv[-3:] == ["list", "--json"] or "list" in argv:
+                    return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(["config"]), stderr="")
+                if "show" in argv:
+                    payload = {
+                        "sources": ["https://mirror.example.com/registry.json"],
+                        "cache_ttl": 120.0,
+                        "layers": {
+                            "defaults": {
+                                "sources": ["https://bot.teahouse.team/registry.json"],
+                                "cache_ttl": 3600.0,
+                            }
+                        },
+                    }
+                    return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(payload), stderr="")
+                return subprocess.CompletedProcess(argv, 0, stdout='{"changed": true}', stderr="")
+
+            source = SubprocessConfigSource(root=root, runner=runner)
+            tables = source.list_tables()
+            fields = source.schema("registry")
+            res_sources = source.set_value(
+                "registry",
+                "sources",
+                '["https://a.example.com/r.json", "https://b.example.com/r.json"]',
+            )
+            res_empty = source.set_value("registry", "sources", "[]")
+            res_ttl = source.set_value("registry", "cache_ttl", "60")
+        by_key = {field.key: field for field in fields}
+        return (
+            tables == ["config", "registry"]
+            and by_key["sources"].value == ["https://mirror.example.com/registry.json"]
+            and by_key["cache_ttl"].value == 120.0
+            and res_sources.ok
+            and not res_empty.ok
+            and res_ttl.ok
+            and seen[1][-3:] == ["registry", "show", "--json"]
+            and seen[2][-7:]
+            == [
+                "registry",
+                "set",
+                "--source",
+                "https://a.example.com/r.json",
+                "--source",
+                "https://b.example.com/r.json",
+                "--json",
+            ]
+            and seen[3][-5:] == ["registry", "set", "--ttl", "60", "--json"]
+        )
+
+    await tester.test(check_local_discovery, "缺少 registry.global.toml 时仍列出 registry 表并生成字段")
+    await tester.test(check_subprocess_registry_rw, "子进程模式下读写 registry 表调用 registry 子命令")
+    return tester

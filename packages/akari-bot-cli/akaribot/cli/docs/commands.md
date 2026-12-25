@@ -239,6 +239,40 @@ akaribot init ./bot --locale zh_cn --adapter telegram --adapter discord
 
 <CliCommandOptions command="config edit" />
 
+## registry
+
+管理实例软件源索引配置。配置按 CLI 包内 `defaults.toml`、实例 `config/global/registry.global.toml` 与 `config/global/registry.global.json`、旧版 `akaribot.toml` 中保留的 `[registry].sources` 以及实例 `config/registry.toml` 的顺序分层合并。此命令组仅修改用户覆盖层 `config/registry.toml`。
+
+### `registry show`
+
+显示当前实例合并后的软件源索引地址、缓存时长、各字段生效层级与配置文件路径。
+
+<CliCommandOptions command="registry show" />
+
+### `registry set`
+
+设置软件源索引地址列表或本机缓存时长。
+
+<CliCommandOptions command="registry set" />
+
+### `registry add`
+
+向实例软件源索引列表追加或前置一个地址。
+
+<CliCommandOptions command="registry add" />
+
+### `registry remove`
+
+从实例软件源索引列表中移除指定地址，列表中必须至少保留 1 个地址。
+
+<CliCommandOptions command="registry remove" />
+
+### `registry reset`
+
+清除用户覆盖层中的软件源配置并恢复下层默认值。
+
+<CliCommandOptions command="registry reset" />
+
 ## db
 
 读写 core 注册的数据表记录。

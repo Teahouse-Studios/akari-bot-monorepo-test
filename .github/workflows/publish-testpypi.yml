@@ -64,7 +64,7 @@ jobs:
         run: |
           rm -rf dist
           uv build --all-packages --out-dir dist
-          test "$(ls dist | wc -l)" -ge 114
+          test "$(ls dist | wc -l)" -ge 120
 
       - name: Record batch manifest
         id: release
@@ -77,9 +77,11 @@ jobs:
             --git-sha "$GITHUB_SHA" --batch-id "$BATCH_ID"
           echo "batch_id=$BATCH_ID" >> "$GITHUB_OUTPUT"
           python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
+          import json, sys
           from pathlib import Path
-          dists = sorted(json.loads(Path("release-batch.json").read_text())["dists"])
+          sys.path.insert(0, ".github/scripts")
+          from testpypi_publish import publish_order
+          dists = publish_order(list(json.loads(Path("release-batch.json").read_text())["dists"]))
           print(f"dists={json.dumps(dists)}")
           PY
 

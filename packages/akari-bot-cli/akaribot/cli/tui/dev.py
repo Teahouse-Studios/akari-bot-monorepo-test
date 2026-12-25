@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import subprocess
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -9,6 +10,7 @@ from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from akaribot.cli import i18n
+from akaribot.cli.registry_config import validate_registry_source, validate_registry_ttl
 from akaribot.cli.tui import _compat as compat
 from akaribot.cli.tui import layout_tree
 from akaribot.cli.tui.client import (
@@ -101,6 +103,7 @@ _COLUMN_KEYS: tuple[str, ...] = (
     "cli.tui.dev.col_source",
     "cli.tui.dev.col_path",
 )
+_SOURCE_SPLIT_PATTERN = re.compile(r"[,，]")
 
 
 def _column_titles() -> tuple[str, ...]:
@@ -193,6 +196,7 @@ class DevSnapshot:
     :param workspace_root: ``[dev] workspace_root`` 原始值。
     :param workspace_exists: 工作区根目录是否为存在的目录。
     :param registry_sources: ``[registry] sources``。
+    :param registry_cache_ttl: ``[registry] cache_ttl``，单位为秒。
     :param packages: 已安装包记录。
     :param errors: 数据读取错误。
     :param notes: 其他说明，例如工作区未配置。
@@ -204,6 +208,7 @@ class DevSnapshot:
     workspace_root: str = ""
     workspace_exists: bool = False
     registry_sources: tuple[str, ...] = ()
+    registry_cache_ttl: float = 0.0
     packages: tuple[DevPackage, ...] = ()
     errors: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
@@ -256,6 +261,8 @@ class StaticDevSource:
     :param action_result: 操作返回值。``hold`` 为 ``True`` 时等待 :attr:`gate`。
     :param hold: 设为 ``True`` 时 ``stream_action`` 等待 :attr:`gate`，用于验证运行状态。
     :param workspace_result: ``set_workspace`` 的返回值。
+    :param registry_result: ``set_registry`` 的返回值。
+    :param registry_reset_result: ``reset_registry`` 的返回值。
     """
 
     def __init__(
@@ -266,16 +273,21 @@ class StaticDevSource:
         action_result: ActionResult | None = None,
         hold: bool = False,
         workspace_result: tuple[bool, str] | None = None,
+        registry_result: tuple[bool, str] | None = None,
+        registry_reset_result: tuple[bool, str] | None = None,
     ) -> None:
         self._snapshot = snapshot or DevSnapshot()
         self._action_lines = tuple(action_lines)
         self._action_result = action_result or ActionResult(ok=True, message="stub action done")
         self._hold = hold
         self._workspace_result = workspace_result or (True, "stub workspace saved")
+        self._registry_result = registry_result or (True, "stub registry saved")
+        self._registry_reset_result = registry_reset_result or (True, "stub registry reset")
         self.gate = asyncio.Event()
-        self.calls = {"load": 0, "action": 0, "cancel": 0, "workspace": 0}
+        self.calls = {"load": 0, "action": 0, "cancel": 0, "workspace": 0, "registry": 0, "registry_reset": 0}
         self.actions: list[tuple[str, dict[str, Any]]] = []
         self.workspace_calls: list[str] = []
+        self.registry_calls: list[tuple[tuple[str, ...], float]] = []
         self.cancelled: list[str] = []
         self._on_line: Callable[[str], None] | None = None
 
@@ -330,6 +342,17 @@ class StaticDevSource:
         self.workspace_calls.append(path)
         return self._workspace_result
 
+    def set_registry(self, sources: Sequence[str], cache_ttl: float) -> tuple[bool, str]:
+        """参见 :meth:`DevSource.set_registry`。模拟对象记录参数并返回固定结果。"""
+        self.calls["registry"] += 1
+        self.registry_calls.append((tuple(sources), float(cache_ttl)))
+        return self._registry_result
+
+    def reset_registry(self) -> tuple[bool, str]:
+        """参见 :meth:`DevSource.reset_registry`。模拟对象计数并返回固定结果。"""
+        self.calls["registry_reset"] += 1
+        return self._registry_reset_result
+
 
 @runtime_checkable
 class DevSource(Protocol):
@@ -355,6 +378,20 @@ class DevSource(Protocol):
         """写入工作区根目录并同步可编辑安装指针。
 
         :param path: 工作区根目录，空字符串表示从实例目录向上检测。
+        :return: 是否成功，以及写入状态栏的文案。
+        """
+
+    def set_registry(self, sources: Sequence[str], cache_ttl: float) -> tuple[bool, str]:
+        """写入实例用户覆盖层的软件源索引配置。
+
+        :param sources: 软件源索引地址列表。
+        :param cache_ttl: 本机索引缓存时长，单位为秒。
+        :return: 是否成功，以及写入状态栏的文案。
+        """
+
+    def reset_registry(self) -> tuple[bool, str]:
+        """清除实例用户覆盖层的软件源索引配置。
+
         :return: 是否成功，以及写入状态栏的文案。
         """
 
@@ -477,6 +514,7 @@ class SubprocessDevSource:
             workspace_root=workspace_root,
             workspace_exists=bool(workspace_root) and Path(workspace_root).expanduser().is_dir(),
             registry_sources=as_string_tuple(meta.get("registry_sources")),
+            registry_cache_ttl=float(meta.get("registry_cache_ttl") or 0.0),
             packages=packages,
             errors=tuple(errors),
             notes=tuple(notes),
@@ -553,6 +591,28 @@ class SubprocessDevSource:
             return True, i18n.t("cli.tui.dev.workspace_no_change", root=root)
         return True, i18n.t("cli.tui.dev.workspace_saved", root=root, count=relinked)
 
+    def set_registry(self, sources: Sequence[str], cache_ttl: float) -> tuple[bool, str]:
+        """参见 :meth:`DevSource.set_registry`。通过 CLI 子命令写入用户覆盖层。"""
+        args = ["registry", "set"]
+        for source in sources:
+            args.extend(("--source", source))
+        args.extend(("--ttl", repr(float(cache_ttl)), "--json"))
+        try:
+            self._run_json(args, "registry set --json")
+        except DevSourceError as error:
+            return False, str(error)
+        invalidate_registry_cache(self.root)
+        return True, i18n.t("cli.tui.dev.registry_saved", count=len(sources), ttl=f"{float(cache_ttl):g}")
+
+    def reset_registry(self) -> tuple[bool, str]:
+        """参见 :meth:`DevSource.reset_registry`。通过 CLI 子命令清除用户覆盖层。"""
+        try:
+            self._run_json(("registry", "reset", "--json"), "registry reset --json")
+        except DevSourceError as error:
+            return False, str(error)
+        invalidate_registry_cache(self.root)
+        return True, i18n.t("cli.tui.dev.registry_reset_done")
+
     @staticmethod
     async def _pump(process: asyncio.subprocess.Process, on_line: Callable[[str], None], received: list[str]) -> int:
         stream = process.stdout
@@ -616,6 +676,7 @@ class SubprocessDevSource:
             "mode": meta.mode,
             "workspace_root": meta.workspace_root,
             "registry_sources": meta.registry_sources,
+            "registry_cache_ttl": meta.registry_cache_ttl,
         }, []
 
     def _workspace_members(self, workspace_root: str) -> tuple[dict[str, str], list[str]]:
@@ -845,6 +906,144 @@ class NewPackageScreen(compat.Screen):
         )
 
 
+class RegistryConfigScreen(compat.Screen):
+    """软件源索引设置对话框，用于修改或重置用户覆盖层的源地址与缓存时长。
+
+    保存时校验全部索引地址与缓存时长，无效时在对话框内提示并保持打开。
+    按 Esc 键或点击取消按钮时返回 ``None``。
+
+    :param sources: 当前生效的软件源索引地址列表。
+    :param cache_ttl: 当前生效的缓存时长，单位为秒。
+    """
+
+    DEFAULT_CSS = """
+    RegistryConfigScreen {
+        align: center middle;
+    }
+    RegistryConfigScreen #registry-box {
+        width: 78;
+        max-width: 95%;
+        height: auto;
+        max-height: 95%;
+        border: round $primary;
+        background: $surface;
+        padding: 1 1;
+    }
+    RegistryConfigScreen #registry-title {
+        text-style: bold;
+    }
+    RegistryConfigScreen #registry-sources-label, RegistryConfigScreen #registry-ttl-label {
+        height: 1;
+        padding: 1 0 0 0;
+        color: $text-muted;
+    }
+    RegistryConfigScreen #registry-sources, RegistryConfigScreen #registry-ttl {
+        width: 1fr;
+    }
+    RegistryConfigScreen #registry-hint {
+        height: auto;
+        padding: 1 1 0 1;
+        color: $text-muted;
+    }
+    RegistryConfigScreen #registry-buttons {
+        height: auto;
+        padding: 1 0 0 0;
+    }
+    """
+
+    def __init__(self, sources: Sequence[str] = (), cache_ttl: float = 0.0) -> None:
+        super().__init__()
+        self._initial_sources = ", ".join(sources)
+        self._initial_ttl = f"{float(cache_ttl):g}"
+        self.hint_text = i18n.t("cli.tui.dev.registry_hint")
+
+    def compose(self) -> compat.ComposeResult:
+        """初始化索引地址、缓存时长、提示与操作按钮。"""
+        with compat.Vertical(id="registry-box"):
+            yield compat.Static(
+                compat.plain_text(i18n.t("cli.tui.dev.registry_title")),
+                id="registry-title",
+                markup=False,
+            )
+            yield compat.Static(
+                compat.plain_text(i18n.t("cli.tui.dev.registry_sources_label")),
+                id="registry-sources-label",
+                markup=False,
+            )
+            yield compat.Input(
+                value=self._initial_sources,
+                placeholder=i18n.t("cli.tui.dev.registry_sources_placeholder"),
+                id="registry-sources",
+            )
+            yield compat.Static(
+                compat.plain_text(i18n.t("cli.tui.dev.registry_ttl_label")),
+                id="registry-ttl-label",
+                markup=False,
+            )
+            yield compat.Input(
+                value=self._initial_ttl,
+                placeholder=i18n.t("cli.tui.dev.registry_ttl_placeholder"),
+                id="registry-ttl",
+            )
+            yield compat.Static(compat.plain_text(self.hint_text, style="dim"), id="registry-hint", markup=False)
+            yield compat.ButtonFlow(
+                ("registry-save", i18n.t("cli.tui.dev.registry_save"), "primary"),
+                ("registry-reset", i18n.t("cli.tui.dev.registry_reset")),
+                ("registry-cancel", i18n.t("cli.tui.dev.registry_cancel")),
+                id="registry-buttons",
+            )
+
+    def on_mount(self) -> None:
+        """挂载后聚焦软件源地址输入框。"""
+        compat.focus_now(self.query_one("#registry-sources", compat.Input))
+
+    def on_button_pressed(self, event: compat.Button.Pressed) -> None:
+        """保存、恢复默认，或取消并关闭对话框。"""
+        if event.button.id == "registry-save":
+            self.submit()
+        elif event.button.id == "registry-reset":
+            self.dismiss({"action": "reset"})
+        elif event.button.id == "registry-cancel":
+            self.dismiss(None)
+
+    def on_input_submitted(self, event: compat.Input.Submitted) -> None:
+        """在任一输入框中按 Enter 键时提交校验。"""
+        self.submit()
+
+    def key_escape(self) -> None:
+        """按 Esc 键关闭对话框并放弃当前输入。"""
+        self.dismiss(None)
+
+    def _show_error(self, message: str, selector: str) -> None:
+        self.hint_text = message
+        self.query_one("#registry-hint", compat.Static).update(compat.plain_text(message, style="bold red"))
+        compat.focus_now(self.query_one(selector, compat.Input))
+
+    def submit(self) -> None:
+        """校验索引地址与缓存时长，有效时关闭对话框并返回参数。"""
+        raw_sources = str(self.query_one("#registry-sources", compat.Input).value)
+        candidates = [item.strip() for item in _SOURCE_SPLIT_PATTERN.split(raw_sources) if item.strip()]
+        if not candidates:
+            self._show_error(i18n.t("cli.tui.dev.registry_sources_required"), "#registry-sources")
+            return
+        sources: list[str] = []
+        for item in candidates:
+            try:
+                cleaned = validate_registry_source(item)
+            except ValueError as exc:
+                self._show_error(str(exc), "#registry-sources")
+                return
+            if cleaned not in sources:
+                sources.append(cleaned)
+        raw_ttl = str(self.query_one("#registry-ttl", compat.Input).value).strip()
+        try:
+            cache_ttl = validate_registry_ttl(float(raw_ttl))
+        except ValueError:
+            self._show_error(i18n.t("cli.tui.dev.registry_ttl_invalid"), "#registry-ttl")
+            return
+        self.dismiss({"action": "set", "sources": sources, "cache_ttl": cache_ttl})
+
+
 class DevPage(compat.StatusLogMixin, compat.Vertical):
     """开发页面，提供包清单、测试与脚手架操作。
 
@@ -859,6 +1058,7 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
         ("t", "run_tests", i18n.t("cli.tui.dev.action_run_tests")),
         ("n", "new_package", i18n.t("cli.tui.dev.action_new_package")),
         ("w", "set_workspace", i18n.t("cli.tui.dev.action_set_workspace")),
+        ("s", "set_registry", i18n.t("cli.tui.dev.action_set_registry")),
         ("o", "focus_output", i18n.t("cli.tui.dev.action_focus_output")),
         ("l", "toggle_log", i18n.t("cli.tui.common.bind_toggle_log"), False),
         ("escape", "cancel_action", i18n.t("cli.tui.dev.action_cancel"), False),
@@ -1029,6 +1229,7 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
             ("run-tests", compat.key_hint(i18n.t("cli.tui.dev.action_run_tests"), "t"), "primary"),
             ("new-package", compat.key_hint(i18n.t("cli.tui.dev.action_new_package"), "n")),
             ("set-workspace", compat.key_hint(i18n.t("cli.tui.dev.action_set_workspace"), "w")),
+            ("set-registry", compat.key_hint(i18n.t("cli.tui.dev.action_set_registry"), "s")),
             ("focus-output", compat.key_hint(i18n.t("cli.tui.dev.action_focus_output"), "o")),
             ("refresh", compat.key_hint(i18n.t("cli.tui.dev.action_refresh"), "r")),
             id="actions",
@@ -1142,6 +1343,17 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
         """返回新建包对话框的提示。对话框未打开时为空字符串。"""
         screen = self.app.screen
         return screen.hint_text if isinstance(screen, NewPackageScreen) else ""
+
+    @property
+    def registry_form_open(self) -> bool:
+        """返回软件源设置对话框是否打开。"""
+        return isinstance(self.app.screen, RegistryConfigScreen)
+
+    @property
+    def registry_hint_text(self) -> str:
+        """返回软件源设置对话框的提示。对话框未打开时为空字符串。"""
+        screen = self.app.screen
+        return screen.hint_text if isinstance(screen, RegistryConfigScreen) else ""
 
     def action_lines(self) -> tuple[str, ...]:
         return tuple(self._action_lines)
@@ -1270,6 +1482,52 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
             self._set_status(i18n.t("cli.tui.dev.workspace_failed", detail=message))
             return
         # 工作区变化会影响包来源判定，重新读取清单后再显示写入结果。
+        self.invalidate_cache()
+        await self._load()
+        self._set_status(message)
+
+    def open_registry_form(self) -> None:
+        """打开软件源索引设置对话框。有操作正在运行时拒绝打开并更新状态栏。"""
+        if self._action_kind:
+            self._set_status(i18n.t("cli.tui.dev.status_action_busy", label=_action_label(self._action_kind)))
+            return
+        compat.push_screen(
+            self.app,
+            RegistryConfigScreen(self._snapshot.registry_sources, self._snapshot.registry_cache_ttl),
+            self._on_registry_submit,
+        )
+
+    def _on_registry_submit(self, payload: dict[str, Any] | None) -> None:
+        if payload is None:
+            self.focus_primary()
+            return
+        self.run_worker(self._apply_registry(payload), group="dev-action", exclusive=True)
+
+    async def _apply_registry(self, payload: Mapping[str, Any]) -> None:
+        action = str(payload.get("action") or "")
+        if action == "reset":
+            handler = getattr(self.source, "reset_registry", None)
+            if not callable(handler):
+                self._set_status(i18n.t("cli.tui.dev.status_action_unsupported"))
+                return
+            call = handler
+            args: tuple[Any, ...] = ()
+        else:
+            handler = getattr(self.source, "set_registry", None)
+            if not callable(handler):
+                self._set_status(i18n.t("cli.tui.dev.status_action_unsupported"))
+                return
+            call = handler
+            args = (tuple(payload.get("sources") or ()), float(payload.get("cache_ttl") or 0.0))
+        self._set_status(i18n.t("cli.tui.dev.status_registry_running"))
+        try:
+            written, message = await asyncio.to_thread(call, *args)
+        except Exception as error:  # noqa: BLE001 - 数据源异常不应中断界面。
+            self._set_status(i18n.t("cli.tui.dev.registry_failed", detail=f"{type(error).__name__}: {error}"))
+            return
+        if not written:
+            self._set_status(i18n.t("cli.tui.dev.registry_failed", detail=message))
+            return
         self.invalidate_cache()
         await self._load()
         self._set_status(message)
@@ -1601,6 +1859,8 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
             self.open_new_form()
         elif button_id == "set-workspace":
             self.open_workspace_form()
+        elif button_id == "set-registry":
+            self.open_registry_form()
         elif button_id == "focus-output":
             self.focus_output()
 
@@ -1624,6 +1884,9 @@ class DevPage(compat.StatusLogMixin, compat.Vertical):
 
     def action_set_workspace(self) -> None:
         self.open_workspace_form()
+
+    def action_set_registry(self) -> None:
+        self.open_registry_form()
 
     def action_focus_output(self) -> None:
         self.focus_output()

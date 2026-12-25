@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
@@ -10,6 +11,11 @@ from rich.table import Table
 
 from akaribot.cli import i18n
 from akaribot.cli.instances import InstanceRegistry
+from akaribot.cli.registry_config import (
+    validate_registry_source,
+    write_global_registry_config,
+    write_user_registry_config,
+)
 from akaribot.cli import venv as engine
 from akaribot.cli.instance import (
     DEFAULT_LOCALE,
@@ -105,16 +111,23 @@ def _plan(
     modules: list[str],
     extras: list[str],
     offline: bool,
+    registry_sources: Sequence[str] = (),
 ) -> list[engine.InstallTarget]:
     catalog: engine.RegistryCatalog | None = None
     if workspace_root is None:
-        catalog = engine.RegistryCatalog.load(instance.meta.registry_sources, offline=offline)
+        sources = tuple(registry_sources) or instance.meta.registry_sources
+        catalog = engine.RegistryCatalog.load(
+            sources,
+            ttl=instance.meta.registry_cache_ttl,
+            offline=offline,
+        )
     targets: list[engine.InstallTarget] = []
+    use_catalog_core = catalog is not None and catalog.latest("akari-bot-core") is not None
     core = engine.resolve_target(
         "akari-bot-core",
         workspace_root=workspace_root,
         catalog=catalog,
-        dist=None if workspace_root is not None else "akari-bot-core",
+        dist=None if workspace_root is not None or use_catalog_core else "akari-bot-core",
         extra=extras,
         kind="core",
     )
@@ -149,6 +162,7 @@ def init(
         typer.Option("--workspace-root", "--dev", help=i18n.t("cli.init.option_workspace_root")),
     ] = None,
     python: Annotated[str | None, typer.Option("--python", help=i18n.t("cli.init.option_python"))] = None,
+    registry: Annotated[list[str] | None, typer.Option("--registry", help=i18n.t("cli.init.option_registry"))] = None,
     extra: Annotated[list[str] | None, typer.Option("--extra", help=i18n.t("cli.init.option_extra"))] = None,
     minimal: Annotated[bool, typer.Option("--minimal", help=i18n.t("cli.init.option_minimal"))] = False,
     non_interactive: Annotated[
@@ -176,6 +190,12 @@ def init(
     adapters = split_names(adapter)
     modules = split_names(module)
     extras = _core_extras(minimal, split_names(extra))
+    registry_sources: list[str] = []
+    for raw_source in split_names(registry):
+        try:
+            registry_sources.append(validate_registry_source(raw_source))
+        except ValueError as exc:
+            fail(str(exc))
     if workspace_root is not None:
         workspace_root = workspace_root.expanduser().resolve()
         if not (workspace_root / "packages").is_dir():
@@ -193,7 +213,15 @@ def init(
 
     runner = engine.CommandRunner(dry_run=dry_run, verbose=verbose)
     try:
-        targets = _plan(Instance.detached(root, locale=locale), workspace_root, adapters, modules, extras, offline)
+        targets = _plan(
+            Instance.detached(root, locale=locale),
+            workspace_root,
+            adapters,
+            modules,
+            extras,
+            offline,
+            registry_sources=registry_sources,
+        )
     except CliError as exc:
         fail(str(exc))
 
@@ -232,6 +260,9 @@ def init(
             workspace_root=str(workspace_root) if workspace_root else "",
         )
         meta.save()
+        write_global_registry_config(root, overwrite=force)
+        if registry_sources:
+            write_user_registry_config(root, sources=registry_sources)
         ok(i18n.t("cli.init.meta_written", path=meta.path))
 
     instance = Instance.detached(

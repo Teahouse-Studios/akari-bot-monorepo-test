@@ -102,10 +102,13 @@ def _test_cli_reads_authors_from_workspace_pyproject():
 
 
 def _test_registry_entry_carries_authors():
-    entry = engine.RegistryEntry.from_mapping(
+    from_developers = engine.RegistryEntry.from_mapping(
         {"name": "demo", "dist": "akari-bot-module-demo", "developers": ["Alice", "Bob"]}
     )
-    return entry.developers == ("Alice", "Bob")
+    from_authors = engine.RegistryEntry.from_mapping(
+        {"name": "demo", "dist": "akari-bot-module-demo", "authors": ["Carol"]}
+    )
+    return from_developers.developers == ("Alice", "Bob") and from_authors.developers == ("Carol",)
 
 
 def _test_tui_record_and_detail_use_authors():

@@ -76,7 +76,7 @@ akaribot tui --mascot-placement floating
 
 ### 配置
 
-支持表单、原始文本与外部编辑器 3 种模式。表单依据 `config schema` 生成并标记未填写的占位符，离开前若有未保存更改会弹出确认框。
+支持表单、原始文本与外部编辑器 3 种模式。表单依据 `config schema` 生成并标记未填写的占位符，离开前若有未保存更改会弹出确认框。软件源索引固定显示为 `registry` 配置表，保存时调用 `akaribot registry set` 写入 `config/registry.toml`。
 
 键位：`Ctrl+S` 保存、`f` 表单模式、`t` 原始文本、`o` 外部编辑器、`r` 刷新、`Esc` 返回配置表清单。
 
@@ -114,7 +114,7 @@ akaribot tui --mascot-placement floating
 
 展示工作区路径、包来源与可编辑安装状态，输出区保留完整日志。
 
-键位：`r` 刷新、`t` 运行测试、`n` 新建包、`w` 设置工作区根目录、`o` 聚焦输出区、`Esc` 终止正在运行的操作。
+键位：`r` 刷新、`t` 运行测试、`n` 新建包、`w` 设置工作区根目录、`s` 设置软件源索引、`o` 聚焦输出区、`Esc` 终止正在运行的操作。
 
 ### 文档
 

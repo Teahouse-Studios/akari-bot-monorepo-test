@@ -50,7 +50,7 @@ def list_tables(
 ) -> None:
     """列出实例已有的配置表。"""
     instance = require_instance(instance_path)
-    tables = sorted(path.stem for path in (instance.meta.root / "config").rglob("*.toml"))
+    tables = config_files.discover_tables(instance.meta.root / "config")
     if json_out:
         emit_json(tables)
         return
@@ -94,7 +94,7 @@ def show_placeholders(
 ) -> None:
     """统计各配置表中待填写的占位符，判定规则由 core 提供。"""
     instance = require_instance(instance_path)
-    tables = sorted({path.stem for path in (instance.meta.root / "config").rglob("*.toml")})
+    tables = config_files.discover_tables(instance.meta.root / "config")
     args = ["placeholders", "--tables", ",".join(tables)] if tables else ["placeholders"]
     payload = _entrypoint_json(instance, *args)
     if json_out:

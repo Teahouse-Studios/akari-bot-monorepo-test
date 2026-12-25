@@ -164,6 +164,139 @@ def _test_registry_mode_uses_catalog():
     return "akari-bot-module-dice" in out and "骰子" in out and "0.2.0" in out
 
 
+def _test_default_registry_source_uses_new_domain():
+    from akaribot.cli.instance import DEFAULT_REGISTRY_SOURCE
+
+    return DEFAULT_REGISTRY_SOURCE == "https://bot.teahouse.team/registry.json"
+
+
+def _test_registry_catalog_ttl_and_304_refresh():
+    import time
+    from types import SimpleNamespace
+    import httpx
+
+    url = "https://example.test/registry.json"
+    other_url = "https://other.test/registry.json"
+    payload = {"core": {"dist": "akari-bot-core", "latest": "0.3.2"}, "modules": [], "adapters": []}
+    with TemporaryDirectory(prefix="akari-registry-ttl-") as raw:
+        cache_dir = Path(raw)
+        (cache_dir / "registry.json").write_text(json.dumps(payload), encoding="utf-8")
+        stamp_path = cache_dir / "registry.stamp.json"
+        stamp_path.write_text(json.dumps({"source": url, "etag": '"v1"', "fetched_at": time.time()}), encoding="utf-8")
+
+        with patch.object(httpx, "get", side_effect=AssertionError("TTL 内不应发起网络请求")):
+            fresh = engine.RegistryCatalog.load((url,), cache_dir=cache_dir, ttl=60.0)
+
+        calls = []
+
+        def _reply_304(target_url, headers=None, timeout=None, follow_redirects=None):
+            calls.append((target_url, headers))
+            return SimpleNamespace(status_code=304, headers={"etag": '"v2"'})
+
+        with patch.object(httpx, "get", side_effect=_reply_304):
+            revalidated = engine.RegistryCatalog.load((url,), cache_dir=cache_dir, ttl=0.0)
+        refreshed_stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
+
+        new_payload = {"core": {"dist": "akari-bot-core", "latest": "0.4.0"}, "modules": [], "adapters": []}
+
+        def _reply_200(target_url, headers=None, timeout=None, follow_redirects=None):
+            calls.append((target_url, headers))
+            return SimpleNamespace(
+                status_code=200,
+                headers={"etag": '"other"'},
+                json=lambda: new_payload,
+            )
+
+        with patch.object(httpx, "get", side_effect=_reply_200):
+            mismatched = engine.RegistryCatalog.load((other_url,), cache_dir=cache_dir, ttl=60.0)
+
+    return (
+        fresh.from_cache is True
+        and fresh.source == url
+        and revalidated.from_cache is True
+        and calls == [(url, {"If-None-Match": '"v1"'}), (other_url, {})]
+        and refreshed_stamp["etag"] == '"v2"'
+        and isinstance(refreshed_stamp["fetched_at"], float)
+        and mismatched.from_cache is False
+        and mismatched.latest("akari-bot-core") == "0.4.0"
+    )
+
+
+def _test_init_plan_pins_core_from_catalog():
+    from akaribot.cli.commands import init as init_command
+
+    with TemporaryDirectory(prefix="akari-init-plan-") as raw:
+        instance = engine.Instance.detached(Path(raw), mode="installed")
+        pinned_catalog = engine.RegistryCatalog.from_payload(
+            {"core": {"dist": "akari-bot-core", "latest": "0.3.2"}, "modules": [], "adapters": []},
+            source="test://pinned",
+        )
+        empty_catalog = engine.RegistryCatalog.from_payload({"modules": [], "adapters": []}, source="test://empty")
+        with patch.object(engine.RegistryCatalog, "load", return_value=pinned_catalog):
+            pinned_targets = init_command._plan(instance, None, [], [], ["full"], False)
+        with patch.object(engine.RegistryCatalog, "load", return_value=empty_catalog):
+            fallback_targets = init_command._plan(instance, None, [], [], ["full"], False)
+    return pinned_targets[0].specs == ("akari-bot-core[full]==0.3.2",) and fallback_targets[0].specs == (
+        "akari-bot-core[full]",
+    )
+
+
+def _test_registry_config_layers_and_init_global_file():
+    from akaribot.cli.instance import InstanceMeta
+    from akaribot.cli.registry_config import load_registry_config, write_global_registry_config
+
+    with TemporaryDirectory(prefix="akari-registry-layers-") as raw:
+        root = Path(raw)
+        defaults = load_registry_config(root)
+        written = write_global_registry_config(root)
+        written.write_text(
+            '[registry]\nsources = ["https://global.test/registry.json"]\ncache_ttl = 120\n',
+            encoding="utf-8",
+        )
+        # 目标已存在时保留原内容，明确覆盖时才还原包内默认值。
+        write_global_registry_config(root)
+        after_keep = load_registry_config(root)
+
+        meta = InstanceMeta.create(root)
+        has_section_on_create = "registry" in meta.doc
+        queried_sources = meta.registry_sources
+        has_section_after_read = "registry" in meta.doc
+
+        meta_with_fallback = InstanceMeta.create(root, registry_sources=("https://meta.test/registry.json",))
+        with_fallback = meta_with_fallback.registry_config
+
+        user_path = root / "config" / "registry.toml"
+        user_path.write_text(
+            '[registry]\nsources = ["https://user.test/registry.json"]\ncache_ttl = 30\n',
+            encoding="utf-8",
+        )
+        with_user = meta_with_fallback.registry_config
+
+        user_path.unlink()
+        after_remove_user = meta.registry_config
+
+        write_global_registry_config(root, overwrite=True)
+        after_overwrite = load_registry_config(root)
+
+    return (
+        defaults.sources == ("https://bot.teahouse.team/registry.json",)
+        and defaults.cache_ttl == 3600.0
+        and after_keep.sources == ("https://global.test/registry.json",)
+        and after_keep.cache_ttl == 120.0
+        and not has_section_on_create
+        and queried_sources == ("https://global.test/registry.json",)
+        and not has_section_after_read
+        and with_fallback.sources == ("https://meta.test/registry.json",)
+        and with_fallback.cache_ttl == 120.0
+        and with_user.sources == ("https://user.test/registry.json",)
+        and with_user.cache_ttl == 30.0
+        and after_remove_user.sources == ("https://global.test/registry.json",)
+        and after_remove_user.cache_ttl == 120.0
+        and after_overwrite.sources == ("https://bot.teahouse.team/registry.json",)
+        and after_overwrite.cache_ttl == 3600.0
+    )
+
+
 @func_case
 async def test_module_available(tester: Tester):
     """cli.commands.module 可安装包列举测试"""
@@ -175,4 +308,10 @@ async def test_module_available(tester: Tester):
     await tester.test(_test_json_payload_shape, "指定 --json 时输出完整结构字段")
     await tester.test(_test_no_match_reports_source_and_hint, "无匹配结果时说明来源与操作提示")
     await tester.test(_test_registry_mode_uses_catalog, "非工作区模式列出包注册表条目")
+    await tester.test(_test_default_registry_source_uses_new_domain, "默认 registry 地址指向 bot.teahouse.team")
+    await tester.test(_test_registry_catalog_ttl_and_304_refresh, "TTL 缓存命中与 304 刷新时间戳")
+    await tester.test(_test_init_plan_pins_core_from_catalog, "init 按 registry 固定 core 版本并在缺失时回退")
+    await tester.test(
+        _test_registry_config_layers_and_init_global_file, "registry 分层配置合并、回退与全局默认文件写入"
+    )
     return tester

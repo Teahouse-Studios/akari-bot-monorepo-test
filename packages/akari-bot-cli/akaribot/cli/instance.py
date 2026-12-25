@@ -21,6 +21,7 @@ import tomlkit
 from packaging.requirements import InvalidRequirement, Requirement
 
 from akaribot.cli import i18n
+from akaribot.cli.registry_config import RegistryConfig, default_registry_source, load_registry_config
 from akaribot.cli.process import (
     DEFAULT_REAP_GRACE,
     DEFAULT_STOP_TIMEOUT,
@@ -41,10 +42,11 @@ LOCK_FILENAME = ".bot.lock"
 INSTANCE_ID_PATTERN = re.compile(r"^[a-z0-9_]{1,24}$")
 DEFAULT_VENV = ".venv"
 DEFAULT_LOCALE = "zh_cn"
-DEFAULT_REGISTRY_SOURCE = "https://akaribot.teahou.se/registry.json"
+DEFAULT_REGISTRY_SOURCE = default_registry_source()
 # config 下的子目录由 config sync 按需补充。
 INSTANCE_DIRS = (
     "config",
+    "config/global",
     "config/core",
     "config/adapters",
     "config/modules",
@@ -442,7 +444,7 @@ class InstanceMeta:
         mode: str = "installed",
         venv: str = DEFAULT_VENV,
         workspace_root: str = "",
-        registry_sources: Sequence[str] = (DEFAULT_REGISTRY_SOURCE,),
+        registry_sources: Sequence[str] | None = None,
         created_at: str | None = None,
     ) -> InstanceMeta:
         """构造包含注释的默认元数据。
@@ -450,7 +452,10 @@ class InstanceMeta:
         :param root: 实例根目录。
         :return: 尚未写入磁盘的元数据视图。
         """
-        sources = ", ".join(json.dumps(source) for source in registry_sources)
+        registry_block = ""
+        if registry_sources is not None:
+            sources = ", ".join(json.dumps(source) for source in registry_sources)
+            registry_block = f"\n[registry]\nsources = [{sources}]\n"
         text = (
             "schema = 1\n"
             "\n"
@@ -466,9 +471,7 @@ class InstanceMeta:
             "\n"
             "[dev]\n"
             f"workspace_root = {json.dumps(workspace_root)}  # {i18n.t('cli.instance.meta_comment_workspace_root')}\n"
-            "\n"
-            "[registry]\n"
-            f"sources = [{sources}]\n"
+            f"{registry_block}"
         )
         return cls(root=root, doc=tomlkit.parse(text))
 
@@ -513,10 +516,21 @@ class InstanceMeta:
         return str(self._section("dev").get("workspace_root", ""))
 
     @property
+    def registry_config(self) -> RegistryConfig:
+        """合并包内默认层、全局默认层、兼容来源与用户覆盖层后的软件源配置。"""
+        section = self.doc.get("registry")
+        raw_sources = section.get("sources", ()) if isinstance(section, Mapping) else ()
+        return load_registry_config(self.root, fallback_sources=_as_tuple(raw_sources))
+
+    @property
     def registry_sources(self) -> tuple[str, ...]:
         """registry.json 的来源列表。"""
-        value = self._section("registry").get("sources", [])
-        return _as_tuple(value)
+        return self.registry_config.sources
+
+    @property
+    def registry_cache_ttl(self) -> float:
+        """registry.json 本机缓存的有效时长，单位为秒。"""
+        return self.registry_config.cache_ttl
 
     def set_venv(self, value: str) -> None:
         """设置 venv 相对路径。空字符串表示释放托管。"""

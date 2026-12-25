@@ -176,6 +176,21 @@ def _test_fragment_covers_command_keys():
     return bool(used) and used <= set(fragment)
 
 
+def _test_global_layer_table_name_and_dedup():
+    instance = _instance_with_config("config", "global/registry.global", "registry")
+    list_result, list_text = _invoke(instance, ["list", "--json"])
+    placeholder_result, _placeholder_text = _invoke(instance, ["placeholders"])
+    _entrypoint, args = instance.calls[0]
+    tables = json.loads(list_result.stdout)
+    return (
+        list_result.exit_code == 0
+        and list_text == ""
+        and tables == ["config", "registry"]
+        and placeholder_result.exit_code == 0
+        and args == ("placeholders", "--tables", "config,registry", "--json")
+    )
+
+
 @func_case
 async def test_config_placeholders(tester: Tester):
     """cli.config.placeholders 占位符统计命令测试"""
@@ -187,4 +202,5 @@ async def test_config_placeholders(tester: Tester):
     await tester.test(_test_placeholders_core_failure_is_reported, "core 失败时输出失败原因与退出码")
     await tester.test(_test_placeholders_unparseable_output_is_reported, "输出不可解析时按格式错误返回")
     await tester.test(_test_fragment_covers_command_keys, "命令引用的文案键均在片段中定义")
+    await tester.test(_test_global_layer_table_name_and_dedup, "全局默认层表名剥离后缀并与用户层去重")
     return tester

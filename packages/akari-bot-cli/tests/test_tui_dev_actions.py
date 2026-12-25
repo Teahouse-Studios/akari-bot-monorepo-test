@@ -3,6 +3,7 @@
 import asyncio
 import json
 import shutil
+import subprocess
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -42,6 +43,7 @@ PAGE_CONTROLS = (
     "test-path",
     "new-package",
     "set-workspace",
+    "set-registry",
     "focus-output",
     "action-output-title",
     "action-output",
@@ -150,11 +152,11 @@ async def _test_keys_and_controls_are_present():
     keys, shown, missing, active = await _with_page(body)
 
     return (
-        {"t", "n", "escape", "r", "o"} <= keys
-        and {"t", "n", "r", "o"} <= shown
+        {"t", "n", "w", "s", "escape", "r", "o"} <= keys
+        and {"t", "n", "w", "s", "r", "o"} <= shown
         and "escape" not in shown
         and not missing
-        and {"t", "n", "o"} <= active
+        and {"t", "n", "s", "o"} <= active
     )
 
 
@@ -802,6 +804,121 @@ async def _test_workspace_failure_keeps_cache():
     return calls == ["/tmp/akari-dev-denied"] and loads == 1 and "拒绝写入" in status
 
 
+async def _test_registry_dialog_validates_saves_and_resets():
+    snapshot = DevSnapshot(
+        instance_root=INSTANCE,
+        workspace_root=WORKSPACE,
+        workspace_exists=True,
+        registry_sources=("https://bot.teahouse.team/registry.json",),
+        registry_cache_ttl=3600.0,
+    )
+    source = _source(snapshot=snapshot)
+
+    async def body(app, page, pilot, chosen):
+        await pilot.press("s")
+        await pilot.pause()
+        opened = page.registry_form_open
+        prefilled_sources = app.screen.query_one("#registry-sources", compat.Input).value
+        prefilled_ttl = app.screen.query_one("#registry-ttl", compat.Input).value
+
+        _set_input(app.screen, "#registry-sources", "ftp://bad.example.com/r.json")
+        app.screen.query_one("#registry-save", compat.Button).press()
+        await pilot.pause()
+        invalid_still_open = page.registry_form_open
+        invalid_hint = page.registry_hint_text
+
+        _set_input(
+            app.screen,
+            "#registry-sources",
+            "https://a.example.com/r.json, https://b.example.com/r.json",
+        )
+        _set_input(app.screen, "#registry-ttl", "120")
+        app.screen.query_one("#registry-save", compat.Button).press()
+        saved_waited = await _wait_until(lambda: chosen.calls["load"] >= 2)
+        await page.wait_for_idle()
+        await pilot.pause()
+        saved_status = page.status_text
+
+        await pilot.press("s")
+        await pilot.pause()
+        app.screen.query_one("#registry-reset", compat.Button).press()
+        reset_waited = await _wait_until(lambda: chosen.calls["load"] >= 3)
+        await page.wait_for_idle()
+        await pilot.pause()
+        reset_status = page.status_text
+        await pilot.press("q")
+        return (
+            opened,
+            prefilled_sources,
+            prefilled_ttl,
+            invalid_still_open,
+            invalid_hint,
+            saved_waited,
+            list(chosen.registry_calls),
+            saved_status,
+            chosen.calls["registry_reset"],
+            reset_waited,
+            reset_status,
+        )
+
+    result = await _with_page(body, source)
+    (
+        opened,
+        prefilled_sources,
+        prefilled_ttl,
+        invalid_still_open,
+        invalid_hint,
+        saved_waited,
+        registry_calls,
+        saved_status,
+        reset_calls,
+        reset_waited,
+        reset_status,
+    ) = result
+    return (
+        opened
+        and prefilled_sources == "https://bot.teahouse.team/registry.json"
+        and prefilled_ttl == "3600"
+        and invalid_still_open
+        and bool(invalid_hint)
+        and saved_waited
+        and registry_calls == [(("https://a.example.com/r.json", "https://b.example.com/r.json"), 120.0)]
+        and saved_status == "stub registry saved"
+        and reset_calls == 1
+        and reset_waited
+        and reset_status == "stub registry reset"
+    )
+
+
+def _test_production_source_registry_argv():
+    seen: list[list[str]] = []
+
+    def runner(argv, **kwargs):
+        seen.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, stdout='{"changed": true}', stderr="")
+
+    source = SubprocessDevSource(root=INSTANCE, timeout=5.0, runner=runner)
+    saved_ok, _ = source.set_registry(["https://a.example.com/r.json", "https://b.example.com/r.json"], 45.0)
+    reset_ok, _ = source.reset_registry()
+    return (
+        saved_ok
+        and reset_ok
+        and seen[0][-9:]
+        == [
+            "registry",
+            "set",
+            "--source",
+            "https://a.example.com/r.json",
+            "--source",
+            "https://b.example.com/r.json",
+            "--ttl",
+            "45.0",
+            "--json",
+        ]
+        and seen[1][-3:] == ["registry", "reset", "--json"]
+    )
+
+
 @func_case
 async def test_tui_dev_actions(tester: Tester):
     """cli.tui.dev 运行测试与生成脚手架的操作测试"""
@@ -828,6 +945,8 @@ async def test_tui_dev_actions(tester: Tester):
     await tester.test(_test_new_failure_keeps_cache, "新建失败时保留原有包清单缓存")
     await tester.test(_test_workspace_dialog_syncs_root, "工作区对话框写入工作区根目录并刷新清单")
     await tester.test(_test_workspace_failure_keeps_cache, "工作区写入失败时保留原有清单并显示原因")
+    await tester.test(_test_registry_dialog_validates_saves_and_resets, "软件源对话框支持预填、校验、保存与恢复默认")
+    await tester.test(_test_production_source_registry_argv, "生产数据源软件源读写命令参数格式")
     await tester.test(_test_escape_cancels_running_action, "按 Esc 键终止运行中的测试")
     await tester.test(_test_escape_on_idle_page_leaves_source_alone, "空闲时按 Esc 键不调用数据源")
     return tester

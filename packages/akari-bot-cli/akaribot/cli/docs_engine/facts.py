@@ -28,7 +28,7 @@ _CLI_FACTS_CACHE: dict[str, tuple[tuple[tuple[Path, int, int], ...], dict[str, d
 # 顶层命令的文档分类与展示顺序，新注册但未归类的顶层命令自动追加至末尾。
 _CLI_GROUP_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("cli.docs.facts.group_instance", ("init", "run", "service", "instance", "logs")),
-    ("cli.docs.facts.group_extension", ("module", "adapter", "config", "db")),
+    ("cli.docs.facts.group_extension", ("module", "adapter", "config", "registry", "db")),
     ("cli.docs.facts.group_environment", ("venv", "workspace", "doctor", "migrate")),
     ("cli.docs.facts.group_dev", ("tui", "test", "new", "docs")),
 )

@@ -22,6 +22,7 @@ from rich.markdown import Markdown
 from rich.table import Table
 
 from akaribot.cli import i18n
+from akaribot.cli.registry_config import write_global_registry_config
 from akaribot.cli import venv as engine
 from akaribot.cli.instance import (
     DEFAULT_LOCALE,
@@ -422,6 +423,7 @@ def _prepare_instance(
         workspace_root=str(workspace_root) if workspace_root else "",
     )
     meta.save()
+    write_global_registry_config(root, overwrite=force)
     ok(i18n.t("cli.migrate.instance_created", root=root, count=len(created), locale=legacy.locale))
     return Instance(root)
 

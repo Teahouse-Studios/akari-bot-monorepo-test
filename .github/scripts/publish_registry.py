@@ -13,7 +13,10 @@ import tempfile
 import time
 import tomllib
 import zipfile
+from email.message import Message
 from email.parser import BytesParser
+from email.utils import getaddresses
+from functools import lru_cache
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlparse
@@ -32,6 +35,16 @@ import build_registry
 
 DEFAULT_INDEX = "https://pypi.org"
 """默认索引基础地址。TestPyPI 试运行时传入 `https://test.pypi.org`。"""
+
+
+@lru_cache(maxsize=1)
+def _workspace_distributions() -> frozenset[str]:
+    names: set[str] = set()
+    for pyproject in build_registry.workspace_pyprojects():
+        name = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {}).get("name")
+        if name:
+            names.add(canonicalize_name(name))
+    return frozenset(names)
 
 
 class ReleaseError(RuntimeError):
@@ -216,6 +229,37 @@ def _published(
     return record, wheel
 
 
+def _metadata_authors(metadata: Message) -> tuple[str, ...]:
+    names: list[str] = []
+    for raw in metadata.get_all("Author", []):
+        for part in str(raw).split(","):
+            name = part.strip()
+            if name and name not in names:
+                names.append(name)
+    for display_name, _ in getaddresses([str(item) for item in metadata.get_all("Author-email", [])]):
+        name = display_name.strip()
+        if name and name not in names:
+            names.append(name)
+    return tuple(names)
+
+
+def _metadata_homepage(metadata: Message) -> str:
+    homepage = str(metadata.get("Home-page", "") or "").strip()
+    if homepage:
+        return homepage
+    urls: dict[str, str] = {}
+    for raw in metadata.get_all("Project-URL", []):
+        label, _, url = str(raw).partition(",")
+        key = label.strip().lower()
+        value = url.strip()
+        if key and value and key not in urls:
+            urls[key] = value
+    for key in build_registry.HOMEPAGE_URL_KEYS:
+        if urls.get(key):
+            return urls[key]
+    return ""
+
+
 def _entry(record: dict, contents: bytes) -> tuple[str | None, dict | None]:
     with zipfile.ZipFile(io.BytesIO(contents)) as archive:
         metadata_paths = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
@@ -268,6 +312,8 @@ def _entry(record: dict, contents: bytes) -> tuple[str | None, dict | None]:
                 "wheel",
                 package_root,
                 manifest,
+                authors=_metadata_authors(metadata),
+                homepage=_metadata_homepage(metadata),
             )
             if record["dist"] == "akari-bot-core":
                 return "core", {
@@ -314,10 +360,11 @@ def _registry(ledger: dict, channel: str) -> dict:
     if "akari-bot-core" in releases:
         candidate = releases["akari-bot-core"]
         candidates[candidate["version"]] = candidate
+    internal = _workspace_distributions() | set(releases) | set(history)
     core = {}
     for _, candidate in sorted(candidates.items(), key=lambda item: Version(item[0]), reverse=True):
         releases["akari-bot-core"] = candidate
-        if _installable("akari-bot-core", releases, extras=("full",), history=history):
+        if _installable("akari-bot-core", releases, extras=("full",), history=history, internal=internal):
             core = candidate.get("entry") or {}
             break
     result = {
@@ -335,7 +382,7 @@ def _registry(ledger: dict, channel: str) -> dict:
         for _, candidate in sorted(versions.items(), key=lambda item: Version(item[0]), reverse=True):
             entry = candidate.get("entry")
             selected = {**releases, record["dist"]: candidate}
-            if entry and _installable(record["dist"], selected, history=history):
+            if entry and _installable(record["dist"], selected, history=history, internal=internal):
                 if SpecifierSet(entry["requires_core_api"]).contains(str(core["api_version"])):
                     result[section].append(entry)
                     break
@@ -343,7 +390,12 @@ def _registry(ledger: dict, channel: str) -> dict:
 
 
 def _installable(
-    name: str, releases: dict, extras: tuple = (), seen: frozenset = frozenset(), history: dict | None = None
+    name: str,
+    releases: dict,
+    extras: tuple = (),
+    seen: frozenset = frozenset(),
+    history: dict | None = None,
+    internal: frozenset[str] | None = None,
 ) -> bool:
     record = releases.get(name)
     if record is None:
@@ -352,6 +404,7 @@ def _installable(
     if identity in seen:
         return True
     seen = seen | {identity}
+    known_internal = _workspace_distributions() if internal is None else internal
     for text in record.get("dependencies", []):
         requirement = Requirement(text)
         if requirement.marker is not None and not any(
@@ -359,12 +412,7 @@ def _installable(
         ):
             continue
         dependency = canonicalize_name(requirement.name)
-        if dependency not in {
-            "akari-bot-core",
-            "akari-bot-cli",
-            "akari-bot-html2text",
-            "akari-bot-testing",
-        } and not dependency.startswith(("akari-bot-assets-", "akari-bot-module-", "akari-bot-adapter-")):
+        if dependency not in known_internal:
             continue
         target = releases.get(dependency)
         candidates = dict((history or {}).get(dependency, {}))
@@ -378,6 +426,7 @@ def _installable(
                 tuple(sorted(requirement.extras)),
                 seen,
                 history,
+                internal=known_internal,
             )
             for candidate in candidates.values()
         ):
@@ -385,14 +434,81 @@ def _installable(
     return True
 
 
+def _workspace_targets() -> dict[str, dict]:
+    targets: dict[str, dict] = {}
+    for pyproject in build_registry.workspace_pyprojects():
+        project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {})
+        name, version = project.get("name"), project.get("version")
+        if not name or not version:
+            raise ReleaseError(f"{pyproject} 缺少 project.name 或 project.version")
+        targets[canonicalize_name(name)] = {"version": version}
+    return targets
+
+
+def _batch_verify(
+    targets: dict[str, dict],
+    *,
+    expected_files: bool,
+    allow_missing: bool,
+    index_url: str,
+) -> dict:
+    records: list[dict] = []
+    missing: list[str] = []
+    for dist in sorted(targets):
+        entry = targets[dist]
+        version = entry["version"]
+        expected = (
+            {"dist": canonicalize_name(dist), "version": version, "files": entry["files"]} if expected_files else None
+        )
+        try:
+            record, contents = _published(dist, version, expected, index_url=index_url)
+        except HTTPError as error:
+            if allow_missing and error.code == 404:
+                missing.append(canonicalize_name(dist))
+                continue
+            raise
+        record["section"], record["entry"] = _entry(record, contents)
+        records.append(record)
+    return {"schema": 1, "records": records, "missing": missing}
+
+
+def _batch_merge(output: Path, records: list[dict]) -> int:
+    if not records:
+        return 0
+    ledger_path = output / "releases.json"
+    ledger = _json(ledger_path) if ledger_path.is_file() else {"schema": 1, "channels": {}}
+    for record in records:
+        ledger = _merge(ledger, record)
+    stable = _registry(ledger, "stable")
+    prerelease = _registry(ledger, "prerelease")
+    _write(ledger_path, ledger)
+    _write(output / "registry.json", stable)
+    _write(output / "registry-prerelease.json", prerelease)
+    return len(records)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="核验索引产物并更新发布账本")
-    parser.add_argument("action", choices=("manifest", "batch-manifest", "prepare-upload", "verify", "merge", "record"))
+    parser.add_argument(
+        "action",
+        choices=(
+            "manifest",
+            "batch-manifest",
+            "prepare-upload",
+            "verify",
+            "merge",
+            "record",
+            "batch-verify",
+            "batch-merge",
+        ),
+    )
     parser.add_argument("--dist")
     parser.add_argument("--version")
     parser.add_argument("--dist-dir", type=Path, default=Path("dist"))
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--record", type=Path)
+    parser.add_argument("--workspace", action="store_true", help="batch-verify 从工作区读取目标包与版本")
+    parser.add_argument("--allow-missing", action="store_true", help="batch-verify 跳过索引上返回 404 的包")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--index-url", default=DEFAULT_INDEX, help="索引基础地址，TestPyPI 试运行时使用 https://test.pypi.org"
@@ -404,6 +520,36 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "batch-manifest":
             _write(args.output, _batch_manifest(args.dist_dir, args.git_sha, args.batch_id))
             print(f"已生成批量清单，包含 {len(_json(args.output)['dists'])} 个包。")
+            return 0
+        if args.action == "batch-verify":
+            if bool(args.manifest) == args.workspace:
+                raise ReleaseError("batch-verify 必须指定 --manifest 或 --workspace 其中之一")
+            if args.manifest is not None:
+                manifest = _json(args.manifest)
+                targets = manifest.get("dists")
+                if not isinstance(targets, dict) or not targets:
+                    raise ReleaseError("发行清单缺少 dists 字段")
+                expected_files = True
+            else:
+                targets = _workspace_targets()
+                expected_files = False
+            result = _batch_verify(
+                targets,
+                expected_files=expected_files,
+                allow_missing=args.allow_missing,
+                index_url=args.index_url,
+            )
+            _write(args.output, result)
+            print(f"批量核验完成，已核验 {len(result['records'])} 个包，缺失 {len(result['missing'])} 个包。")
+            return 0
+        if args.action == "batch-merge":
+            if args.record is None:
+                raise ReleaseError("batch-merge 必须提供批量核验记录")
+            payload = _json(args.record)
+            if payload.get("schema") != 1 or not isinstance(payload.get("records"), list):
+                raise ReleaseError("批量核验记录格式无效")
+            merged = _batch_merge(args.output, payload["records"])
+            print(f"批量合并完成，共更新 {merged} 条发布记录。")
             return 0
         if not args.dist or not args.version:
             raise ReleaseError("该操作必须提供 --dist 与 --version")

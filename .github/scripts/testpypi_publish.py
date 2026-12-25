@@ -67,11 +67,15 @@ def publish_order(names: list[str]) -> list[str]:
     """按发布依赖顺序排列包。
 
     :param names: 包名列表。
-    :return: 按依赖排序后的包名列表，资源与 html2text 在前，core、testing 次之，模块与适配器随后，CLI 最后。
+    :return: 按依赖排序后的包名列表，资源、html2text、s3 与 smtp 在前，core、testing 次之，模块与适配器随后，CLI 最后。
     """
 
     def rank(name: str) -> tuple[int, str]:
-        if name.startswith("akari-bot-assets-") or name == "akari-bot-html2text":
+        if name.startswith("akari-bot-assets-") or name in {
+            "akari-bot-html2text",
+            "akari-bot-s3",
+            "akari-bot-smtp",
+        }:
             return 0, name
         if name == "akari-bot-core":
             return 1, name

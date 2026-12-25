@@ -24,6 +24,7 @@ from tomlkit.items import Table
 
 from akaribot.cli import config_files, i18n
 from akaribot.cli.config_files import editor_argv, editor_setting
+from akaribot.cli.registry_config import RegistryConfigLayers, inspect_registry_config
 from akaribot.cli.tui import _compat as compat
 from akaribot.cli.tui import layout_tree
 from akaribot.cli.tui.client import (
@@ -76,6 +77,7 @@ _CONFIG_SUBDIRS = config_files.CONFIG_SUBDIRS
 _TABLE_LABEL_KEYS = {
     "config": "cli.tui.config.table_label_config",
     "jobqueue": "cli.tui.config.table_label_jobqueue",
+    "registry": "cli.tui.config.table_label_registry",
     "s3": "cli.tui.config.table_label_s3",
     "smtp": "cli.tui.config.table_label_smtp",
     "webrender": "cli.tui.config.table_label_webrender",
@@ -655,6 +657,10 @@ class SubprocessConfigSource:
     def schema(self, table: str) -> Sequence[ConfigField]:
         """参见 :meth:`ConfigSource.schema`。"""
         self.calls["schema"] += 1
+        if table == "registry":
+            if self._client.is_local:
+                return self._registry_fields_local()
+            return _registry_fields_from_payload(self._run_json(("registry", "show", "--json"), "registry show --json"))
         if self._client.is_local:
             try:
                 payload = run_local_core_json(
@@ -684,6 +690,8 @@ class SubprocessConfigSource:
     def set_value(self, section: str, key: str, value: str) -> SetResult:
         """参见 :meth:`ConfigSource.set_value`。"""
         self.calls["set"] += 1
+        if section == "registry" and key in ("sources", "cache_ttl"):
+            return self._set_registry_value(section, key, value)
         try:
             if self._client.is_local:
                 _, completed = run_local_core(
@@ -717,6 +725,55 @@ class SubprocessConfigSource:
             detail,
         )
 
+    def _set_registry_value(self, section: str, key: str, value: str) -> SetResult:
+        if key == "sources":
+            items = _parse_registry_sources_input(value)
+            if not items:
+                return SetResult(False, i18n.t("cli.registry.error.empty_sources"), "")
+            args = ["registry", "set"]
+            for item in items:
+                args.extend(("--source", item))
+            args.append("--json")
+        else:
+            args = ["registry", "set", "--ttl", value.strip(), "--json"]
+        try:
+            completed = self._client.run((), raw_argv=self.cli_argv(*args))
+        except Exception as error:  # noqa: BLE001 - 对端实现未知，统一转换为可展示的结果。
+            raise ConfigSourceError(
+                i18n.t(
+                    "cli.tui.config.err_core_write",
+                    section=section,
+                    name=key,
+                    kind=type(error).__name__,
+                    error=error,
+                )
+            ) from error
+        if completed.returncode == 0:
+            detail = tail_text(completed.stdout) or tail_text(completed.stderr)
+            return SetResult(
+                True,
+                i18n.t("cli.tui.config.result_write_ok", section=section, name=key),
+                detail,
+            )
+        detail = tail_text(completed.stderr) or tail_text(completed.stdout)
+        return SetResult(
+            False,
+            i18n.t("cli.tui.config.err_write_exit", section=section, name=key, code=completed.returncode),
+            detail,
+        )
+
+    def _registry_fields_local(self) -> list[ConfigField]:
+        root = self._instance_root()
+        fallback: tuple[str, ...] = ()
+        if root is not None:
+            try:
+                section = open_local_instance(root).meta.doc.get("registry")
+                if isinstance(section, Mapping) and isinstance(section.get("sources"), (list, tuple)):
+                    fallback = tuple(str(item) for item in section["sources"] if isinstance(item, str))
+            except Exception:  # noqa: BLE001 - 旧元数据读取失败时仅使用配置文件层。
+                pass
+        return _registry_fields_from_layers(inspect_registry_config(root, fallback_sources=fallback))
+
     def cli_argv(self, *args: str) -> list[str]:
         """构造调用当前 CLI 的命令参数列表，规则参见 :mod:`akaribot.cli.invocation`。"""
         return self._client.argv(*args)
@@ -737,11 +794,17 @@ class SubprocessConfigSource:
             try:
                 target = open_local_instance(self.root)
                 config_dir = target.root / "config"
-                tables = sorted(path.stem for path in config_dir.rglob("*.toml")) if config_dir.is_dir() else []
+                tables = config_files.discover_tables(config_dir)
+                if config_dir.is_dir():
+                    tables = sorted({*tables, "registry"})
             except Exception as error:  # noqa: BLE001 - 本机配置目录读取失败由调用方回退或展示。
                 raise ConfigSourceError(str(error)) from error
             return normalize_tables(tables)
-        return normalize_tables(self._run_json(("config", "list", "--json"), "config list --json"))
+        tables = normalize_tables(self._run_json(("config", "list", "--json"), "config list --json"))
+        root = self._instance_root()
+        if root is not None and (root / "config").is_dir():
+            tables = sorted({*tables, "registry"})
+        return tables
 
     def _tables_from_directory(self) -> list[str]:
         root = self._instance_root()
@@ -750,7 +813,8 @@ class SubprocessConfigSource:
         base = root / "config"
         if not base.is_dir():
             raise ConfigSourceError(i18n.t("cli.tui.config.err_no_config_dir", path=base))
-        return normalize_tables(sorted(path.stem for path in base.rglob("*.toml")))
+        tables = sorted({*config_files.discover_tables(base), "registry"})
+        return normalize_tables(tables)
 
     def _instance_root(self) -> Path | None:
         try:
@@ -792,6 +856,68 @@ class SubprocessConfigSource:
             return self._client.run_json((), raw_argv=argv)
         except CliClientError as error:
             raise self._translate_error(error, label) from error
+
+
+def _parse_registry_sources_input(value: str) -> list[str]:
+    stripped = value.strip()
+    if stripped.startswith("["):
+        try:
+            loaded = json.loads(stripped)
+        except json.JSONDecodeError:
+            return _split_list(stripped)
+        if isinstance(loaded, list):
+            return [str(item).strip() for item in loaded if isinstance(item, str) and item.strip()]
+        return []
+    return _split_list(stripped)
+
+
+def _registry_fields_from_layers(layers: RegistryConfigLayers) -> list[ConfigField]:
+    return [
+        ConfigField(
+            key="cache_ttl",
+            table="registry",
+            kind=KIND_FLOAT,
+            type_name="float",
+            default=layers.defaults.cache_ttl,
+            comment=i18n.t("cli.tui.config.registry_comment_cache_ttl"),
+            value=layers.effective.cache_ttl,
+        ),
+        ConfigField(
+            key="sources",
+            table="registry",
+            kind=KIND_LIST,
+            type_name="list",
+            default=list(layers.defaults.sources),
+            comment=i18n.t("cli.tui.config.registry_comment_sources"),
+            value=list(layers.effective.sources),
+        ),
+    ]
+
+
+def _registry_fields_from_payload(payload: Any) -> list[ConfigField]:
+    data = payload if isinstance(payload, Mapping) else {}
+    layers = data.get("layers") if isinstance(data.get("layers"), Mapping) else {}
+    defaults = layers.get("defaults") if isinstance(layers.get("defaults"), Mapping) else {}
+    return [
+        ConfigField(
+            key="cache_ttl",
+            table="registry",
+            kind=KIND_FLOAT,
+            type_name="float",
+            default=defaults.get("cache_ttl"),
+            comment=i18n.t("cli.tui.config.registry_comment_cache_ttl"),
+            value=data.get("cache_ttl"),
+        ),
+        ConfigField(
+            key="sources",
+            table="registry",
+            kind=KIND_LIST,
+            type_name="list",
+            default=list(defaults.get("sources") or ()),
+            comment=i18n.t("cli.tui.config.registry_comment_sources"),
+            value=list(data.get("sources") or ()),
+        ),
+    ]
 
 
 def normalize_tables(payload: Any) -> list[str]:

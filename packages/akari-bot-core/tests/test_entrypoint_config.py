@@ -336,6 +336,61 @@ async def _test_sync_batch_packages_in_single_process():
     )
 
 
+async def _test_global_only_table_placeholders_schema_and_set():
+    global_content = '[registry]\nsources = ["https://global.example/registry.json"]\ncache_ttl = 3600.0\n'
+    with _instance() as root:
+        (root / "config" / "config.toml").write_text('config_version = 6\ndefault_locale = "zh_cn"\n', encoding="utf-8")
+        global_file = root / "config" / "global" / "registry.global.toml"
+        global_file.parent.mkdir(parents=True, exist_ok=True)
+        global_file.write_text(global_content, encoding="utf-8")
+
+        scan_code, scan_payload = _run(root)
+        explicit_code, explicit_payload = _run(root, "--tables", "registry")
+        env = dict(os.environ, AKARI_INSTANCE_DIR=str(root))
+        env.pop("AKARI_CONFIG_PATH", None)
+        schema_proc = subprocess.run(
+            [sys.executable, "-m", ENTRYPOINT, "schema", "--table", "registry", "--json"],
+            cwd=str(root),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+            check=False,
+        )
+        set_proc = subprocess.run(
+            [sys.executable, "-m", ENTRYPOINT, "set", "cache_ttl", "60", "--table", "registry", "--json"],
+            cwd=str(root),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+            check=False,
+        )
+        user_file = root / "config" / "registry.toml"
+        user_text = user_file.read_text(encoding="utf-8") if user_file.is_file() else ""
+        global_after = global_file.read_text(encoding="utf-8")
+
+    schema_rows = json.loads(schema_proc.stdout) if schema_proc.stdout.strip() else []
+    comments = {row["key"]: row["comment"] for row in schema_rows}
+    return (
+        scan_code == 0
+        and scan_payload["scanned"] == ["config", "registry"]
+        and scan_payload["tables"]["registry"] == {"placeholder": 0, "total": 2}
+        and explicit_code == 0
+        and explicit_payload["tables"]["registry"] == {"placeholder": 0, "total": 2}
+        and schema_proc.returncode == 0
+        and bool(comments.get("sources"))
+        and bool(comments.get("cache_ttl"))
+        and "I18N" not in comments["sources"]
+        and "I18N" not in comments["cache_ttl"]
+        and set_proc.returncode == 0
+        and "cache_ttl = 60.0" in user_text
+        and global_after == global_content
+    )
+
+
 @func_case
 async def test_entrypoint_config(tester: Tester):
     """core.entrypoints.config 占位符统计入口测试"""
@@ -348,4 +403,7 @@ async def test_entrypoint_config(tester: Tester):
     await tester.test(_test_sync_reloads_new_adapter_table, "config sync 在导入新适配器后重新加载配置")
     await tester.test(_test_sync_core_generates_localized_comments, "config sync 补全核心配置并翻译注释")
     await tester.test(_test_sync_batch_packages_in_single_process, "config sync --packages 单进程批量同步多包")
+    await tester.test(
+        _test_global_only_table_placeholders_schema_and_set, "仅存在于 global 层的表支持统计、schema 与覆盖写入"
+    )
     return tester

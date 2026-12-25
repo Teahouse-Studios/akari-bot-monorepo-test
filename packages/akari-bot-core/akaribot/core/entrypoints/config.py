@@ -13,6 +13,7 @@ import math
 import re
 import sys
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from akaribot.core.i18n import t_core
@@ -168,17 +169,51 @@ def _schema(table: str) -> list[dict]:
     return items
 
 
+def _global_table_name(path: Path) -> str:
+    name = path.name
+    if name.endswith(".global.toml"):
+        return name[: -len(".global.toml")]
+    if name.endswith(".global.json"):
+        return name[: -len(".global.json")]
+    if path.suffix.lower() == ".json":
+        return path.stem
+    return ""
+
+
 def _read_table_file(table: str) -> Any:
     # 单张表损坏会阻断 `CFGManager.load()` 的整体加载，此处按表逐个读取并单独记录失败项。
     from tomlkit import parse as toml_parser
 
-    with open(_paths_cls().config / f"{table}.toml", "r", encoding="utf-8") as handle:
+    config_dir = _paths_cls().config
+    user_path = config_dir / f"{table}.toml"
+    if user_path.is_file():
+        with open(user_path, "r", encoding="utf-8") as handle:
+            return toml_parser(handle.read())
+    global_toml = config_dir / "global" / f"{table}.global.toml"
+    if global_toml.is_file():
+        with open(global_toml, "r", encoding="utf-8") as handle:
+            return toml_parser(handle.read())
+    global_json = config_dir / "global" / f"{table}.global.json"
+    if global_json.is_file():
+        with open(global_json, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    with open(user_path, "r", encoding="utf-8") as handle:
         return toml_parser(handle.read())
 
 
 def _placeholder_report(tables: str | None) -> dict[str, Any]:
     if tables is None:
-        requested = sorted(path.stem for path in _paths_cls().config.glob("*.toml"))
+        config_dir = _paths_cls().config
+        discovered = {path.stem for path in config_dir.glob("*.toml") if path.is_file()}
+        global_dir = config_dir / "global"
+        if global_dir.is_dir():
+            for path in global_dir.rglob("*"):
+                if not path.is_file():
+                    continue
+                name = _global_table_name(path)
+                if name:
+                    discovered.add(name)
+        requested = sorted(discovered)
     else:
         requested = [name.strip() for name in tables.split(",") if name.strip()]
 
